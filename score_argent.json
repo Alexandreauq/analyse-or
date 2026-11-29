@@ -2,8 +2,8 @@
   "date": "2026-11-29",
   "commodity": "argent",
   "label": "Argent",
-  "composite_score": -14.3,
-  "interpretation": "Neutre — pas d'action",
+  "composite_score": -16.9,
+  "interpretation": "Défavorable — pas d'entrée même sur signal technique",
   "cftc_percentile": 3.205128205128205,
   "factors": [
     {
@@ -16,7 +16,7 @@
       "name": "Dollar (DXY)",
       "score": -10,
       "weight": 0.2,
-      "raw_value": "104.01 (il y a 2 mois : 101.37)"
+      "raw_value": "104.02 (il y a 2 mois : 101.37)"
     },
     {
       "name": "Positionnement CFTC",
@@ -26,21 +26,21 @@
     },
     {
       "name": "Ratio or/argent",
-      "score": -0.5309734513274336,
+      "score": -1.5580110497237571,
       "weight": 0.25,
-      "raw_value": "83.9 — 47e percentile (3 ans)"
+      "raw_value": "83.1 — 42e percentile (3 ans)"
     },
     {
       "name": "Dynamique récente",
       "score": -10.0,
       "weight": 0.1,
-      "raw_value": "-34.5% vs MM200"
+      "raw_value": "-33.0% vs MM200"
     }
   ],
   "technical": {
-    "note": "Cours en-dessous de la MM200 (-34.5%) — tendance baissière",
-    "spot": 43.70199966430664,
-    "ma200": 66.73428480148316,
+    "note": "Cours en-dessous de la MM200 (-33.0%) — tendance baissière",
+    "spot": 44.57500076293945,
+    "ma200": 66.57675481796265,
     "unite": "$ / oz"
   },
   "calendar": [

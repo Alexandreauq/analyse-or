@@ -10,7 +10,7 @@
       "name": "Dollar (DXY)",
       "score": -10,
       "weight": 0.26666666666666666,
-      "raw_value": "104.01 (il y a 2 mois : 101.37)"
+      "raw_value": "104.02 (il y a 2 mois : 101.37)"
     },
     {
       "name": "Positionnement CFTC",
@@ -22,13 +22,13 @@
       "name": "Spread WTI-Brent",
       "score": -10,
       "weight": 0.19999999999999998,
-      "raw_value": "+7.76 $/baril (il y a ~2 mois : +4.56 $/baril)"
+      "raw_value": "+7.35 $/baril (il y a ~2 mois : +4.56 $/baril)"
     },
     {
       "name": "Dynamique récente",
       "score": -10.0,
       "weight": 0.26666666666666666,
-      "raw_value": "-6.3% vs MM200"
+      "raw_value": "-6.2% vs MM200"
     },
     {
       "name": "Stocks EIA",
@@ -38,9 +38,9 @@
     }
   ],
   "technical": {
-    "note": "Cours en-dessous de la MM200 (-6.3%) — tendance baissière",
-    "spot": 83.08000183105469,
-    "ma200": 88.6556501197815,
+    "note": "Cours en-dessous de la MM200 (-6.2%) — tendance baissière",
+    "spot": 83.29000091552734,
+    "ma200": 88.75790012359619,
     "unite": "$ / baril"
   },
   "calendar": [

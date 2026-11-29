@@ -2,8 +2,14 @@ name: Score fondamental Indices (CAC 40 pilote)
 
 on:
   schedule:
-    - cron: "17 5 * * *"   # une fois par jour, 05h17 UTC = ~06h17 heure française (hiver, UTC+1) ; repasser a "17 4 * * *" en avril (heure d'ete, UTC+2) pour rester vers 6h locale. Minute non ronde pour limiter la file d'attente GitHub Actions (delai observe de 6-8h sur les cron a heure ronde).
-  workflow_dispatch: {}
+    - cron: "17 5 * * *"    # marches historiques (CAC40, DAX, NASDAQ, DOW, FTSE, SMI, IBEX35, FTSEMIB, NIKKEI225, HANGSENG, EUROSTOXX50, SBF120, AEXALL, SP500) -- ~1360 entreprises, comportement inchange depuis avant le 2026-11-14. 05h17 UTC = ~06h17 heure française (hiver, UTC+1) ; repasser a "17 4 * * *" en avril (heure d'ete, UTC+2) pour rester vers 6h locale. Minute non ronde pour limiter la file d'attente GitHub Actions (delai observe de 6-8h sur les cron a heure ronde).
+    - cron: "17 11 * * *"   # TSX60/ASX200/RUSSELL2000 (~2150 entreprises) -- decale de 6h pour ne jamais tourner en meme temps que le creneau ci-dessus (le `concurrency` plus bas serialise de toute facon, mais ce decalage evite une attente en file inutile)
+  workflow_dispatch:
+    inputs:
+      markets:
+        description: "Marches a rafraichir, separes par des virgules (vide = legacy, rafraichit tout l'univers en un seul run)"
+        required: false
+        default: ""
 
 concurrency:
   group: score-indices
@@ -12,6 +18,20 @@ concurrency:
 permissions:
   contents: write
 
+# Decoupage en deux creneaux cron sequentiels (ci-dessus) depuis le
+# 2026-11-29 : le run quotidien se faisait tuer a 6h00 pile par le
+# plafond dur (non contournable sur les runners GitHub-hosted, quel
+# que soit timeout-minutes ci-dessous -- voir son commentaire, ecrit
+# avant qu'on en ait la confirmation par l'annotation GitHub elle-meme
+# sur 11 runs consecutifs du 2026-11-18 au 2026-11-28) depuis l'ajout
+# de TSX60/ASX200/RUSSELL2000 le 2026-11-14 (~2150 entreprises de
+# plus). Pas de parallelisme reseau ajoute pour aller plus vite dans
+# le temps imparti : deja tente par le passe sur la classification
+# sectorielle (~1954 tickers, voir les commentaires pres de la ligne
+# ~2043 et ~5979 de indices_score.py) et ca a AGGRAVE le
+# rate-limiting Yahoo plutot que de l'ameliorer -- caracteristique de
+# la plage d'IP des runners, pas quelque chose qui s'epuise avec le
+# temps dans un run.
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -36,7 +56,14 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Calculer le score des entreprises pilotes
-        run: python3 indices_score.py
+        run: |
+          if [ -n "${{ github.event.inputs.markets }}" ]; then
+            python3 indices_score.py --markets="${{ github.event.inputs.markets }}"
+          elif [ "${{ github.event.schedule }}" = "17 11 * * *" ]; then
+            python3 indices_score.py --markets=TSX60,ASX200,RUSSELL2000
+          else
+            python3 indices_score.py
+          fi
         env:
           ANTHROPIC_API_KEY: ${{ secrets.CLAUDE_API_KEY }}
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}

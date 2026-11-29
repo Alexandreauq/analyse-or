@@ -9204,7 +9204,7 @@ def generate_one(ticker: str) -> dict:
     return {"html": generated, "genere": True}
 
 
-def main():
+def main(target_markets: set[str] | None = None) -> None:
     # Un taux sans risque par devise (voir RISK_FREE_SERIES_BY_CURRENCY) —
     # un seul appel FRED par devise pour tout le run, pas par entreprise.
     # Repli sur le dernier taux connu en cas d'echec (audit 2026-10-02,
@@ -9232,8 +9232,17 @@ def main():
         for currency in set(INDEX_CURRENCY.values())
     }
     previous_analyses = load_previous_company_analyses()
+    # Decoupage en creneaux cron sequentiels (indices.yml) : target_markets
+    # restreint CE run-ci a un sous-ensemble de marches (ex. seulement
+    # TSX60/ASX200/RUSSELL2000) -- None = univers complet, comportement
+    # legacy inchange (appel direct, generate_one, ou run sans --markets).
+    companies_to_refresh = (
+        [c for c in COMPANIES if c["index"] in target_markets]
+        if target_markets else COMPANIES
+    )
     companies = []
-    for company in COMPANIES:
+    _debut_boucle = time.monotonic()
+    for _i, company in enumerate(companies_to_refresh, start=1):
         try:
             currency = INDEX_CURRENCY.get(company["index"], "EUR")
             risk_free_rate = risk_free_rate_by_currency.get(currency)
@@ -9254,6 +9263,42 @@ def main():
             # Enterprise, cause réelle invisible sans la trace).
             print(f"Erreur pour {company['ticker']} ({company['name']}) : {e}")
             traceback.print_exc()
+        # Progression periodique (flush=True, sinon invisible dans les logs
+        # GitHub Actions avant la fin du job) -- ajoute suite aux runs tues
+        # a 6h00 pile du 2026-11-18 au 2026-11-28 (TSX60/ASX200/RUSSELL2000
+        # ~2150 entreprises en sequentiel, sans parallelisme reseau --
+        # voir plus bas pourquoi) : sans ce repere, un run B qui depasserait
+        # encore 6h ne dirait pas OU il passe le plus de temps.
+        if _i % 100 == 0 or _i == len(companies_to_refresh):
+            _ecoule = time.monotonic() - _debut_boucle
+            print(f"Progression : {_i}/{len(companies_to_refresh)} entreprises traitees "
+                  f"({_ecoule/60:.1f} min ecoulees)", flush=True)
+
+    if target_markets:
+        # recalibrate_scores_by_profile/_attach_alerts_and_update_history/
+        # _compute_health_summary (plus bas) calculent des percentiles et
+        # des comparaisons sur TOUTE la population de "companies" -- si ce
+        # run-ci ne rafraichissait que target_markets, leur passer un
+        # sous-ensemble fausserait ces calculs (groupe de pairs incomplet,
+        # pas juste des entreprises "manquantes"). On complete donc avec
+        # la derniere entree connue de chaque marche non rafraichi ce
+        # run-ci, lue dans le docs/indices.json existant (potentiellement
+        # vieux d'un jour pour ces marches-la -- c'est le compromis assume
+        # du decoupage en deux creneaux, voir indices.yml).
+        fresh_tickers = {c["ticker"] for c in companies}
+        try:
+            with open(OUTPUT_JSON_PATH, "r", encoding="utf-8") as fh:
+                _previous_payload = json.load(fh)
+            stale_companies = [
+                c for c in _previous_payload.get("companies", [])
+                if not c.get("is_etf") and c["ticker"] not in fresh_tickers
+            ]
+        except Exception:
+            # Premier run partiel sans fichier existant, ou fichier illisible :
+            # pas de reprise possible, ce run-ci sera juste incomplet pour les
+            # marches non rafraichis (mieux que planter).
+            stale_companies = []
+        companies = companies + stale_companies
 
     # ETF (voir Tache 6 du plan ETF) : construits dans une liste separee
     # (etf_companies) et fusionnes dans companies seulement apres
@@ -9391,8 +9436,14 @@ def main():
 if __name__ == "__main__":
     _parser = argparse.ArgumentParser()
     _parser.add_argument("--generate-one", metavar="TICKER")
+    # Vide/absent = comportement legacy (tout l'univers, un seul run) --
+    # voir le decoupage en deux creneaux dans .github/workflows/indices.yml
+    # (plafond dur de 6h des runners GitHub-hosted depassé depuis l'ajout
+    # de TSX60/ASX200/RUSSELL2000 le 2026-11-14).
+    _parser.add_argument("--markets", metavar="M1,M2,...", default="")
     _args = _parser.parse_args()
     if _args.generate_one:
         print(json.dumps(generate_one(_args.generate_one)))
         sys.exit(0)
-    main()
+    _target_markets = {m.strip() for m in _args.markets.split(",") if m.strip()} or None
+    main(target_markets=_target_markets)

@@ -4945,6 +4945,195 @@ def test_main_payload_includes_full_static_roster(monkeypatch, tmp_path):
         assert ticker in written["roster"]
 
 
+def test_markets_cli_argument_parsing_logic():
+    """La formule de parsing de --markets (ajoutee au bloc
+    if __name__ == "__main__": pour le decoupage en deux creneaux cron,
+    voir indices.yml) n'est pas une fonction importable -- ces lignes ne
+    s'executent que quand le fichier est lance comme script. On teste
+    donc ici la formule elle-meme, identique a celle du fichier :
+        {m.strip() for m in _args.markets.split(",") if m.strip()} or None
+    Vide/absent doit degrader vers None (= univers complet, comportement
+    legacy) plutot que vers un set() vide (qui filtrerait TOUT)."""
+    def parse(markets_arg):
+        return {m.strip() for m in markets_arg.split(",") if m.strip()} or None
+
+    assert parse("TSX60,ASX200") == {"TSX60", "ASX200"}
+    assert parse("TSX60") == {"TSX60"}
+    assert parse("") is None
+    assert parse("  ") is None
+    assert parse(" TSX60 , ASX200 ") == {"TSX60", "ASX200"}
+
+
+def test_main_target_markets_refreshes_only_the_requested_markets(monkeypatch, tmp_path):
+    """main(target_markets={...}) ne doit appeler build_company_entry que
+    pour les entreprises du/des marche(s) demande(s) -- c'est le coeur du
+    decoupage en deux creneaux cron (indices.yml) qui corrige les runs
+    tues a 6h00 pile par le plafond dur des runners GitHub-hosted depuis
+    l'ajout de TSX60/ASX200/RUSSELL2000 le 2026-11-14 (~2150 entreprises
+    de plus, jamais paralelise en reseau -- deja tente par le passe sur
+    la classification sectorielle et ca a aggrave le rate-limiting
+    Yahoo). Sans ce filtrage, un creneau "TSX60 seulement" retraiterait
+    quand meme tout l'univers et ne gagnerait rien."""
+    import json
+
+    built_index_keys = []
+
+    def _fake_build_company_entry(ticker, name, risk_free_rate, previous_analyses,
+                                   index_key="CAC40", also_indices=None, fx_rate_to_usd=1.0):
+        built_index_keys.append(index_key)
+        return {
+            "ticker": ticker, "name": name, "index": index_key,
+            "score": 10.0, "score_raw": 10.0, "interpretation": "Neutre",
+            "current_price": 50.0, "entry_price": 50.0,
+        }
+
+    monkeypatch.setattr(indices_score, "fetch_risk_free_rate", lambda series_id: 3.68)
+    monkeypatch.setattr(indices_score, "fetch_fx_rate_to_usd", lambda currency: 1.0)
+    monkeypatch.setattr(indices_score, "load_previous_company_analyses", lambda: {})
+    monkeypatch.setattr(indices_score, "build_company_entry", _fake_build_company_entry)
+    monkeypatch.setattr(indices_score, "load_indices_history", lambda: [])
+    monkeypatch.setattr(indices_score, "append_indices_history", lambda entries: entries)
+    monkeypatch.setattr(indices_score, "update_signal_tracking", lambda companies, newly_triggered_entree: [])
+    monkeypatch.setattr(indices_score, "update_nikkei_hangseng_price_history", lambda companies: [])
+    monkeypatch.setattr(indices_score, "fetch_index_prices", lambda: {})
+    monkeypatch.setattr(indices_score, "update_price_history", lambda entries, **kwargs: entries)
+    monkeypatch.setattr(indices_score, "update_dividend_history", lambda entries, **kwargs: entries)
+    monkeypatch.setattr(indices_score, "fetch_index_price_history", lambda: [])
+    output_path = tmp_path / "indices.json"
+    monkeypatch.setattr(indices_score, "OUTPUT_JSON_PATH", str(output_path))
+    _cache = {}
+    monkeypatch.setattr(indices_score, "load_risk_free_rate_cache", lambda path=None: _cache)
+    monkeypatch.setattr(indices_score, "save_risk_free_rate_cache", lambda rates, path=None: _cache.update(rates))
+    monkeypatch.setattr(indices_score, "ETF_CATALOG", [])
+
+    expected_tickers = {
+        c["ticker"] for c in indices_score.COMPANIES if c["index"] == "TSX60"
+    }
+    indices_score.main(target_markets={"TSX60"})
+
+    assert set(built_index_keys) == {"TSX60"}
+    assert len(built_index_keys) == len(expected_tickers)
+
+    written = json.loads(output_path.read_text(encoding="utf-8"))
+    written_tsx60 = {c["ticker"] for c in written["companies"] if c.get("index") == "TSX60"}
+    assert written_tsx60 == expected_tickers
+    # roster reste l'univers COMPANIES complet, pas juste TSX60 (inchange,
+    # voir test_main_payload_includes_full_static_roster) -- sert a
+    # ibkr_bot/daily.py pour ne jamais confondre un marche pas encore
+    # rafraichi ce run-ci avec un titre retire de l'indice.
+    assert written["roster"] == sorted(c["ticker"] for c in indices_score.COMPANIES)
+
+
+def test_main_target_markets_carries_forward_stale_companies_from_existing_output(monkeypatch, tmp_path):
+    """Quand target_markets est fourni, le payload final doit tout de meme
+    contenir l'univers COMPLET : les marches non rafraichis ce run-ci sont
+    repris tels quels depuis le docs/indices.json existant (potentiellement
+    vieux d'un jour) -- essentiel car recalibrate_scores_by_profile /
+    _attach_alerts_and_update_history / _compute_health_summary calculent
+    des percentiles/comparaisons sur TOUTE la population de "companies"
+    (un sous-ensemble fausserait ces calculs, pas juste "en manquerait").
+    Une entree ETF perimee ne doit jamais etre reprise via ce mecanisme
+    (les ETF sont reconstruits a part a chaque run -- duplication sinon)."""
+    import json
+
+    def _fake_build_company_entry(ticker, name, risk_free_rate, previous_analyses,
+                                   index_key="CAC40", also_indices=None, fx_rate_to_usd=1.0):
+        return {
+            "ticker": ticker, "name": name, "index": index_key,
+            "score": 99.0, "score_raw": 99.0, "interpretation": "Neutre",
+            "current_price": 50.0, "entry_price": 50.0,
+        }
+
+    monkeypatch.setattr(indices_score, "fetch_risk_free_rate", lambda series_id: 3.68)
+    monkeypatch.setattr(indices_score, "fetch_fx_rate_to_usd", lambda currency: 1.0)
+    monkeypatch.setattr(indices_score, "load_previous_company_analyses", lambda: {})
+    monkeypatch.setattr(indices_score, "build_company_entry", _fake_build_company_entry)
+    monkeypatch.setattr(indices_score, "load_indices_history", lambda: [])
+    monkeypatch.setattr(indices_score, "append_indices_history", lambda entries: entries)
+    monkeypatch.setattr(indices_score, "update_signal_tracking", lambda companies, newly_triggered_entree: [])
+    monkeypatch.setattr(indices_score, "update_nikkei_hangseng_price_history", lambda companies: [])
+    monkeypatch.setattr(indices_score, "fetch_index_prices", lambda: {})
+    monkeypatch.setattr(indices_score, "update_price_history", lambda entries, **kwargs: entries)
+    monkeypatch.setattr(indices_score, "update_dividend_history", lambda entries, **kwargs: entries)
+    monkeypatch.setattr(indices_score, "fetch_index_price_history", lambda: [])
+    _cache = {}
+    monkeypatch.setattr(indices_score, "load_risk_free_rate_cache", lambda path=None: _cache)
+    monkeypatch.setattr(indices_score, "save_risk_free_rate_cache", lambda rates, path=None: _cache.update(rates))
+    monkeypatch.setattr(indices_score, "ETF_CATALOG", [])
+
+    # recalibrate_scores_by_profile recalcule "score" par percentile sur
+    # toute la population (c'est tout le sens du run sur l'univers complet,
+    # voir la docstring) -- on espionne donc son argument d'ENTREE (avant
+    # qu'il ne le mute) plutot que de comparer des valeurs de score
+    # post-recalibration, qui ne seraient de toute facon pas censees rester
+    # egales a -42.0/99.0.
+    captured = {}
+    _real_recalibrate = indices_score.recalibrate_scores_by_profile
+
+    def _spy_recalibrate(companies):
+        captured["tickers"] = sorted(c["ticker"] for c in companies)
+        captured["any_etf"] = any(c.get("is_etf") for c in companies)
+        captured["by_ticker"] = {c["ticker"]: dict(c) for c in companies}
+        return _real_recalibrate(companies)
+
+    monkeypatch.setattr(indices_score, "recalibrate_scores_by_profile", _spy_recalibrate)
+
+    output_path = tmp_path / "indices.json"
+    non_tsx60_companies = [c for c in indices_score.COMPANIES if c["index"] != "TSX60"]
+    non_tsx60_ticker = non_tsx60_companies[0]["ticker"]
+    # Univers non-TSX60 au complet dans le fichier "existant", pas une
+    # seule entree : sinon l'assertion plus bas (univers complet apres
+    # fusion) echouerait pour une mauvaise raison (donnees de test
+    # incompletes) plutot que pour un vrai bug du merge.
+    previous_payload = {
+        "companies": [
+            {
+                "ticker": c["ticker"], "name": c["name"], "index": c["index"],
+                "score": -42.0 if c["ticker"] == non_tsx60_ticker else 0.0,
+                "score_raw": -42.0 if c["ticker"] == non_tsx60_ticker else 0.0,
+                "interpretation": "Degrade",
+                "current_price": 10.0, "entry_price": 10.0,
+            }
+            for c in non_tsx60_companies
+        ] + [
+            {
+                "ticker": "FAKE_ETF", "name": "Un ETF perime", "is_etf": True,
+                "current_price": 123.0,
+            },
+        ],
+    }
+    output_path.write_text(json.dumps(previous_payload), encoding="utf-8")
+    monkeypatch.setattr(indices_score, "OUTPUT_JSON_PATH", str(output_path))
+
+    indices_score.main(target_markets={"TSX60"})
+
+    # --- Avant recalibration (etat de la fusion elle-meme) ---
+    # L'entreprise non-TSX60 doit etre reprise telle quelle (meme score
+    # perime, -42.0), pas recalculee par le stub (qui renvoie 99.0).
+    assert captured["by_ticker"][non_tsx60_ticker]["score"] == -42.0
+    some_tsx60_ticker = next(
+        c["ticker"] for c in indices_score.COMPANIES if c["index"] == "TSX60"
+    )
+    # Les entreprises TSX60, elles, doivent venir du run frais de ce jour.
+    assert captured["by_ticker"][some_tsx60_ticker]["score"] == 99.0
+    # L'ETF perime ne doit jamais etre duplique via la reprise de l'ancien
+    # fichier -- les ETF sont reconstruits a part (ETF_CATALOG, ici vide)
+    # a chaque run, et fusionnes seulement APRES recalibrate_scores_by_profile.
+    assert captured["any_etf"] is False
+    # L'univers complet (toutes les entreprises de COMPANIES) doit deja
+    # etre present au moment de recalibrate_scores_by_profile malgre le
+    # run partiel -- sinon elle (et _attach_alerts_and_update_history/
+    # _compute_health_summary juste apres) auraient vu un groupe de pairs
+    # incomplet.
+    assert captured["tickers"] == sorted(c["ticker"] for c in indices_score.COMPANIES)
+
+    # --- Apres tout le pipeline (sortie finale publiee) ---
+    written = json.loads(output_path.read_text(encoding="utf-8"))
+    written_by_ticker = {c["ticker"]: c for c in written["companies"]}
+    assert "FAKE_ETF" not in written_by_ticker
+    assert set(written_by_ticker) == {c["ticker"] for c in indices_score.COMPANIES}
+
+
 def test_main_payload_exposes_risk_free_rate_by_currency(monkeypatch, tmp_path):
     """Le taux sans risque par devise, deja calcule pour le WACC (voir
     test_main_routes_risk_free_rate_by_currency), doit aussi etre publie

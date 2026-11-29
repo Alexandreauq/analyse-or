@@ -15,5 +15,9 @@
       ]
     },
     { "handle": "filesystem" }
+  ],
+  "crons": [
+    { "path": "/api/cron/indices-legacy", "schedule": "17 5 * * *" },
+    { "path": "/api/cron/indices-new-markets", "schedule": "17 11 * * *" }
   ]
 }

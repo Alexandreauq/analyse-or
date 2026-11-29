@@ -1,9 +1,18 @@
 name: Score fondamental Indices (CAC 40 pilote)
 
 on:
-  schedule:
-    - cron: "17 5 * * *"    # marches historiques (CAC40, DAX, NASDAQ, DOW, FTSE, SMI, IBEX35, FTSEMIB, NIKKEI225, HANGSENG, EUROSTOXX50, SBF120, AEXALL, SP500) -- ~1360 entreprises, comportement inchange depuis avant le 2026-11-14. 05h17 UTC = ~06h17 heure française (hiver, UTC+1) ; repasser a "17 4 * * *" en avril (heure d'ete, UTC+2) pour rester vers 6h locale. Minute non ronde pour limiter la file d'attente GitHub Actions (delai observe de 6-8h sur les cron a heure ronde).
-    - cron: "17 11 * * *"   # TSX60/ASX200/RUSSELL2000 (~2150 entreprises) -- decale de 6h pour ne jamais tourner en meme temps que le creneau ci-dessus (le `concurrency` plus bas serialise de toute facon, mais ce decalage evite une attente en file inutile)
+  # Plus de `schedule:` ici depuis le 2026-11-29 : mesure sur 2 semaines,
+  # le trigger cron natif de GitHub Actions s'est revele peu fiable pour
+  # CE workflow precis (8-9h de retard systematique entre l'heure du cron
+  # et la creation reelle du run, et un creneau sur deux perdu sans
+  # aucune trace quand les deux cron ci-dessous ont coexiste le temps
+  # d'une seule journee -- alors que les autres workflows planifies du
+  # meme depot demarraient eux a l'heure). Remplace par Vercel Cron, qui
+  # appelle ce workflow_dispatch via l'API GitHub (voir
+  # docs/vercel.json -> "crons" et docs/api/cron/indices-legacy.js /
+  # indices-new-markets.js) :
+  #   - 17 5 * * *  (marches historiques, ~1360 entreprises, markets="")
+  #   - 17 11 * * * (TSX60/ASX200/RUSSELL2000, ~2150 entreprises)
   workflow_dispatch:
     inputs:
       markets:
@@ -18,7 +27,8 @@ concurrency:
 permissions:
   contents: write
 
-# Decoupage en deux creneaux cron sequentiels (ci-dessus) depuis le
+# Decoupage en deux appels workflow_dispatch sequentiels (un par
+# Vercel Cron, voir le commentaire du bloc `on:` plus haut) depuis le
 # 2026-11-29 : le run quotidien se faisait tuer a 6h00 pile par le
 # plafond dur (non contournable sur les runners GitHub-hosted, quel
 # que soit timeout-minutes ci-dessous -- voir son commentaire, ecrit
@@ -59,8 +69,6 @@ jobs:
         run: |
           if [ -n "${{ github.event.inputs.markets }}" ]; then
             python3 indices_score.py --markets="${{ github.event.inputs.markets }}"
-          elif [ "${{ github.event.schedule }}" = "17 11 * * *" ]; then
-            python3 indices_score.py --markets=TSX60,ASX200,RUSSELL2000
           else
             python3 indices_score.py
           fi

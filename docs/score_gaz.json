@@ -1,8 +1,8 @@
 {
-  "date": "2026-11-28",
+  "date": "2026-11-29",
   "commodity": "gaz",
   "label": "Gaz naturel",
-  "composite_score": 28.6,
+  "composite_score": 29.6,
   "interpretation": "Favorable — en attente d'un déclencheur technique",
   "cftc_percentile": 1.9230769230769231,
   "factors": [
@@ -14,9 +14,9 @@
     },
     {
       "name": "Saisonnalité (Henry Hub)",
-      "score": -3.107216494845364,
+      "score": -2.806249999999997,
       "weight": 0.3333333333333333,
-      "raw_value": "3.30 $/MMBtu (moyenne saisonnière du mois : 3.46 $/MMBtu)"
+      "raw_value": "3.30 $/MMBtu (moyenne saisonnière du mois : 3.44 $/MMBtu)"
     },
     {
       "name": "Dynamique récente",

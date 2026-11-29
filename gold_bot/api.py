@@ -34,9 +34,18 @@ RECENT_DECISIONS_LIMIT = 50
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
+# Domaine Vercel actuel + anciens alias encore resolus (voir le
+# renommage du projet Vercel, 2026-11) -- "https://alexandreauq.github.io"
+# (ancien hebergement GitHub Pages, avant la migration) a traine ici sans
+# jamais etre mis a jour, rendant /status muet par CORS depuis le
+# frontend reel (constate lors de l'audit du site du 2026-11-29).
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["https://alexandreauq.github.io"],
+    allow_origins=[
+        "https://nomi-assistant.vercel.app",
+        "https://nomi-nomi-406c.vercel.app",
+        "https://nomi-alpha-henna.vercel.app",
+    ],
     allow_methods=["GET", "POST"],
     allow_headers=["X-Bot-Token"],
 )

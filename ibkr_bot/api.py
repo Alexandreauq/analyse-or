@@ -36,9 +36,16 @@ RECENT_ACTIONS_LIMIT = 50
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
+# Meme correctif que gold_bot/api.py (audit du site du 2026-11-29) :
+# "https://alexandreauq.github.io" est l'ancien hebergement GitHub Pages,
+# jamais mis a jour depuis la migration vers Vercel.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["https://alexandreauq.github.io"],
+    allow_origins=[
+        "https://nomi-assistant.vercel.app",
+        "https://nomi-nomi-406c.vercel.app",
+        "https://nomi-alpha-henna.vercel.app",
+    ],
     allow_methods=["GET"],
     allow_headers=["X-Bot-Token"],
 )

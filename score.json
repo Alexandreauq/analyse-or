@@ -1,26 +1,26 @@
 {
-  "date": "2026-11-29",
-  "composite_score": 0.3,
+  "date": "2026-11-30",
+  "composite_score": -3.6,
   "interpretation": "Neutre — pas d'action",
   "cftc_percentile": 16.025641025641026,
   "factors": [
     {
       "name": "Taux réels US 10 ans",
-      "score": 0.9999999999999964,
+      "score": 0.20000000000000462,
       "weight": 0.3,
-      "raw_value": "2.73% (il y a ~45j : 2.78%)"
+      "raw_value": "2.73% (il y a ~45j : 2.74%)"
     },
     {
       "name": "Dollar (DXY)",
       "score": -10,
       "weight": 0.15,
-      "raw_value": "104.02 (il y a 2 mois : 101.37)"
+      "raw_value": "104.01 (il y a 2 mois : 101.45)"
     },
     {
       "name": "Anticipations d'inflation",
-      "score": -5.666666666666664,
+      "score": -6.666666666666673,
       "weight": 0.15,
-      "raw_value": "2.15% (il y a ~45j : 2.32%)"
+      "raw_value": "2.15% (il y a ~45j : 2.35%)"
     },
     {
       "name": "Ton de la Fed",
@@ -48,9 +48,9 @@
     }
   ],
   "technical": {
-    "note": "Cours en-dessous de la MM200 (-16.0%) — tendance baissière",
-    "spot": 3705.300048828125,
-    "ma200": 4409.464996337891
+    "note": "Cours en-dessous de la MM200 (-17.6%) — tendance baissière",
+    "spot": 3639.60009765625,
+    "ma200": 4415.680495605468
   },
   "calendar": [
     {
@@ -99,7 +99,7 @@
       "kind": "info",
       "title": "Pas de signal actif",
       "detail": "Aucune des conditions de veille, d'entrée ou de risque n'est réunie aujourd'hui.",
-      "date": "29/11/2026"
+      "date": "30/11/2026"
     }
   ],
   "news": [

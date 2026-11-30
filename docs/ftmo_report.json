@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29T07:11:04Z",
+  "generated_at": "2026-11-30T07:11:22Z",
   "healthy": false,
-  "summary_fr": "Le robot a évalué 432 situations de marché aujourd'hui et 9 073 sur les 7 derniers jours, sans ouvrir aucune position sur cette période. Son interrupteur de sécurité est actuellement activé : le robot continue d'analyser le marché mais n'ouvre volontairement aucune position, par prudence. C'est un état de pause protectrice, pas une panne, et le marché de l'or est de toute façon fermé ce dimanche."
+  "summary_fr": "Aujourd'hui, le bot a évalué 432 situations de marché, et 9 073 sur les 7 derniers jours, sans ouvrir aucune position. Le bot est actuellement en pause : son interrupteur de sécurité est activé, ce qui l'empêche d'ouvrir de nouvelles positions. Il continue toutefois d'analyser le marché normalement, et aucun incident technique n'est signalé."
 }

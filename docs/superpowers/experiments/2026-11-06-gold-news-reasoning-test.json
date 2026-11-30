@@ -8,7 +8,22 @@
       "prix_entree": 4087.62,
       "appel": "neutre_prudent",
       "confiance": "faible",
-      "raison": "Le rebond en V sur fort volume depuis 3873 montre un vrai support, mais les bons chiffres de l'emploi americain (taux reels, dollar) et la tendance corrective depuis le record de 5608 limitent la hausse ; fourchette probable 3900-4150 sur 3 semaines."
+      "raison": "Le rebond en V sur fort volume depuis 3873 montre un vrai support, mais les bons chiffres de l'emploi americain (taux reels, dollar) et la tendance corrective depuis le record de 5608 limitent la hausse ; fourchette probable 3900-4150 sur 3 semaines.",
+      "resultats": {
+        "prix_sortie": 3886.3,
+        "rendement_pct_reel": -4.93,
+        "appel_correct": null
+      }
     }
-  ]
+  ],
+  "resume_resolution": {
+    "date_resolution": "2026-11-30",
+    "source_prix": "docs/price_history.json GC=F (futures or, proxy de XAUUSD) du 2026-11-13, derniere date disponible",
+    "paris_directionnels_corrects": "0/0",
+    "rendement_moyen_pct_par_type_appel": {
+      "neutre_prudent": -4.93
+    },
+    "rendement_moyen_pct_tous": -4.93,
+    "lecture_honnete": "Prix de sortie = proxy GC=F (future) au 2026-11-13 (donnees non rafraichies ensuite), ecart possible avec le spot XAUUSD ; ~7 jours au lieu de 21. Appel neutre_prudent (fourchette 3900-4150) : non note directionnellement ; prix hors fourchette cote bas (<3900). Aucune conclusion statistique."
+  }
 }

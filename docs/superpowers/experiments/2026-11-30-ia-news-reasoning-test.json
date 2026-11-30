@@ -1,0 +1,320 @@
+{
+  "date_test": "2026-11-30",
+  "date_verification_prevue": "2026-12-28",
+  "methodologie": "Test prospectif (pas un backtest), zero appel reseau : docs/indices.json (actus, stage, score, secteur, prix), docs/price_history.json (rendements 5j/20j) et docs/volume_history.json (ratio volume moyen 5 derniers dates vs 20 precedentes). Pari directionnel date et enregistre avant le resultat. Pas de formule : raisonnement combine actu/technique/sectoriel/volume, dimension dominante notee par cas. Candidats : actu 'majeure' <=90 jours ou 'notable' <=30 jours (27 candidats hors tickers deja en cours), 12 retenus pour diversite secteur/pays/sens.",
+  "note_donnees": "ALERTE PIPELINE : docs/indices.json, price_history.json et volume_history.json n'ont pas ete rafraichis depuis le 2026-11-14 (volume : 2026-11-13), soit 16 jours avant ce run (2026-11-30), alors que d'autres commits du depot ont lieu chaque jour. Prix d'entree = cours du 13/14 novembre : l'horizon reel jusqu'a la verification du 2026-12-28 est d'environ 44 jours si les donnees reprennent, et le test ne peut etre verifie que si indices.json est de nouveau mis a jour. Aucune actualite 'majeure' dans les 10 derniers jours (0 candidat) : pool tres appauvri, majorite d'appels neutres/faible confiance. Rendements bruts non ajustes du marche. Echantillon de 12 paris : aucune conclusion statistique individuelle.",
+  "paris": [
+    {
+      "ticker": "TXN",
+      "nom": "Texas Instruments",
+      "secteur": "Technology",
+      "prix_entree": 303.6,
+      "appel": "neutre_leger_haussier",
+      "confiance": "faible",
+      "dimension_dominante": "technique",
+      "stage_label": "Achat",
+      "score": -4.5,
+      "sector_profile": "cyclique",
+      "rendement_5j_pct": 9.5,
+      "rendement_20j_pct": 10.3,
+      "volume_ratio_5j_vs_20j": 0.78,
+      "actualites_recentes": [
+        "2026-11-10 (+0) Texas Instruments Incorporated : Arete est neutre sur le titre - Zonebourse",
+        "2026-10-30 (+0) Pamela Patsley cède des actions Texas Instruments pour 1,37M$ - Investing.com France",
+        "2026-10-22 (+1) Texas Instruments : des prévisions particulièrement solides - Boursier.com",
+        "2026-10-22 (+0) Street View : Texas Instruments transforme la reprise de la demande en un véritable moteur de croissance - Boursorama",
+        "2026-10-21 (+0) Texas Instruments dépasse les attentes, porté par la reprise industrielle et l'IA - Bourse Direct"
+      ],
+      "contexte_sectoriel": [
+        "Technology: mediane 5j +4.1% sur 158 titres ; extremes FSLR -14.8%, AMD +18.9%"
+      ],
+      "raison": "Previsions solides (22/10) et +9.5% en 5j (+10.3% en 20j) : le titre a deja largement integre la bonne nouvelle, mais stage Achat et volume 0.78x (hausse sans emballement) : la tendance peut se prolonger. Score fondamental faible (-4.5) = valorisation tendue, donc pas de conviction haussiere forte. Le momentum technique domine."
+    },
+    {
+      "ticker": "NOW",
+      "nom": "ServiceNow",
+      "secteur": "Technology",
+      "prix_entree": 102.25,
+      "appel": "neutre",
+      "confiance": "tres_faible",
+      "dimension_dominante": "sectoriel",
+      "stage_label": "Neutre",
+      "score": 91.7,
+      "sector_profile": "cyclique",
+      "rendement_5j_pct": 0.3,
+      "rendement_20j_pct": -28.0,
+      "volume_ratio_5j_vs_20j": 0.67,
+      "actualites_recentes": [
+        "2026-10-29 (+0) ServiceNow : or never ? - Boursier.com",
+        "2026-10-29 (+0) ServiceNow se fait étriller suite à ses prévisions - Bourse Direct",
+        "2026-10-28 (+1) OpenAI et ServiceNow élargissent leur partenariat aux flux de travail d’entreprise - OpenAI",
+        "2026-10-19 (+1) ServiceNow lance AI Passport pour gouverner les agents IA - Le Monde Informatique",
+        "2026-09-07 (+0) Bill McDermott, PDG de ServiceNow : « D’ici 18 mois, l’IA permettra aux entreprises de recommencer à créer des emplois »"
+      ],
+      "contexte_sectoriel": [
+        "Technology: mediane 5j +4.1% sur 158 titres ; extremes FSLR -14.8%, AMD +18.9%"
+      ],
+      "raison": "-28% en 20j apres des previsions decevantes (29/10) alors que le secteur tech a monte (+4.1% mediane 5j) : decrochage specifique, pas sectoriel. Score 91.7 (fort) mais stage Neutre, volume 0.67x (vendeurs epuises ?). Ni rebond ni poursuite ne ressortent clairement : neutre tres faible."
+    },
+    {
+      "ticker": "NCLH",
+      "nom": "Norwegian Cruise Line Holdings",
+      "secteur": "Consumer Cyclical",
+      "prix_entree": 17.96,
+      "appel": "haussier",
+      "confiance": "faible",
+      "dimension_dominante": "actu",
+      "stage_label": "Neutre",
+      "score": -89.8,
+      "sector_profile": "cyclique",
+      "rendement_5j_pct": 0.2,
+      "rendement_20j_pct": 19.3,
+      "volume_ratio_5j_vs_20j": 0.65,
+      "actualites_recentes": [
+        "2026-10-30 (+1) Croisière : Norwegian Cruise Line Holdings relève ses prévisions 2026 et change de directeur financier - TourMaG.com",
+        "2026-10-29 (+0) Norwegian Cruise Line Holdings revoit ses prévisions à la hausse et change de directeur financier - TravelPulse Quebec",
+        "2026-10-29 (+0) Norwegian Cruise Line relève ses prévisions pour 2026 après avoir dépassé les bénéfices du troisième trimestre. - Quartz",
+        "2026-10-29 (+0) Norwegian Cruise attendu en forte hausse après ses résultats - Zonebourse",
+        "2026-08-18 (+0) Norwegian Cruise Line déclassé par Mizuho après des \"erreurs auto-infligées\" - Yahoo Finance France"
+      ],
+      "contexte_sectoriel": [
+        "Consumer Cyclical: mediane 5j +0.2% sur 158 titres ; extremes 9988.HK -13.7%, 3402.T +16.6%"
+      ],
+      "raison": "Relevement des previsions 2026 apres resultats T3 (29-30/10), +19.3% en 20j, +0.2% seulement sur 5j : le gros du mouvement est fait mais le drift post-annonce positif plaide pour une poursuite. Volume 0.65x (pas de distribution), secteur cyclique plat. Actu dominante, confiance faible car titre tres cyclique (score -89.8)."
+    },
+    {
+      "ticker": "6963.T",
+      "nom": "Rohm",
+      "secteur": "Technology",
+      "prix_entree": 2917.0,
+      "appel": "baissier",
+      "confiance": "faible",
+      "dimension_dominante": "technique",
+      "stage_label": "Déclin",
+      "score": -91.7,
+      "sector_profile": "cyclique",
+      "rendement_5j_pct": 5.7,
+      "rendement_20j_pct": -28.2,
+      "volume_ratio_5j_vs_20j": 1.17,
+      "actualites_recentes": [
+        "2026-11-05 (+0) ROHM Co., Ltd. publie ses résultats pour le semestre clos le 30 septembre 2026 - Zonebourse",
+        "2026-10-26 (+1) ROHM développe des microcontrôleurs révolutionnaires équipés d’IA - Electroniques",
+        "2026-09-27 (+1) Rohm équipe les nouveaux véhicules électriques de BMW en SiC - VIPress.net",
+        "2026-03-27 (+0) Toshiba, Mitsubishi, Rohm envisagent de fusionner leurs activités dans le domaine des semi-conducteurs de puis - Boursor",
+        "2026-03-27 (+0) Semi-conducteur : vers une fusion industrielle entre Toshiba, Mitsubishi et Rohm - Batiweb"
+      ],
+      "contexte_sectoriel": [
+        "Technology: mediane 5j +4.1% sur 158 titres ; extremes FSLR -14.8%, AMD +18.9%"
+      ],
+      "raison": "Rohm : -28.2% en 20j, score -91.7, stage Declin, malgre un rebond de +5.7% en 5j porte par le secteur semi-conducteurs (+4.1%). Rebond dans une tendance baissiere etablie, volume 1.17x sans conviction : je parie sur la reprise de la tendance. Technique dominante."
+    },
+    {
+      "ticker": "HOLCO.AS",
+      "nom": "HOLLAND COLOURS",
+      "secteur": "Basic Materials",
+      "prix_entree": 63.5,
+      "appel": "baissier",
+      "confiance": "faible",
+      "dimension_dominante": "volume",
+      "stage_label": "Déclin",
+      "score": -64.8,
+      "sector_profile": "cyclique",
+      "rendement_5j_pct": -6.6,
+      "rendement_20j_pct": -17.0,
+      "volume_ratio_5j_vs_20j": 3.24,
+      "actualites_recentes": [
+        "2026-11-12 (+0) Cours, actualités, cotation et historique des capital-actions H&R GmbH & Co KGaA (2HRA.MU) - Yahoo Finance France",
+        "2026-10-30 (+0) Holland Colours : marge de contribution en hausse au premier semestre, chiffre d'affaires en recul de 2,8 % - Idéal Inve",
+        "2026-09-30 (+0) Holland Colours nomme Chris Roggeband directeur général à compter d'octobre 2026 - Idéal Investisseur",
+        "2025-12-26 (+0) \"Ils présentent Calais comme un champ de bataille\" : ces groupuscules britanniques anti-migrants dans le nord de la Fran",
+        "2020-02-10 (+0) Vittel | Entreprise. Holland Colours donne du peps au plastique - Vosges Matin"
+      ],
+      "contexte_sectoriel": [
+        "Basic Materials: mediane 5j +1.9% sur 82 titres ; extremes CTVA -20.8%, 4004.T +33.0%"
+      ],
+      "raison": "Volume 3.24x la normale sur une valeur Declin (-17% en 20j, -6.6% en 5j, score -64.8) alors que le secteur materiaux est positif (+1.9%) : distribution probable. Small cap peu liquide, donc signal volume bruite. Chiffre d'affaires en recul de 2.8% au S1."
+    },
+    {
+      "ticker": "8750.T",
+      "nom": "Daiichi Life Group",
+      "secteur": "Financial Services",
+      "prix_entree": 1811.0,
+      "appel": "haussier",
+      "confiance": "faible",
+      "dimension_dominante": "actu",
+      "stage_label": "Achat",
+      "score": 6.9,
+      "sector_profile": "standard",
+      "rendement_5j_pct": 6.2,
+      "rendement_20j_pct": 0.3,
+      "volume_ratio_5j_vs_20j": 0.98,
+      "actualites_recentes": [
+        "2026-11-13 (+0) Daiichi Life Group, Inc. annonce un dividende de fin de deuxième trimestre de l’exercice se terminant le 31 mars 2027, p",
+        "2026-11-13 (+0) Daiichi Life Group: H1 profit advanced strongly; FY2027 ordinary profit growth is forecast at 15.3% - TradingView",
+        "2026-10-22 (+0) Daiichi Life maintient le cap sur les arbitrages d’obligations en yens et prévoit de réduire ses positions en dette étra",
+        "2026-10-18 (+0) Daiichi Life propose 4,4 milliards de dollars pour Challenger et parie sur les retraités australiens - Martin Cid Magazi",
+        "2026-04-02 (+0) Action Daiichi Life Group, Inc. | Cours 8750 Bourse Japan Exchange - Zonebourse"
+      ],
+      "contexte_sectoriel": [
+        "Financial Services: mediane 5j +2.9% sur 185 titres ; extremes 2628.HK -8.0%, 8309.T +14.0%"
+      ],
+      "raison": "Resultats S1 vigoureux et prevision de croissance du resultat ordinaire de +15.3%, dividende releve, +6.2% en 5j. Stage Achat. Le score fondamental est faible (6.9) donc la thèse repose sur le flux de nouvelles ; secteur financier +2.9% = en partie du beta. Actu dominante."
+    },
+    {
+      "ticker": "AAF.L",
+      "nom": "Airtel Africa",
+      "secteur": "Communication Services",
+      "prix_entree": 2.85,
+      "appel": "neutre_leger_haussier",
+      "confiance": "faible",
+      "dimension_dominante": "actu",
+      "stage_label": "Déclin",
+      "score": 28.2,
+      "sector_profile": "standard",
+      "rendement_5j_pct": 2.7,
+      "rendement_20j_pct": -0.1,
+      "volume_ratio_5j_vs_20j": 1.08,
+      "actualites_recentes": [
+        "2026-11-13 (+0) Valeur comptable par action de Airtel Africa Plc – HAM:9AA - TradingView",
+        "2026-11-12 (+0) Airtel Africa relève son dividende de 9,2% - Financial Afrik",
+        "2026-10-30 (+0) Le bénéfice semestriel d’Airtel Africa progresse de 24 % dans le contexte de la scission d’Airtel Money - Zonebourse",
+        "2026-10-30 (-1) Pourquoi l’action Airtel Africa chute-t-elle aujourd’hui ? - Investing.com France",
+        "2026-10-09 (+1) Airtel Africa : 3 200 km de fibre optique déployés en un an - Capmad"
+      ],
+      "contexte_sectoriel": [
+        "Communication Services: mediane 5j +2.5% sur 69 titres ; extremes PSKY -30.6%, CHTR +17.2%"
+      ],
+      "raison": "Benefice semestriel +24%, dividende +9.2% (12/11), mais baisse mal expliquee le 30/10 et stage Declin (score 28.2). Titre stable sur 20j (-0.1%) : les bonnes nouvelles recentes ne sont pas encore reflétées, mais pas de signal technique. Actu dominante, pari faible."
+    },
+    {
+      "ticker": "BGEO.L",
+      "nom": "Lion Finance Group",
+      "secteur": "Financial Services",
+      "prix_entree": 137.0,
+      "appel": "haussier",
+      "confiance": "faible",
+      "dimension_dominante": "sectoriel",
+      "stage_label": "Achat",
+      "score": 98.3,
+      "sector_profile": "standard",
+      "rendement_5j_pct": 7.1,
+      "rendement_20j_pct": 8.9,
+      "volume_ratio_5j_vs_20j": 0.87,
+      "actualites_recentes": [
+        "2026-11-12 (+0) Valeur de l'actif net courant par action de Lion Finance Group PLC – DUS:GEB - TradingView",
+        "2026-11-08 (+0) Graphique des rendements saisonniers NatWest Group plc (NWG.L) - Yahoo Finance France",
+        "2026-11-04 (+0) Lion Finance Group Q3 2026 Earnings Call Is Live - TradingView",
+        "2026-11-04 (+0) Lion Finance Group va lancer une extension de 62 millions de GEL de son programme de rachat d’actions - Zonebourse",
+        "2026-11-03 (+0) Lion Finance Group PLC annonce une augmentation de son programme de rachat d’actions. - Zonebourse Suisse"
+      ],
+      "contexte_sectoriel": [
+        "Financial Services: mediane 5j +2.9% sur 185 titres ; extremes 2628.HK -8.0%, 8309.T +14.0%"
+      ],
+      "raison": "Score 98.3 et stage Achat, +7.1% en 5j (secteur financier +2.9%), programme de rachat d'actions etendu, resultats T3 publies. Volume 0.87x. Le secteur bancaire porteur et la qualite fondamentale dominent ; risque : titre deja fort (+8.9% en 20j)."
+    },
+    {
+      "ticker": "2015.HK",
+      "nom": "Li Auto",
+      "secteur": "Consumer Cyclical",
+      "prix_entree": 44.52,
+      "appel": "baissier",
+      "confiance": "faible",
+      "dimension_dominante": "technique",
+      "stage_label": "Déclin",
+      "score": -51.5,
+      "sector_profile": "cyclique",
+      "rendement_5j_pct": -6.2,
+      "rendement_20j_pct": 0.2,
+      "volume_ratio_5j_vs_20j": 1.13,
+      "actualites_recentes": [
+        "2026-10-31 (+0) On a essayé le Li Auto Li 6, la voiture électrique chinoise au look de TGV qui arrive en Europe - Frandroid",
+        "2026-10-26 (+1) Li Auto débarque en Europe avec un SUV premium et innovant - Futura, le média qui explore le monde",
+        "2026-10-21 (+0) Li Auto prépare son offensive contre BMW en Europe : pourquoi la France reste-t-elle à l'écart ? - Auto Plus",
+        "2026-10-13 (+0) Une nouvelle marque chinoise arrive prudemment en Europe, mais son premier SUV électrique a de sérieux arguments - L'Aut",
+        "2026-10-13 (+1) Li Auto fait ses débuts en Europe au Mondial de l’Auto 2026 - Mondial de l’Auto 2026"
+      ],
+      "contexte_sectoriel": [
+        "Consumer Cyclical: mediane 5j +0.2% sur 158 titres ; extremes 9988.HK -13.7%, 3402.T +16.6%"
+      ],
+      "raison": "Li Auto : stage Declin, score -51.5, -6.2% en 5j contre +0.2% pour le secteur cyclique. Les actus (lancement Europe) sont positives mais mineures et non reflétées dans le cours : la technique domine, avec volume 1.13x (pression vendeuse moderee)."
+    },
+    {
+      "ticker": "BG",
+      "nom": "Bunge Global",
+      "secteur": "Consumer Defensive",
+      "prix_entree": 101.65,
+      "appel": "neutre",
+      "confiance": "faible",
+      "dimension_dominante": "actu",
+      "stage_label": "Déclin",
+      "score": -82.8,
+      "sector_profile": "defensif",
+      "rendement_5j_pct": 2.6,
+      "rendement_20j_pct": -4.2,
+      "volume_ratio_5j_vs_20j": 0.79,
+      "actualites_recentes": [
+        "2026-11-11 (+0) Total des avoirs de Bunge Global SA – XETR:Q23 - TradingView",
+        "2026-10-29 (+0) Bunge Global SA (NYSE: BG) a acquis Central Washington Corn Processors Inc. - Zonebourse",
+        "2026-10-29 (+1) Bunge dépasse les prévisions de bénéfices trimestriels grâce à de solides marges de trituration - Boursorama",
+        "2026-10-29 (+0) Bunge dépasse les attentes du T3 mais l’action recule sur les perspectives - Investing.com France",
+        "2026-10-29 (+0) Bunge Global SA reports results for the quarter ended September 30 - Earnings Summary - TradingView"
+      ],
+      "contexte_sectoriel": [
+        "Consumer Defensive: mediane 5j +2.0% sur 86 titres ; extremes 2914.T -5.2%, 4911.T +11.9%"
+      ],
+      "raison": "Resultats T3 au-dessus des attentes mais action en baisse sur les perspectives : message contradictoire. Stage Declin, score -82.8, -4.2% en 20j, volume 0.79x, secteur defensif +2.0% : Bunge sous-performe sans catalyseur clair. Neutre faible."
+    },
+    {
+      "ticker": "CL",
+      "nom": "Colgate-Palmolive",
+      "secteur": "Consumer Defensive",
+      "prix_entree": 99.67,
+      "appel": "neutre_leger_haussier",
+      "confiance": "faible",
+      "dimension_dominante": "technique",
+      "stage_label": "Achat",
+      "score": 82.9,
+      "sector_profile": "defensif",
+      "rendement_5j_pct": 3.2,
+      "rendement_20j_pct": 6.5,
+      "volume_ratio_5j_vs_20j": 0.86,
+      "actualites_recentes": [
+        "2026-11-12 (+0) Un dirigeant de Colgate Palmolive a vendu des actions pour 401 677 dollars, selon un récent dépôt auprès de la SEC - Zon",
+        "2026-10-30 (+1) Colgate-Palmolive dépasse les attentes à Wall Street - Boursier.com",
+        "2026-10-30 (+0) Colgate-Palmolive relève ses objectifs annuels... - Fortuneo",
+        "2026-10-23 (+0) Les options de Colgate-Palmolive anticipent un mouvement de 2,9% le 30 octobre - Investing.com France",
+        "2026-09-11 (+0) Selon certaines sources, Colgate-Palmolive envisagerait de céder certaines de ses marques de produits de soins - Boursor"
+      ],
+      "contexte_sectoriel": [
+        "Consumer Defensive: mediane 5j +2.0% sur 86 titres ; extremes 2914.T -5.2%, 4911.T +11.9%"
+      ],
+      "raison": "Resultats au-dessus des attentes et objectifs annuels releves (30/10) : +6.5% en 20j, stage Achat, score 82.9, defensif. Tendance haussiere propre mais volume 0.86x et vente d'un dirigeant (401k$, anecdotique). Technique dominante, gain attendu modeste."
+    },
+    {
+      "ticker": "KMI",
+      "nom": "Kinder Morgan",
+      "secteur": "Energy",
+      "prix_entree": 31.92,
+      "appel": "neutre",
+      "confiance": "tres_faible",
+      "dimension_dominante": "sectoriel",
+      "stage_label": "Neutre",
+      "score": -67.7,
+      "sector_profile": "cyclique",
+      "rendement_5j_pct": 6.5,
+      "rendement_20j_pct": -5.8,
+      "volume_ratio_5j_vs_20j": 0.67,
+      "actualites_recentes": [
+        "2026-11-11 (+0) Rendement et prix des obligations US49456BAG68 — BONDSCOM:US49456BAG68 - TradingView",
+        "2026-11-10 (+0) Le président des terminaux de Kinder Morgan cède des actions pour 192.200$ - Investing.com France",
+        "2026-11-09 (+0) Weekly Recap: Kinder Morgan financial outlook and analyst target changes - TradingView",
+        "2026-10-22 (+1) Kinder Morgan en hausse avant l'ouverture de la bourse grâce à l'expansion de ses activités dans le secteur du - Boursor",
+        "2026-10-21 (+0) Flash résultats (KMI) : Kinder Morgan, Inc. publie un chiffre d’affaires de 4,53 milliards de dollars au T3, contre une "
+      ],
+      "contexte_sectoriel": [
+        "Energy: mediane 5j +3.8% sur 45 titres ; extremes 0883.HK -2.7%, TRGP +12.4%"
+      ],
+      "raison": "+6.5% en 5j mais -5.8% en 20j, score -67.7, stage Neutre : rebond dans un secteur energie porteur (+3.8% mediane), sans actualite specifique (vente d'initie, rapports analystes). Signal sectoriel seul, trop faible pour parier."
+    }
+  ]
+}

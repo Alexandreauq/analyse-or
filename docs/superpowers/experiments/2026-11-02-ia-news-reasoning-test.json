@@ -28,7 +28,12 @@
       "contexte_sectoriel": [
         "Healthcare: mediane 5j +0.9% sur 125 titres ; extremes ALNY -26.3%, GNFT.PA +25.3%"
       ],
-      "raison": "Revision a la baisse des previsions : -16.2% en 5j, plus bas 52 semaines, volume 1.6x. Capitulation probable apres un choc de guidance, mais stage Declin et pas de signal de retournement : rebond technique possible sans tendance. Pari faible sur un rebond partiel."
+      "raison": "Revision a la baisse des previsions : -16.2% en 5j, plus bas 52 semaines, volume 1.6x. Capitulation probable apres un choc de guidance, mais stage Declin et pas de signal de retournement : rebond technique possible sans tendance. Pari faible sur un rebond partiel.",
+      "resultats": {
+        "prix_sortie": 3.448,
+        "rendement_pct_reel": 7.95,
+        "appel_correct": null
+      }
     },
     {
       "ticker": "BSX",
@@ -54,7 +59,12 @@
       "contexte_sectoriel": [
         "Healthcare: mediane 5j +0.9% sur 125 titres ; extremes ALNY -26.3%, GNFT.PA +25.3%"
       ],
-      "raison": "Guidance bénéfices 2026 abaissée, objectifs de cours coupés (Barclays 45 vs 48), volume 1.85x, stage Declin. Momentum post-revision (drift) plutôt défavorable, mais -8% deja pris et secteur sante neutre : conviction faible."
+      "raison": "Guidance bénéfices 2026 abaissée, objectifs de cours coupés (Barclays 45 vs 48), volume 1.85x, stage Declin. Momentum post-revision (drift) plutôt défavorable, mais -8% deja pris et secteur sante neutre : conviction faible.",
+      "resultats": {
+        "prix_sortie": 44.34,
+        "rendement_pct_reel": 5.62,
+        "appel_correct": false
+      }
     },
     {
       "ticker": "CTSH",
@@ -80,7 +90,12 @@
       "contexte_sectoriel": [
         "Technology: mediane 5j -0.1% sur 157 titres ; extremes NOW -33.9%, ATO.PA +18.0%"
       ],
-      "raison": "Previsions CA revues a la baisse (-7.7% 5j) mais +11.3% sur 20j, stage Achat, et annonces OpenAI positives. Signaux contradictoires, secteur techno très disperse (NOW -34%, FFIV -26%) : pas d'avantage lisible."
+      "raison": "Previsions CA revues a la baisse (-7.7% 5j) mais +11.3% sur 20j, stage Achat, et annonces OpenAI positives. Signaux contradictoires, secteur techno très disperse (NOW -34%, FFIV -26%) : pas d'avantage lisible.",
+      "resultats": {
+        "prix_sortie": 63.01,
+        "rendement_pct_reel": -3.23,
+        "appel_correct": null
+      }
     },
     {
       "ticker": "LITE",
@@ -106,7 +121,12 @@
       "contexte_sectoriel": [
         "Technology: mediane 5j -0.2% sur 157 titres ; extremes NOW -33.9%, ATO.PA +18.0%"
       ],
-      "raison": "Rumeur d'acquisition par Marvell (rachat avance) mais cours 840 apres -22.5% sur 20j, score -76.6, stage Neutre. Rumeur non confirmee, issue binaire (accord avec prime vs echec) : aucun biais directionnel defendable."
+      "raison": "Rumeur d'acquisition par Marvell (rachat avance) mais cours 840 apres -22.5% sur 20j, score -76.6, stage Neutre. Rumeur non confirmee, issue binaire (accord avec prime vs echec) : aucun biais directionnel defendable.",
+      "resultats": {
+        "prix_sortie": 596.62,
+        "rendement_pct_reel": -29.03,
+        "appel_correct": null
+      }
     },
     {
       "ticker": "DTE.DE",
@@ -132,7 +152,12 @@
       "contexte_sectoriel": [
         "Communication Services: mediane 5j -0.4% sur 68 titres ; extremes RDDT -36.4%, WBD +11.3%"
       ],
-      "raison": "Suspension rumeur du projet de fusion avec T-Mobile US : peu de mouvement (+2.9% 5j), volume 0.86x, stage Declin, score -30.9. Pas de catalyseur clair ; technique faiblement baissier mais insuffisant."
+      "raison": "Suspension rumeur du projet de fusion avec T-Mobile US : peu de mouvement (+2.9% 5j), volume 0.86x, stage Declin, score -30.9. Pas de catalyseur clair ; technique faiblement baissier mais insuffisant.",
+      "resultats": {
+        "prix_sortie": 26.6,
+        "rendement_pct_reel": 1.95,
+        "appel_correct": null
+      }
     },
     {
       "ticker": "SY1.DE",
@@ -158,7 +183,12 @@
       "contexte_sectoriel": [
         "Basic Materials: mediane 5j +1.5% sur 81 titres ; extremes AVTX.AS -23.2%, NK.PA +18.4%"
       ],
-      "raison": "-8.8% 5j sur perspectives mises en cause alors que le secteur materiaux est a +1.5% median et que JPM/analystes restent positifs ; stage Achat. Baisse idiosyncratique avec support analyste : leger rebond attendu, faible confiance."
+      "raison": "-8.8% 5j sur perspectives mises en cause alors que le secteur materiaux est a +1.5% median et que JPM/analystes restent positifs ; stage Achat. Baisse idiosyncratique avec support analyste : leger rebond attendu, faible confiance.",
+      "resultats": {
+        "prix_sortie": 97.28,
+        "rendement_pct_reel": 4.58,
+        "appel_correct": null
+      }
     },
     {
       "ticker": "CCC.L",
@@ -184,7 +214,12 @@
       "contexte_sectoriel": [
         "Technology: mediane 5j -0.2% sur 157 titres ; extremes NOW -33.9%, ATO.PA +18.0%"
       ],
-      "raison": "Releve de prevision (+7.6% 5j) apres -8.6% 20j : rebond deja integre, volume 0.95x non confirmant. Stage Achat, score 86.7 mais score fondamental sans valeur predictive demontree. Pas d'avantage."
+      "raison": "Releve de prevision (+7.6% 5j) apres -8.6% 20j : rebond deja integre, volume 0.95x non confirmant. Stage Achat, score 86.7 mais score fondamental sans valeur predictive demontree. Pas d'avantage.",
+      "resultats": {
+        "prix_sortie": 48.78,
+        "rendement_pct_reel": -1.22,
+        "appel_correct": null
+      }
     },
     {
       "ticker": "MRNA",
@@ -210,7 +245,12 @@
       "contexte_sectoriel": [
         "Healthcare: mediane 5j +0.8% sur 125 titres ; extremes ALNY -26.3%, GNFT.PA +25.3%"
       ],
-      "raison": "+600% en 2026, +10.8% 5j, +16.7% 20j sur news pipeline cancer; volume en baisse (0.67x) = hausse sans participation, score -82.6. Extension de momentum extreme: risque de retour a la moyenne, mais le momentum peut persister -> faible confiance."
+      "raison": "+600% en 2026, +10.8% 5j, +16.7% 20j sur news pipeline cancer; volume en baisse (0.67x) = hausse sans participation, score -82.6. Extension de momentum extreme: risque de retour a la moyenne, mais le momentum peut persister -> faible confiance.",
+      "resultats": {
+        "prix_sortie": 223.37,
+        "rendement_pct_reel": 0.74,
+        "appel_correct": false
+      }
     },
     {
       "ticker": "CTAS",
@@ -236,7 +276,12 @@
       "contexte_sectoriel": [
         "Industrials: mediane 5j +1.8% sur 243 titres ; extremes PLX.PA -20.0%, PNR +19.8%"
       ],
-      "raison": "Action FTC contre le rachat UniFirst: choc deja absorbe (-1.9% 5j), spread UniFirst se resserre (FTC pas forcement bloquante), stage Achat, +13.9% 20j. Modele d'affaires solide ; pari faiblement haussier."
+      "raison": "Action FTC contre le rachat UniFirst: choc deja absorbe (-1.9% 5j), spread UniFirst se resserre (FTC pas forcement bloquante), stage Achat, +13.9% 20j. Modele d'affaires solide ; pari faiblement haussier.",
+      "resultats": {
+        "prix_sortie": 226.24,
+        "rendement_pct_reel": 2.92,
+        "appel_correct": null
+      }
     },
     {
       "ticker": "DASH",
@@ -262,7 +307,12 @@
       "contexte_sectoriel": [
         "Consumer Cyclical: mediane 5j +1.1% sur 157 titres ; extremes MELI -10.3%, CVNA +18.1%"
       ],
-      "raison": "Rachat d'Instacart pour 17 Md$ : volume 2.33x (le plus fort du lot), mais prix -0.2% 5j et PT abaisse (Barclays 205 vs 230). Acquereur en M&A historiquement sous pression ; volume eleve sans direction."
+      "raison": "Rachat d'Instacart pour 17 Md$ : volume 2.33x (le plus fort du lot), mais prix -0.2% 5j et PT abaisse (Barclays 205 vs 230). Acquereur en M&A historiquement sous pression ; volume eleve sans direction.",
+      "resultats": {
+        "prix_sortie": 171.51,
+        "rendement_pct_reel": -4.18,
+        "appel_correct": null
+      }
     },
     {
       "ticker": "CVC.AS",
@@ -288,7 +338,12 @@
       "contexte_sectoriel": [
         "Financial Services: mediane 5j +1.6% sur 184 titres ; extremes COIN -12.7%, 1398.HK +9.0%"
       ],
-      "raison": "AUM sous commission +24%, Morgan Stanley surpondere (PT 18 vs 13.4), stage Achat, offre sur Corbion. Services financiers neutres (+1.6% median) ; la dimension actu positive domine mais deja +5.9% 5j : confiance faible."
+      "raison": "AUM sous commission +24%, Morgan Stanley surpondere (PT 18 vs 13.4), stage Achat, offre sur Corbion. Services financiers neutres (+1.6% median) ; la dimension actu positive domine mais deja +5.9% 5j : confiance faible.",
+      "resultats": {
+        "prix_sortie": 14.46,
+        "rendement_pct_reel": 7.75,
+        "appel_correct": true
+      }
     },
     {
       "ticker": "BMPS.MI",
@@ -314,7 +369,12 @@
       "contexte_sectoriel": [
         "Financial Services: mediane 5j +1.6% sur 184 titres ; extremes COIN -12.7%, 1398.HK +9.0%"
       ],
-      "raison": "OPA Intesa gagnante, offres de MPS sur BPM/Generali caduques ; le titre Intesa/MPS dépendra de la prime d'offre. Cours 10.83 stable (+1.7% 5j), volume 0.59x. Banques italiennes en recomposition ; tilt baissier faible par la perte de la prime speculative."
+      "raison": "OPA Intesa gagnante, offres de MPS sur BPM/Generali caduques ; le titre Intesa/MPS dépendra de la prime d'offre. Cours 10.83 stable (+1.7% 5j), volume 0.59x. Banques italiennes en recomposition ; tilt baissier faible par la perte de la prime speculative.",
+      "resultats": {
+        "prix_sortie": 11.42,
+        "rendement_pct_reel": 5.49,
+        "appel_correct": false
+      }
     },
     {
       "ticker": "9532.T",
@@ -340,7 +400,25 @@
       "contexte_sectoriel": [
         "Utilities: mediane 5j +2.0% sur 64 titres ; extremes 9501.T -7.9%, 0836.HK +7.3%"
       ],
-      "raison": "Revision des previsions sans signe net, volume 1.42x, +1.8% 5j. Utilities japonaises stables, rien de distinctif."
+      "raison": "Revision des previsions sans signe net, volume 1.42x, +1.8% 5j. Utilities japonaises stables, rien de distinctif.",
+      "resultats": {
+        "prix_sortie": 5934.0,
+        "rendement_pct_reel": 0.71,
+        "appel_correct": null
+      }
     }
-  ]
+  ],
+  "resume_resolution": {
+    "date_resolution": "2026-11-30",
+    "source_prix": "docs/indices.json current_price (maj 2026-11-14, derniere mise a jour disponible)",
+    "paris_directionnels_corrects": "1/4",
+    "rendement_moyen_pct_par_type_appel": {
+      "neutre_leger_haussier": 5.15,
+      "baissier": 3.95,
+      "neutre": -5.83,
+      "haussier": 7.75
+    },
+    "rendement_moyen_pct_tous": 0.0,
+    "lecture_honnete": "ATTENTION : le pipeline de donnees n'a plus rafraichi indices.json/price_history.json depuis le 2026-11-14, donc prix de sortie = cloture du 13/14 novembre, soit ~12 jours de detention au lieu de 28. Echantillon minuscule, rendements bruts non ajustes du marche, appels neutres non notes. Aucune conclusion statistique. LITE (-29.0%, appel neutre tres faible) illustre qu'un choc sur un titre tres volatil domine toute moyenne."
+  }
 }

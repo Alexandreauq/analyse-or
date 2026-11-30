@@ -10,7 +10,17 @@
 // pas de filtre --markets, comportement legacy complet.
 module.exports = async function handler(req, res) {
   if (req.headers.authorization !== `Bearer ${process.env.CRON_SECRET}`) {
-    res.status(401).json({ error: 'Non autorisé' });
+    // Diagnostic temporaire (audit 401 du 2026-11-30) : longueurs seulement,
+    // jamais les valeurs, pour distinguer secret absent / vide / different
+    // sans exposer CRON_SECRET. A retirer une fois le 200 confirme.
+    res.status(401).json({
+      error: 'Non autorisé',
+      debug: {
+        envSecretDefined: typeof process.env.CRON_SECRET !== 'undefined',
+        envSecretLength: (process.env.CRON_SECRET || '').length,
+        receivedHeaderLength: (req.headers.authorization || '').length,
+      },
+    });
     return;
   }
   const token = process.env.GH_DISPATCH_TOKEN;

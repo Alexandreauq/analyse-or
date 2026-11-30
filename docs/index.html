@@ -1910,8 +1910,21 @@
     flex-shrink: 0; overflow-y: auto; padding-right: 14px;
     scrollbar-width: thin; scrollbar-color: var(--muted) transparent;
   }
-  #indices.suivi-signaux-active .signal-cards, #indices.suivi-signaux-active .signal-table-wrap {
-    flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-right: 14px;
+  /* .signal-cards est volontairement absent d'ici (bug du 2026-11-30) :
+     cette regle etait auparavant partagee avec .signal-table-wrap et, en
+     etant apres la regle mobile @media(max-width:1023px) plus haut dans le
+     fichier, elle l'ecrasait par ordre de cascade (meme specificite) --
+     .signal-cards recevait flex:1/overflow-y:auto au lieu de
+     flex:none/overflow:visible, et le panneau de stats juste au-dessus
+     (flex-shrink:0, hauteur naturelle non negociable) prenait alors tout
+     l'espace flex disponible, ecrasant les cartes a 0px de haut (133/133
+     cartes inatteignables, pas seulement 131/133). overflow-x:hidden etait
+     aussi faux pour .signal-table-wrap : a 1440px de large (resolution
+     courante), le tableau (scrollWidth ~1121px) depasse son conteneur
+     (~970px) de ~150px, et sans defilement horizontal les dernieres
+     colonnes etaient clippees sans aucun moyen de les voir. */
+  #indices.suivi-signaux-active .signal-table-wrap {
+    flex: 1; min-height: 0; overflow-y: auto; overflow-x: auto; padding-right: 14px;
     scrollbar-width: thin; scrollbar-color: var(--muted) transparent;
   }
   #indices.suivi-signaux-active .signal-tracking-info::-webkit-scrollbar,

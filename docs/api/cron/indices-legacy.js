@@ -1,4 +1,7 @@
 // docs/api/cron/indices-legacy.js
+// Force-redeploy 2026-11-30 : commit trivial pour obtenir un build neuf
+// pendant le diagnostic du 401 persistant (longueur CRON_SECRET inchangee
+// malgre plusieurs editions/redeploys via le dashboard Vercel).
 // Appelé par Vercel Cron (docs/vercel.json) pour déclencher indices.yml,
 // à la place du trigger `schedule:` de GitHub Actions -- retiré du
 // workflow car mesuré peu fiable pour ce job précis : 8-9h de retard

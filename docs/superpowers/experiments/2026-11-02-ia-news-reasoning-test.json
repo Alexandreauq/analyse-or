@@ -342,5 +342,149 @@
       ],
       "raison": "Revision des previsions sans signe net, volume 1.42x, +1.8% 5j. Utilities japonaises stables, rien de distinctif."
     }
-  ]
+  ],
+  "resultats_verification": {
+    "date_verification_reelle": "2026-11-30",
+    "source_prix": "docs/indices.json current_price (maj 2026-11-14) ; yfinance installe mais Yahoo bloque par le proxy (403). Les cours ont donc ~16 jours de retard sur la date de verification : l'horizon reel est ~12 jours, pas 28.",
+    "paris": [
+      {
+        "ticker": "HLN.L",
+        "appel": "neutre_leger_haussier",
+        "confiance": "faible",
+        "prix_depart": 3.194,
+        "prix_ou_tendance_actuelle": 3.448,
+        "variation_pct": 7.95,
+        "correct": true,
+        "commentaire": "Appel neutre_leger_haussier vs +8.0% (cours repo du 2026-11-14). Seuils: neutre=|var|<=5%; baissier<=-2%; haussier>=2%; neutre_leger_haussier -2%..+8%."
+      },
+      {
+        "ticker": "BSX",
+        "appel": "baissier",
+        "confiance": "faible",
+        "prix_depart": 41.98,
+        "prix_ou_tendance_actuelle": 44.34,
+        "variation_pct": 5.62,
+        "correct": false,
+        "commentaire": "Appel baissier vs +5.6% (cours repo du 2026-11-14). Seuils: neutre=|var|<=5%; baissier<=-2%; haussier>=2%; neutre_leger_haussier -2%..+8%."
+      },
+      {
+        "ticker": "CTSH",
+        "appel": "neutre",
+        "confiance": "tres_faible",
+        "prix_depart": 65.11,
+        "prix_ou_tendance_actuelle": 63.01,
+        "variation_pct": -3.23,
+        "correct": true,
+        "commentaire": "Appel neutre vs -3.2% (cours repo du 2026-11-14). Seuils: neutre=|var|<=5%; baissier<=-2%; haussier>=2%; neutre_leger_haussier -2%..+8%."
+      },
+      {
+        "ticker": "LITE",
+        "appel": "neutre",
+        "confiance": "tres_faible",
+        "prix_depart": 840.7,
+        "prix_ou_tendance_actuelle": 596.62,
+        "variation_pct": -29.03,
+        "correct": false,
+        "commentaire": "Appel neutre vs -29.0% (cours repo du 2026-11-14). Seuils: neutre=|var|<=5%; baissier<=-2%; haussier>=2%; neutre_leger_haussier -2%..+8%."
+      },
+      {
+        "ticker": "DTE.DE",
+        "appel": "neutre",
+        "confiance": "tres_faible",
+        "prix_depart": 26.09,
+        "prix_ou_tendance_actuelle": 26.6,
+        "variation_pct": 1.95,
+        "correct": true,
+        "commentaire": "Appel neutre vs +1.9% (cours repo du 2026-11-14). Seuils: neutre=|var|<=5%; baissier<=-2%; haussier>=2%; neutre_leger_haussier -2%..+8%."
+      },
+      {
+        "ticker": "SY1.DE",
+        "appel": "neutre_leger_haussier",
+        "confiance": "faible",
+        "prix_depart": 93.02,
+        "prix_ou_tendance_actuelle": 97.28,
+        "variation_pct": 4.58,
+        "correct": true,
+        "commentaire": "Appel neutre_leger_haussier vs +4.6% (cours repo du 2026-11-14). Seuils: neutre=|var|<=5%; baissier<=-2%; haussier>=2%; neutre_leger_haussier -2%..+8%."
+      },
+      {
+        "ticker": "CCC.L",
+        "appel": "neutre",
+        "confiance": "faible",
+        "prix_depart": 49.38,
+        "prix_ou_tendance_actuelle": 48.78,
+        "variation_pct": -1.22,
+        "correct": true,
+        "commentaire": "Appel neutre vs -1.2% (cours repo du 2026-11-14). Seuils: neutre=|var|<=5%; baissier<=-2%; haussier>=2%; neutre_leger_haussier -2%..+8%."
+      },
+      {
+        "ticker": "MRNA",
+        "appel": "baissier",
+        "confiance": "faible",
+        "prix_depart": 221.72,
+        "prix_ou_tendance_actuelle": 223.37,
+        "variation_pct": 0.74,
+        "correct": "ambigu",
+        "commentaire": "Appel baissier vs +0.7% (cours repo du 2026-11-14). Seuils: neutre=|var|<=5%; baissier<=-2%; haussier>=2%; neutre_leger_haussier -2%..+8%."
+      },
+      {
+        "ticker": "CTAS",
+        "appel": "neutre_leger_haussier",
+        "confiance": "faible",
+        "prix_depart": 219.82,
+        "prix_ou_tendance_actuelle": 226.24,
+        "variation_pct": 2.92,
+        "correct": true,
+        "commentaire": "Appel neutre_leger_haussier vs +2.9% (cours repo du 2026-11-14). Seuils: neutre=|var|<=5%; baissier<=-2%; haussier>=2%; neutre_leger_haussier -2%..+8%."
+      },
+      {
+        "ticker": "DASH",
+        "appel": "neutre",
+        "confiance": "tres_faible",
+        "prix_depart": 178.99,
+        "prix_ou_tendance_actuelle": 171.51,
+        "variation_pct": -4.18,
+        "correct": true,
+        "commentaire": "Appel neutre vs -4.2% (cours repo du 2026-11-14). Seuils: neutre=|var|<=5%; baissier<=-2%; haussier>=2%; neutre_leger_haussier -2%..+8%."
+      },
+      {
+        "ticker": "CVC.AS",
+        "appel": "haussier",
+        "confiance": "faible",
+        "prix_depart": 13.42,
+        "prix_ou_tendance_actuelle": 14.46,
+        "variation_pct": 7.75,
+        "correct": true,
+        "commentaire": "Appel haussier vs +7.8% (cours repo du 2026-11-14). Seuils: neutre=|var|<=5%; baissier<=-2%; haussier>=2%; neutre_leger_haussier -2%..+8%."
+      },
+      {
+        "ticker": "BMPS.MI",
+        "appel": "baissier",
+        "confiance": "faible",
+        "prix_depart": 10.826,
+        "prix_ou_tendance_actuelle": 11.42,
+        "variation_pct": 5.49,
+        "correct": false,
+        "commentaire": "Appel baissier vs +5.5% (cours repo du 2026-11-14). Seuils: neutre=|var|<=5%; baissier<=-2%; haussier>=2%; neutre_leger_haussier -2%..+8%."
+      },
+      {
+        "ticker": "9532.T",
+        "appel": "neutre",
+        "confiance": "tres_faible",
+        "prix_depart": 5892.0,
+        "prix_ou_tendance_actuelle": 5934.0,
+        "variation_pct": 0.71,
+        "correct": true,
+        "commentaire": "Appel neutre vs +0.7% (cours repo du 2026-11-14). Seuils: neutre=|var|<=5%; baissier<=-2%; haussier>=2%; neutre_leger_haussier -2%..+8%."
+      }
+    ],
+    "resume": {
+      "n_total": 13,
+      "n_correct": 9,
+      "n_ambigu": 1,
+      "taux_de_reussite": 0.692,
+      "taux_hors_ambigus": 0.75,
+      "commentaire_global": "Point de donnee uniquement : 13 paris, majoritairement neutres/faible confiance (un appel neutre est facile a satisfaire), rendements non ajustes du marche, cours un peu anciens. Ni preuve d'edge ni preuve d'absence d'edge; a agreger avec les autres lots."
+    }
+  }
 }

@@ -311,7 +311,7 @@ async def analyser_portefeuille(request: Request,
     payload = await request.json()
     try:
         resultat = await relais("POST", "/portfolio-analysis", settings.assistant_ia_url,
-                                settings.assistant_ia_token, payload)
+                                settings.assistant_ia_token, user.id, payload)
     except ErreurAssistant as e:
         return _erreur_simple(e.statut, e.detail)
     except Exception:
@@ -328,7 +328,7 @@ async def derniere_analyse_portefeuille(user: models.User = Depends(current_user
         return _erreur_simple(503, "Assistant indisponible.")
     try:
         resultat = await relais("GET", "/portfolio-analysis/last", settings.assistant_ia_url,
-                                settings.assistant_ia_token, None)
+                                settings.assistant_ia_token, user.id, None)
     except ErreurAssistant as e:
         return _erreur_simple(e.statut, e.detail)
     except Exception:
@@ -345,7 +345,7 @@ async def historique_sante_portefeuille(user: models.User = Depends(current_user
         return _erreur_simple(503, "Assistant indisponible.")
     try:
         resultat = await relais("GET", "/portfolio-analysis/history", settings.assistant_ia_url,
-                                settings.assistant_ia_token, None)
+                                settings.assistant_ia_token, user.id, None)
     except ErreurAssistant as e:
         return _erreur_simple(e.statut, e.detail)
     except Exception:

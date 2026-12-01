@@ -16,7 +16,7 @@ indices_ai_usage_today.json
 # Historique des analyses IA du portefeuille manuel : genere uniquement
 # sur le VPS (assistant_ia/portfolio_analysis.py), jamais une donnee de
 # reference a versionner -- meme famille que indices_ai_usage_today.json.
-assistant_ia/portfolio_analysis_history.jsonl
+assistant_ia/portfolio_analysis_history*.jsonl
 indices_ai_usage_week.json
 indices_ai_usage_month.json
 indices_ai_ticker_cooldown.json

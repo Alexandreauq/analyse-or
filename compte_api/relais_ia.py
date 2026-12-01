@@ -41,9 +41,13 @@ class FluxAssistant:
 
 Relais = Callable[[str, str, int, dict], Awaitable[FluxAssistant]]
 # Relais non-streaming (JSON) : /portfolio-analysis et consorts répondent
-# un objet JSON complet, pas un flux SSE -- pas de X-Compte-User, le jeton
-# de service identifie un seul utilisateur légitime côté assistant.
-RelaisJson = Callable[[str, str, str, str, dict | None], Awaitable[dict]]
+# un objet JSON complet, pas un flux SSE -- porte quand même X-Compte-User
+# (comme relais_httpx) depuis le 2026-12-01 : chaque membre doit avoir son
+# propre journal d'analyse côté assistant (voir
+# assistant_ia/portfolio_analysis.py::history_path_for), sinon le dernier
+# membre à avoir lancé une analyse "fuit" vers n'importe quel autre membre
+# qui ouvre l'onglet Analyse (bug signalé 2026-12-01).
+RelaisJson = Callable[[str, str, str, str, int, dict | None], Awaitable[dict]]
 
 
 def _detail(corps: bytes) -> str | None:
@@ -93,15 +97,17 @@ async def relais_httpx(url: str, jeton: str, user_id: int, payload: dict,
     return FluxAssistant(morceaux=reponse.aiter_raw(), fermer=fermer)
 
 
-async def relais_json_httpx(metode: str, chemin: str, url: str, jeton: str, payload: dict | None = None,
+async def relais_json_httpx(metode: str, chemin: str, url: str, jeton: str, user_id: int, payload: dict | None = None,
                             transport: httpx.AsyncBaseTransport | None = None) -> dict:
     """Relais réel non-streaming : {metode} {url}{chemin} avec le jeton de
-    service. Lève ErreurAssistant avant tout contenu ; renvoie le JSON décodé
-    sinon. `transport` ne sert qu'aux tests (httpx.MockTransport)."""
+    service et l'identifiant du membre (X-Compte-User), qui isole son
+    journal d'analyse de portefeuille de celui des autres membres côté
+    assistant. Lève ErreurAssistant avant tout contenu ; renvoie le JSON
+    décodé sinon. `transport` ne sert qu'aux tests (httpx.MockTransport)."""
     async with httpx.AsyncClient(timeout=_DELAIS, transport=transport) as client:
         try:
             reponse = await client.request(metode, url.rstrip("/") + chemin, json=payload,
-                                           headers={"X-Bot-Token": jeton})
+                                           headers={"X-Bot-Token": jeton, "X-Compte-User": str(user_id)})
         except httpx.HTTPError:
             raise ErreurAssistant(503, MESSAGE_INJOIGNABLE)
         if reponse.status_code != 200:

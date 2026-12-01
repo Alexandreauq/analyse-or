@@ -195,11 +195,37 @@ def test_ask_refuses_the_service_token_when_the_variable_is_missing(client, monk
 
 def test_service_token_is_accepted_by_check_token(client, monkeypatch):
     monkeypatch.setenv("AI_ASSISTANT_SERVICE_TOKEN", "service-token")
-    monkeypatch.setattr(api.portfolio_analysis, "derniere_analyse_complete", lambda **kwargs: None)
+    monkeypatch.setattr(api.portfolio_analysis, "derniere_analyse_complete", lambda *args, **kwargs: None)
+
+    response = client.get("/portfolio-analysis/last",
+                          headers={"X-Bot-Token": "service-token", "X-Compte-User": "1"})
+
+    assert response.status_code == 200
+
+
+def test_portfolio_analysis_last_rejects_the_service_token_without_a_member_header(client, monkeypatch):
+    """Régression du bug du 2026-12-01 : le jeton de service seul (sans
+    X-Compte-User) ne doit plus donner accès au journal -- c'est exactement
+    ce qui faisait fuiter le dernier membre vers n'importe quel autre."""
+    monkeypatch.setenv("AI_ASSISTANT_SERVICE_TOKEN", "service-token")
 
     response = client.get("/portfolio-analysis/last", headers={"X-Bot-Token": "service-token"})
 
-    assert response.status_code == 200
+    assert response.status_code == 400
+
+
+def test_portfolio_analysis_last_isolates_members_by_history_path(client, monkeypatch):
+    monkeypatch.setenv("AI_ASSISTANT_SERVICE_TOKEN", "service-token")
+    chemins_recus = []
+    monkeypatch.setattr(api.portfolio_analysis, "derniere_analyse_complete",
+                        lambda chemin: chemins_recus.append(chemin) or None)
+
+    client.get("/portfolio-analysis/last", headers={"X-Bot-Token": "service-token", "X-Compte-User": "1"})
+    client.get("/portfolio-analysis/last", headers={"X-Bot-Token": "service-token", "X-Compte-User": "2"})
+
+    assert chemins_recus[0] != chemins_recus[1]
+    assert chemins_recus[0] == api.portfolio_analysis.history_path_for("membre-1")
+    assert chemins_recus[1] == api.portfolio_analysis.history_path_for("membre-2")
 
 
 def test_financial_analysis_returns_the_subprocess_result(client, monkeypatch):
@@ -347,7 +373,7 @@ def test_portfolio_analysis_returns_the_result_from_run_portfolio_analysis(clien
     monkeypatch.setattr(api.usage, "budget_exceeded", lambda **kwargs: False)
     monkeypatch.setattr(api, "_frequence_portefeuille", api.limits.RateLimiter(100, 60))
     attendu = {"disponible": True, "erreur": None, "resultat": {"resume_global": "ok"}}
-    monkeypatch.setattr(api.portfolio_analysis, "run_portfolio_analysis", lambda payload: attendu)
+    monkeypatch.setattr(api.portfolio_analysis, "run_portfolio_analysis", lambda payload, **kwargs: attendu)
 
     response = client.post(
         "/portfolio-analysis", json={"positions": [{"ticker": "MC.PA"}]},
@@ -376,7 +402,7 @@ def test_portfolio_analysis_last_rejects_a_missing_token(client):
 
 
 def test_portfolio_analysis_last_returns_disponible_false_without_history(client, monkeypatch):
-    monkeypatch.setattr(api.portfolio_analysis, "derniere_analyse_complete", lambda **kwargs: None)
+    monkeypatch.setattr(api.portfolio_analysis, "derniere_analyse_complete", lambda *args, **kwargs: None)
     response = client.get("/portfolio-analysis/last", headers={"X-Bot-Token": "secret-token"})
     assert response.status_code == 200
     assert response.json() == {"disponible": False, "resultat": None}
@@ -384,7 +410,7 @@ def test_portfolio_analysis_last_returns_disponible_false_without_history(client
 
 def test_portfolio_analysis_last_returns_the_stored_resultat(client, monkeypatch):
     resultat_stocke = {"resume_global": "ok", "sante_globale": 42, "par_ligne": [], "comparaison_precedente": None, "horodatage": "2026-11-11T00:00:00Z"}
-    monkeypatch.setattr(api.portfolio_analysis, "derniere_analyse_complete", lambda **kwargs: resultat_stocke)
+    monkeypatch.setattr(api.portfolio_analysis, "derniere_analyse_complete", lambda *args, **kwargs: resultat_stocke)
     response = client.get("/portfolio-analysis/last", headers={"X-Bot-Token": "secret-token"})
     assert response.json() == {"disponible": True, "resultat": resultat_stocke}
 
@@ -396,7 +422,7 @@ def test_portfolio_analysis_history_rejects_a_missing_token(client):
 
 def test_portfolio_analysis_history_returns_the_points(client, monkeypatch):
     points = [{"horodatage": "2026-11-01T00:00:00Z", "sante_globale": 10}]
-    monkeypatch.setattr(api.portfolio_analysis, "historique_sante", lambda **kwargs: points)
+    monkeypatch.setattr(api.portfolio_analysis, "historique_sante", lambda *args, **kwargs: points)
     response = client.get("/portfolio-analysis/history", headers={"X-Bot-Token": "secret-token"})
     assert response.status_code == 200
     assert response.json() == {"historique": points}

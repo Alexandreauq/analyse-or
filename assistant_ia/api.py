@@ -85,6 +85,26 @@ PORTFOLIO_RATE_MAX_PAR_MINUTE = int(os.environ.get("AI_PORTFOLIO_ANALYSIS_RATE_P
 _concurrence_portefeuille = limits.ConcurrencyLimiter(PORTFOLIO_MAX_CONCURRENT)
 _frequence_portefeuille = limits.RateLimiter(PORTFOLIO_RATE_MAX_PAR_MINUTE, 60)
 
+
+def _identifiant_portefeuille(x_bot_token: str | None, x_compte_user: str | None) -> str:
+    """Isole le journal d'analyse de portefeuille (positions, score,
+    historique) d'un membre de celui des autres -- avant ce correctif
+    (2026-12-01), les trois routes ci-dessous partageaient un seul fichier
+    pour tout le monde (voir portfolio_analysis.HISTORY_PATH), si bien que
+    le dernier membre a avoir lance une analyse "fuitait" vers n'importe
+    quel autre membre ouvrant l'onglet Analyse. Le relais du service
+    compte (compte_api/relais_ia.py) porte toujours X-Compte-User depuis ce
+    correctif ; le jeton personnel direct (acces d'origine, site sans
+    relais) n'a pas de notion de membre et reste sur son propre fichier
+    "direct". Leve HTTPException si le jeton de service est utilise sans
+    cet en-tete : ca ne doit jamais arriver depuis compte_api, un silence
+    ici reintroduirait exactement le meme bug."""
+    if _jeton_de_service(x_bot_token):
+        if not x_compte_user or not x_compte_user.isdigit():
+            raise HTTPException(status_code=400, detail="X-Compte-User manquant ou invalide.")
+        return f"membre-{x_compte_user}"
+    return "direct"
+
 _REPO_ROOT = os.path.dirname(os.path.abspath(os.path.dirname(__file__)))
 
 
@@ -179,8 +199,10 @@ def financial_analysis(ticker: str, request: Request):
 
 
 @app.post("/portfolio-analysis")
-async def portfolio_analysis_route(request: Request, x_bot_token: str | None = Header(default=None)):
+async def portfolio_analysis_route(request: Request, x_bot_token: str | None = Header(default=None),
+                                   x_compte_user: str | None = Header(default=None)):
     _check_token(x_bot_token)
+    identifiant = _identifiant_portefeuille(x_bot_token, x_compte_user)
     if usage.budget_exceeded():
         raise HTTPException(status_code=429, detail="Plafond quotidien de l'assistant atteint, reessaie demain")
     adresse = request.client.host if request.client else "inconnue"
@@ -198,19 +220,24 @@ async def portfolio_analysis_route(request: Request, x_bot_token: str | None = H
         # Appel synchrone lent (requete Anthropic jusqu'a plusieurs minutes) :
         # execute hors de la boucle d'evenements pour ne pas geler les autres
         # routes du service pendant ce temps.
-        return await run_in_threadpool(portfolio_analysis.run_portfolio_analysis, payload)
+        return await run_in_threadpool(portfolio_analysis.run_portfolio_analysis, payload,
+                                       history_path=portfolio_analysis.history_path_for(identifiant))
     finally:
         _concurrence_portefeuille.libere()
 
 
 @app.get("/portfolio-analysis/last")
-def portfolio_analysis_last(x_bot_token: str | None = Header(default=None)):
+def portfolio_analysis_last(x_bot_token: str | None = Header(default=None),
+                            x_compte_user: str | None = Header(default=None)):
     _check_token(x_bot_token)
-    resultat = portfolio_analysis.derniere_analyse_complete()
+    identifiant = _identifiant_portefeuille(x_bot_token, x_compte_user)
+    resultat = portfolio_analysis.derniere_analyse_complete(portfolio_analysis.history_path_for(identifiant))
     return {"disponible": resultat is not None, "resultat": resultat}
 
 
 @app.get("/portfolio-analysis/history")
-def portfolio_analysis_history(x_bot_token: str | None = Header(default=None)):
+def portfolio_analysis_history(x_bot_token: str | None = Header(default=None),
+                               x_compte_user: str | None = Header(default=None)):
     _check_token(x_bot_token)
-    return {"historique": portfolio_analysis.historique_sante()}
+    identifiant = _identifiant_portefeuille(x_bot_token, x_compte_user)
+    return {"historique": portfolio_analysis.historique_sante(portfolio_analysis.history_path_for(identifiant))}

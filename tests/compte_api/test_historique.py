@@ -426,8 +426,9 @@ class FauxRelaisPortefeuille:
         self.erreur = erreur
         self.appels = []
 
-    async def __call__(self, metode, chemin, url, jeton, payload):
-        self.appels.append({"metode": metode, "chemin": chemin, "url": url, "jeton": jeton, "payload": payload})
+    async def __call__(self, metode, chemin, url, jeton, user_id, payload):
+        self.appels.append({"metode": metode, "chemin": chemin, "url": url, "jeton": jeton,
+                            "user_id": user_id, "payload": payload})
         if self.erreur:
             raise self.erreur
         return self.resultat
@@ -441,14 +442,27 @@ def relais_portefeuille(app):
     app.dependency_overrides.clear()
 
 
-def test_analyser_portefeuille_relaie_le_resultat(client_membre, relais_portefeuille):
+def test_analyser_portefeuille_relaie_le_resultat(client_membre, relais_portefeuille, membre):
     reponse = client_membre.post("/ai/portfolio-analysis", json={"positions": [{"ticker": "MC.PA"}]})
     assert reponse.status_code == 200
     assert reponse.json() == relais_portefeuille.resultat
     appel = relais_portefeuille.appels[0]
     assert (appel["metode"], appel["chemin"]) == ("POST", "/portfolio-analysis")
     assert appel["jeton"] == "jeton-service"
+    assert appel["user_id"] == membre.id
     assert appel["payload"] == {"positions": [{"ticker": "MC.PA"}]}
+
+
+def test_analyser_portefeuille_isole_le_journal_par_membre(client_membre, client_autre, relais_portefeuille,
+                                                           membre, autre_membre):
+    """Régression du bug du 2026-12-01 : l'onglet Analyse montrait le
+    portefeuille d'un autre compte -- l'identifiant transmis à l'assistant
+    doit différer d'un membre à l'autre."""
+    client_membre.post("/ai/portfolio-analysis", json={"positions": [{"ticker": "MC.PA"}]})
+    client_autre.post("/ai/portfolio-analysis", json={"positions": [{"ticker": "OR.PA"}]})
+    assert relais_portefeuille.appels[0]["user_id"] == membre.id
+    assert relais_portefeuille.appels[1]["user_id"] == autre_membre.id
+    assert relais_portefeuille.appels[0]["user_id"] != relais_portefeuille.appels[1]["user_id"]
 
 
 def test_derniere_analyse_portefeuille_relaie_le_resultat(client_membre, relais_portefeuille):
@@ -524,11 +538,12 @@ def test_relais_json_httpx_reel_transmet_le_resultat():
 
     def gestionnaire(requete):
         assert requete.headers["x-bot-token"] == "jeton-service"
+        assert requete.headers["x-compte-user"] == "42"
         return httpx.Response(200, json={"disponible": True, "resultat": {"sante_globale": 42}})
 
     async def appel():
         return await relais_json_httpx("GET", "/portfolio-analysis/last", "http://assistant.test/", "jeton-service",
-                                        transport=httpx.MockTransport(gestionnaire))
+                                        42, transport=httpx.MockTransport(gestionnaire))
 
     assert asyncio.run(appel()) == {"disponible": True, "resultat": {"sante_globale": 42}}
 
@@ -545,7 +560,7 @@ def test_relais_json_httpx_reel_injoignable_503():
 
     async def appel():
         return await relais_json_httpx("GET", "/portfolio-analysis/last", "http://assistant.test/", "jeton-service",
-                                        transport=httpx.MockTransport(gestionnaire))
+                                        42, transport=httpx.MockTransport(gestionnaire))
 
     with pytest.raises(ErreurAssistant) as e:
         asyncio.run(appel())

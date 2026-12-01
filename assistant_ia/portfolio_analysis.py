@@ -33,7 +33,26 @@ MAX_TOKENS = 16000
 REQUEST_TIMEOUT_SECONDS = 180.0
 WEB_SEARCH_MAX_USES = 4
 MAX_POSITIONS = 50
-HISTORY_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "portfolio_analysis_history.jsonl")
+HISTORY_DIR = os.path.dirname(os.path.abspath(__file__))
+# Fichier unique pre-espace-membre (avant le 2026-12-01) -- plus jamais
+# ecrit depuis le correctif ci-dessous (voir history_path_for), un seul
+# membre a la fois y lisait/ecrivait avant que l'espace membre n'existe,
+# donc aucune fuite tant qu'il n'y avait qu'un seul vrai membre. Garde comme
+# valeur par defaut des parametres `path`/`history_path` ci-dessous pour ne
+# rien casser, mais aucun appelant de assistant_ia/api.py ne doit plus la
+# laisser implicite : il doit toujours passer history_path_for(identifiant).
+HISTORY_PATH = os.path.join(HISTORY_DIR, "portfolio_analysis_history.jsonl")
+
+
+def history_path_for(identifiant: str) -> str:
+    """Un fichier par identifiant ('membre-<id>' ou 'direct', voir
+    assistant_ia/api.py::_identifiant_portefeuille) : isole le journal
+    d'analyse (positions, score, historique) d'un membre de celui des
+    autres -- bug signale 2026-12-01 ("Analyse" montrait le portefeuille
+    d'un autre compte), cause par ce fichier unique partage par tout le
+    monde. `identifiant` est deja valide par l'appelant (chiffres et
+    tirets seulement), jamais un chemin arbitraire."""
+    return os.path.join(HISTORY_DIR, f"portfolio_analysis_history_{identifiant}.jsonl")
 
 RECO_VALIDES = {"garder", "renforcer", "alleger", "vendre"}
 _JSON_BLOCK_RE = re.compile(r"```json\s*(\{.*?\})\s*```", re.DOTALL)

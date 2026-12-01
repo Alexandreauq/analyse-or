@@ -1,34 +1,34 @@
 {
-  "date": "2026-11-30",
+  "date": "2026-12-01",
   "commodity": "petrole",
   "label": "Pétrole (WTI)",
-  "composite_score": -39.1,
+  "composite_score": -41.1,
   "interpretation": "Défavorable — pas d'entrée même sur signal technique",
-  "cftc_percentile": 10.256410256410255,
+  "cftc_percentile": 8.974358974358974,
   "factors": [
     {
       "name": "Dollar (DXY)",
       "score": -10,
       "weight": 0.26666666666666666,
-      "raw_value": "104.53 (il y a 2 mois : 101.45)"
+      "raw_value": "104.21 (il y a 2 mois : 102.10)"
     },
     {
       "name": "Positionnement CFTC",
-      "score": 7.948717948717949,
+      "score": 8.205128205128204,
       "weight": 0.26666666666666666,
-      "raw_value": "10e percentile (3 ans) — position nette 15,814 contrats"
+      "raw_value": "9e percentile (3 ans) — position nette 11,914 contrats"
     },
     {
       "name": "Spread WTI-Brent",
-      "score": -3.5000228881835938,
+      "score": -4.799995422363281,
       "weight": 0.19999999999999998,
-      "raw_value": "+5.26 $/baril (il y a ~2 mois : +4.56 $/baril)"
+      "raw_value": "+5.62 $/baril (il y a ~2 mois : +4.66 $/baril)"
     },
     {
       "name": "Dynamique récente",
       "score": -10.0,
       "weight": 0.26666666666666666,
-      "raw_value": "-5.8% vs MM200"
+      "raw_value": "-6.0% vs MM200"
     },
     {
       "name": "Stocks EIA",
@@ -38,9 +38,9 @@
     }
   ],
   "technical": {
-    "note": "Cours en-dessous de la MM200 (-5.8%) — tendance baissière",
-    "spot": 83.61000061035156,
-    "ma200": 88.7595001220703,
+    "note": "Cours en-dessous de la MM200 (-6.0%) — tendance baissière",
+    "spot": 83.5199966430664,
+    "ma200": 88.85660011291503,
     "unite": "$ / baril"
   },
   "calendar": [
@@ -88,74 +88,74 @@
   "alerts": [],
   "news": [
     {
-      "title": "Le pétrole WTI cherche une direction autour de 83,00 $ malgré la poursuite des attaques dans le détroit d’Ormuz - www.tmgm.com",
-      "date": "2026-11-30",
-      "link": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxQZU1UM2JDYjQxX1hCQ1A2UWc3QUFVZzZtTkRUVDVIWEF5YWk2TUNScjUzMTd6OTV3YWpXQVNiMktZUVJEeC1fSVpVd0RIdGQwNFo1bnpzaUVjRXVTRGQ5d0l0QzRuVEhxRjVxUFl1bnlncFFMQzF1RlVGZGlrNkUySFZ5ZGJHOXV0Z2liMVk1NmhRb2luSUphdGRwenBJV2VhMkFHVFU4LWc1Tl9sSWhNb1RtQk5UZll5bTllSWNsMmN1QzdCQ0JFeHg4cDdkYWFlRkVkdE1TQjFsX2VV?oc=5",
+      "title": "Le WTI recule vers 82,00 dollars sur fond de hausse de l’offre - www.tmgm.com",
+      "date": "2026-12-01",
+      "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOeTNZSWxjNFZoUkZxSTVEdndnM3BDd01IMzIyYnFyOUNoSjRQSmlWQlNhb3liUHBUbjJiWDZBQXlYNlVSclVWdXFMWG5BU1lQWXg1OG5FREU4SGZ4ZE0tNHNoWnNCQkdxVWtfN3FXQkZFY0w2cTFuSlE5S3RrZ2Zhc2RNck1OZ0YzdVgxTVpwVUtXd0k4dWpfRHNDNGw2YVhKVFhVSGxpTmZHb3A3?oc=5",
       "source": "www.tmgm.com",
       "summary": "",
       "sentiment": 0,
       "importance": "mineure"
     },
     {
-      "title": "L'OPEP+ temporise, le Brent remonte vers 92 dollars - Prix du baril",
-      "date": "2026-11-30",
-      "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxQWnY3dllINk5LVU5pVDFRMjA0cDloZXgzYklkVkJNMFJpYm5oVVVPQkt4Q0ZmdnROdUJJeVd0UkVFVEp3Rkc0VXJLd0dmZ0h6bFRWM3Z1WDBueG9WTVJfdGc2dkpDeThQamdsZDhGb08xUW0xLXF6T19ndnBzc256enJWR3dxT2ZhS0hGT09vRzJxcUFFSmdlREppNk9VQQ?oc=5",
+      "title": "Le Brent repasse 92 dollars, l'OPEP+ face au spectre du surplus - Prix du baril",
+      "date": "2026-12-01",
+      "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPMWhVWmwwRGFlYkh1TkRWUElFRHJhd2dUbThjM3lZclZQSWF4aDJ2bGlDSHMzazBESU93aThrcWE5Z1FxYjlINDdLQnc3VFV4b3dETXNlVjdhZHl6VG1YaUd0ZElCbHZSdTdzVDBPZG5GTWhQOEZjN3B2eVY4YU9xd1U4SjlTLXN2SjlDX1I2aGl6cWtwaVI4dGVWREF6MUNhT3dxakhjNVlMbXlrcEE?oc=5",
       "source": "Prix du baril",
       "summary": "",
       "sentiment": 0,
       "importance": "mineure"
     },
     {
-      "title": "Prévisions du prix du pétrole pour 2026, 2027, 2028–2030 : aperçu du WTI et du Brent - LiteFinance",
-      "date": "2026-11-24",
-      "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPZm5zamJjYzVnb2FqdnZvc0t6d3JHSUthVnFabTJqbnVrLTM2QXpUbW9LNXVUeHpQN09GNEJXTGFsSkNMM3F3SFd3aTVmU0UxVlZNYk1YQmtTV3BzNFA0OExGQWw2eExRQ1BxaVh0OXU4UkFnZ1MzdWJZTE9zYVFLQVhTNzBuTnh0b0JvZGdMUmdpVkgwbUNTUA?oc=5",
-      "source": "LiteFinance",
+      "title": "Le pétrole progresse légèrement, les perturbations au Moyen-Orient éclipsant les craintes d’une offre excédentaire - Zonebourse Suisse",
+      "date": "2026-12-01",
+      "link": "https://news.google.com/rss/articles/CBMi7wFBVV95cUxNSmFhNkd6SXpSbUczZkxLbTVjeXJVS0M4TUFyUFRQY2QzcnJVVmpBRm1tTHNoTGdOOGFmaG4xTFJEY3V5a1Fnbldyb0tvRS1ocWlIZTNjY0t3TjZKVGJaU3l1SEpDcFBZUnpQS0RzWHo2REhJZ3dhYmhjOHowdzI4dnQ1NkVJa2hiN0hERDJtYzFFTFFpcjRDc3pYcTFrQlRNY24zaVR6Mkc3eHBSa1p4RlRVbDRPT19IclNPVF9MNDg5VEJuSzNzTkMxWklOQUkwSmFZMFJYRDJUYVVTTy1tYXBsYW9mVVVIYy1VT1FWOA?oc=5",
+      "source": "Zonebourse Suisse",
       "summary": "",
       "sentiment": 0,
       "importance": "mineure"
     },
     {
-      "title": "Pétrole : qu’appelle-t-on le « Brent » ? - Connaissance des Énergies",
-      "date": "2026-11-06",
-      "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQaGZ5UXlieFRjUEozT3kyc0s1Nzlqem5JT3FFVWhCU01nQi1kR2M2azNqRFU5RWVKelBac01mRFhEQTE0d0NRMTZjN1FjZURpSHdGbDdLMEtqbmxHekpZTTIyc1JxRkdaWFhYN0ptX2JaNTFDWkZoZElkNlVMdFdkLVd1Vl9JcUtIZ0xZRFdiaEhuS3kzbDdnTGV5ZklQM25L?oc=5",
-      "source": "Connaissance des Énergies",
+      "title": "Les prix du pétrole ont chuté de près de 20 % en novembre, soit la baisse la plus marquée depuis juin. - Vietnam.vn",
+      "date": "2026-12-01",
+      "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxNTUpzWExyZ29nY1ZmaTRISWkyLU5nUmRzd3Z5Q3RHZmMyalVaNUlQQTR3RGxNbTlHMjRmeVh5STBONDJ6NXhKZXV6bVRVQTZUTldSVUp0SHhmMld2cUhwRC1vYWhER19hemp6Zzl2LXZ4MWI3OGw0NXY0NkkyVHFlRWZOOGZmUkpW?oc=5",
+      "source": "Vietnam.vn",
       "summary": "",
       "sentiment": 0,
       "importance": "mineure"
     },
     {
-      "title": "Brent, WTI : pourquoi le pétrole a deux prix que personne ne vous explique - Idéal Investisseur",
-      "date": "2026-03-09",
-      "link": "https://news.google.com/rss/articles/CBMiygFBVV95cUxPYjVqMEVCek1Ic245VkdZVDhPbjczbFpNT0w5NFpCYWdPU0xTMEgzUnN0alIzc19rMTlvOFBqd1pvWFpDdmQ4Z2lwYzlCY0YtQm5MRHViM3VobDFyNE1ORmViRzlfWVhyZlViSklvNGxyTWFOYlVaQkh5dkFvTXJzWTQxZjVaenY0b2U3UTZ4Z0NVT3lmUnYyV0dUcFJRUDRlZGhTQU56WlVBZERfWG9yZElneGw1N2FMRTAtN3ZCWGtVOV9fdnp4dTl3?oc=5",
-      "source": "Idéal Investisseur",
+      "title": "Pétrole : les cours se stabilisent après leur plongeon de novembre - Leconomiste Maghrebin",
+      "date": "2026-12-01",
+      "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNbGJsLTBtS1pHeVo3STZBZWctT0ZJQ1pCNnlMYTdFdGtWQzZqaFk2T29sZGt5QVpTQjNrYkRPNUU0WkxCc1NhTHF3cVVBRkJzbWxDcGJrOWtjZXN0V2hTS2JsWG1mVHB6Uld1Tk51bjl0RHZKX1poWFNlQkx4ZXJDLWI0bjRzVHNMdjRKODRHaDZyTUVBWEhWUTFBUlhFSG5rMGVOMXJXSlRuTl8tRjRRbXRPYw?oc=5",
+      "source": "Leconomiste Maghrebin",
       "summary": "",
       "sentiment": 0,
       "importance": "mineure"
     }
   ],
-  "analysis_html": "<h3>Contexte récent</h3><p>Le WTI évolue sous sa moyenne mobile à 200 jours, avec un écart de <strong>-5,8 %</strong>, ce qui traduit une tendance de fond baissière à moyen terme. Sur les deux derniers mois, le dollar s'est nettement apprécié et l'écart de prix avec le Brent s'est légèrement creusé. D'après les actualités, le WTI chercherait une direction autour de 83 $ malgré des tensions géopolitiques persistantes dans le détroit d'Ormuz.</p><h3>Facteurs déterminants</h3><ul><li><strong>Dollar (DXY), score -10,0, poids 27 %</strong> : le DXY est passé de 101,45 à 104,53 en deux mois, soit environ +3 %. Le pétrole étant libellé en dollars, un billet vert plus fort renchérit le baril pour les acheteurs hors zone dollar et pèse sur la demande. Le score est à son niveau le plus défavorable : c'est l'un des deux principaux freins du score composite.</li><li><strong>Dynamique récente, score -10,0, poids 27 %</strong> : un cours inférieur de 5,8 % à sa MM200 signale une tendance défavorable. Ce facteur pèse autant que le dollar et renforce l'orientation négative du score.</li><li><strong>Positionnement CFTC, score +7,9, poids 27 %</strong> : la position nette spéculative (15 814 contrats) se situe au 10e percentile sur trois ans, donc à un niveau historiquement très bas. Cette lecture est contrariante : un positionnement déjà fortement allégé limite le potentiel de nouvelles ventes spéculatives et ouvre la possibilité de rachats de couverture. C'est le seul contrepoids significatif aux deux facteurs négatifs, sans suffire à les compenser.</li><li><strong>Spread WTI-Brent, score -3,5, poids 20 %</strong> : l'écart est passé de 4,56 à 5,26 $/baril en deux mois. Le score négatif indique que cet élargissement est interprété comme une faiblesse relative du WTI face au Brent, par exemple une offre américaine plus abondante ou une prime géopolitique davantage captée par le Brent. L'effet reste modéré. Deux points incitent toutefois à la prudence. D'une part, la convention de signe du spread n'est pas précisée. D'autre part, les niveaux cités dans les actualités (WTI vers 83 $, Brent vers 92 $) suggèrent un écart plus large que celui mesuré, ce qui peut tenir à des dates d'observation différentes.</li><li><strong>Stocks EIA, poids 0 %</strong> : la donnée est indisponible faute de clé API configurée. Le score ne tient donc pas compte de l'état des stocks américains, un fondamental pourtant important pour le WTI.</li></ul><h3>Actualités à retenir</h3><p>Aucune actualité n'est classée comme notable ou majeure : les cinq éléments recensés sont jugés <strong>mineurs</strong> et ne justifient pas à eux seuls une évolution du score. Deux d'entre eux apportent néanmoins un éclairage de contexte :</p><ul><li>Les attaques dans le détroit d'Ormuz n'ont pas suffi, selon la source, à donner une direction claire au WTI. Le marché semble donc intégrer ce risque géopolitique sans réaction marquée, ce qui concorde avec une dynamique de prix négative.</li><li>La temporisation de l'OPEP+ et la remontée du Brent vers 92 $ sont cohérentes avec un Brent mieux soutenu que le WTI, donc avec la lecture négative du spread.</li></ul><p>Les trois autres articles sont pédagogiques ou prospectifs (définition du Brent, double référence de prix, prévisions pluriannuelles) et n'apportent pas d'information directement exploitable pour le score.</p><h3>Synthèse</h3><p>Le score composite est orienté défavorablement, principalement sous l'effet conjoint d'un <strong>dollar en nette appréciation</strong> et d'une <strong>dynamique de prix sous la MM200</strong>, tous deux à leur score minimal. L'élargissement du spread avec le Brent ajoute une pression plus modeste. Le <strong>positionnement CFTC très bas</strong> constitue le principal élément de soutien potentiel, dans une lecture contrariante, mais il ne compense que partiellement les facteurs négatifs. Les actualités récentes, toutes mineures, ne modifient pas ce tableau : le risque géopolitique au Moyen-Orient semble pour l'instant davantage refléter un soutien au Brent qu'au WTI. Enfin, l'absence des données de stocks EIA laisse un angle mort fondamental dans cette lecture.</p>",
+  "analysis_html": "<h3>Contexte récent</h3><p>Le WTI sort d’un mois de novembre marqué par un net repli. Selon les actualités relayées, la baisse a approché 20 %, la plus forte depuis juin. Les cours montrent depuis des signes de stabilisation, mais restent sous pression : le prix évolue environ <strong>6 % sous sa moyenne mobile à 200 jours</strong>, dans un contexte où les craintes de surplus d’offre dominent le discours de marché.</p><h3>Facteurs déterminants</h3><p>Le score composite penche globalement du côté négatif. Deux facteurs baissiers à poids élevé l’emportent sur un seul facteur haussier.</p><ul><li><strong>Dynamique récente (score -10,0, poids 27 %)</strong> : avec un écart de -6,0 % par rapport à la MM200, la tendance de fond est clairement baissière. Ce facteur atteint la borne négative de son échelle et figure parmi les principaux contributeurs au score.</li><li><strong>Dollar (score -10,0, poids 27 %)</strong> : le DXY est passé de 102,10 à 104,21 en deux mois. Un dollar plus fort renchérit le pétrole, libellé en dollars, pour les acheteurs hors zone dollar, ce qui pèse traditionnellement sur la demande et sur les prix. Ce facteur est lui aussi au plancher de son échelle.</li><li><strong>Positionnement CFTC (score +8,2, poids 27 %)</strong> : la position nette spéculative (11 914 contrats) se situe au 9e percentile sur trois ans. Ce niveau très bas traduit un pessimisme déjà largement intégré par les spéculateurs. Le modèle l’interprète de manière contrariante : un positionnement aussi déprimé limite le potentiel de ventes supplémentaires et laisse place à d’éventuels rachats de positions courtes. C’est le seul contrepoids haussier significatif du score.</li><li><strong>Spread WTI-Brent (score -4,8, poids 20 %)</strong> : l’écart s’est élargi de +4,66 à +5,62 $/baril en environ deux mois, une évolution que le modèle lit comme défavorable au WTI. Sa contribution reste plus modérée que celle des autres facteurs. À noter : la convention de signe de ce spread n’est pas précisée dans les données, et les niveaux de prix cités dans les actualités (WTI vers 82 $, Brent au-dessus de 92 $) ne permettent pas de la confirmer avec certitude.</li><li><strong>Stocks EIA (poids 0 %)</strong> : donnée indisponible faute de clé API configurée. Le score ne tient donc pas compte de l’état des stocks américains, un élément pourtant central pour le WTI.</li></ul><h3>Actualités à retenir</h3><p>Aucune actualité classée notable ou majeure ne figure dans la période. Les informations disponibles, toutes jugées mineures, restent cohérentes avec l’orientation du score :</p><ul><li>Les titres évoquant une <strong>hausse de l’offre</strong> et le <strong>spectre d’un surplus</strong> pour l’OPEP+ vont dans le sens de la dynamique baissière mesurée par le facteur tendance.</li><li>Le plongeon de novembre, proche de 20 %, explique en grande partie l’écart négatif par rapport à la MM200 et le positionnement spéculatif très bas relevé par la CFTC.</li><li>Les <strong>perturbations au Moyen-Orient</strong> et la stabilisation récente des cours apportent un soutien ponctuel. Ce soutien n’est toutefois pas capté directement par les facteurs du score.</li></ul><h3>Synthèse</h3><p>Le score composite du WTI reflète un environnement majoritairement défavorable. La <strong>tendance baissière</strong> et le <strong>raffermissement du dollar</strong>, tous deux à leur niveau le plus négatif, dominent, et l’élargissement du spread WTI-Brent y ajoute une pression modérée. Le <strong>positionnement spéculatif extrêmement bas</strong> constitue le principal facteur d’équilibre : il signale qu’une part importante du pessimisme est déjà intégrée. Les actualités, toutes mineures, confirment la prédominance du thème de l’excédent d’offre, partiellement tempéré par des tensions géopolitiques. L’absence des données de stocks EIA invite enfin à la prudence dans l’interprétation, ce facteur fondamental n’étant pas reflété dans le score actuel.</p>",
   "news_classifications": {
-    "https://news.google.com/rss/articles/CBMi3AFBVV95cUxQZU1UM2JDYjQxX1hCQ1A2UWc3QUFVZzZtTkRUVDVIWEF5YWk2TUNScjUzMTd6OTV3YWpXQVNiMktZUVJEeC1fSVpVd0RIdGQwNFo1bnpzaUVjRXVTRGQ5d0l0QzRuVEhxRjVxUFl1bnlncFFMQzF1RlVGZGlrNkUySFZ5ZGJHOXV0Z2liMVk1NmhRb2luSUphdGRwenBJV2VhMkFHVFU4LWc1Tl9sSWhNb1RtQk5UZll5bTllSWNsMmN1QzdCQ0JFeHg4cDdkYWFlRkVkdE1TQjFsX2VV?oc=5": {
+    "https://news.google.com/rss/articles/CBMirAFBVV95cUxOeTNZSWxjNFZoUkZxSTVEdndnM3BDd01IMzIyYnFyOUNoSjRQSmlWQlNhb3liUHBUbjJiWDZBQXlYNlVSclVWdXFMWG5BU1lQWXg1OG5FREU4SGZ4ZE0tNHNoWnNCQkdxVWtfN3FXQkZFY0w2cTFuSlE5S3RrZ2Zhc2RNck1OZ0YzdVgxTVpwVUtXd0k4dWpfRHNDNGw2YVhKVFhVSGxpTmZHb3A3?oc=5": {
       "summary": "",
       "sentiment": 0,
       "importance": "mineure"
     },
-    "https://news.google.com/rss/articles/CBMingFBVV95cUxQWnY3dllINk5LVU5pVDFRMjA0cDloZXgzYklkVkJNMFJpYm5oVVVPQkt4Q0ZmdnROdUJJeVd0UkVFVEp3Rkc0VXJLd0dmZ0h6bFRWM3Z1WDBueG9WTVJfdGc2dkpDeThQamdsZDhGb08xUW0xLXF6T19ndnBzc256enJWR3dxT2ZhS0hGT09vRzJxcUFFSmdlREppNk9VQQ?oc=5": {
+    "https://news.google.com/rss/articles/CBMirgFBVV95cUxPMWhVWmwwRGFlYkh1TkRWUElFRHJhd2dUbThjM3lZclZQSWF4aDJ2bGlDSHMzazBESU93aThrcWE5Z1FxYjlINDdLQnc3VFV4b3dETXNlVjdhZHl6VG1YaUd0ZElCbHZSdTdzVDBPZG5GTWhQOEZjN3B2eVY4YU9xd1U4SjlTLXN2SjlDX1I2aGl6cWtwaVI4dGVWREF6MUNhT3dxakhjNVlMbXlrcEE?oc=5": {
       "summary": "",
       "sentiment": 0,
       "importance": "mineure"
     },
-    "https://news.google.com/rss/articles/CBMimAFBVV95cUxPZm5zamJjYzVnb2FqdnZvc0t6d3JHSUthVnFabTJqbnVrLTM2QXpUbW9LNXVUeHpQN09GNEJXTGFsSkNMM3F3SFd3aTVmU0UxVlZNYk1YQmtTV3BzNFA0OExGQWw2eExRQ1BxaVh0OXU4UkFnZ1MzdWJZTE9zYVFLQVhTNzBuTnh0b0JvZGdMUmdpVkgwbUNTUA?oc=5": {
+    "https://news.google.com/rss/articles/CBMi7wFBVV95cUxNSmFhNkd6SXpSbUczZkxLbTVjeXJVS0M4TUFyUFRQY2QzcnJVVmpBRm1tTHNoTGdOOGFmaG4xTFJEY3V5a1Fnbldyb0tvRS1ocWlIZTNjY0t3TjZKVGJaU3l1SEpDcFBZUnpQS0RzWHo2REhJZ3dhYmhjOHowdzI4dnQ1NkVJa2hiN0hERDJtYzFFTFFpcjRDc3pYcTFrQlRNY24zaVR6Mkc3eHBSa1p4RlRVbDRPT19IclNPVF9MNDg5VEJuSzNzTkMxWklOQUkwSmFZMFJYRDJUYVVTTy1tYXBsYW9mVVVIYy1VT1FWOA?oc=5": {
       "summary": "",
       "sentiment": 0,
       "importance": "mineure"
     },
-    "https://news.google.com/rss/articles/CBMioAFBVV95cUxQaGZ5UXlieFRjUEozT3kyc0s1Nzlqem5JT3FFVWhCU01nQi1kR2M2azNqRFU5RWVKelBac01mRFhEQTE0d0NRMTZjN1FjZURpSHdGbDdLMEtqbmxHekpZTTIyc1JxRkdaWFhYN0ptX2JaNTFDWkZoZElkNlVMdFdkLVd1Vl9JcUtIZ0xZRFdiaEhuS3kzbDdnTGV5ZklQM25L?oc=5": {
+    "https://news.google.com/rss/articles/CBMiiAFBVV95cUxNTUpzWExyZ29nY1ZmaTRISWkyLU5nUmRzd3Z5Q3RHZmMyalVaNUlQQTR3RGxNbTlHMjRmeVh5STBONDJ6NXhKZXV6bVRVQTZUTldSVUp0SHhmMld2cUhwRC1vYWhER19hemp6Zzl2LXZ4MWI3OGw0NXY0NkkyVHFlRWZOOGZmUkpW?oc=5": {
       "summary": "",
       "sentiment": 0,
       "importance": "mineure"
     },
-    "https://news.google.com/rss/articles/CBMiygFBVV95cUxPYjVqMEVCek1Ic245VkdZVDhPbjczbFpNT0w5NFpCYWdPU0xTMEgzUnN0alIzc19rMTlvOFBqd1pvWFpDdmQ4Z2lwYzlCY0YtQm5MRHViM3VobDFyNE1ORmViRzlfWVhyZlViSklvNGxyTWFOYlVaQkh5dkFvTXJzWTQxZjVaenY0b2U3UTZ4Z0NVT3lmUnYyV0dUcFJRUDRlZGhTQU56WlVBZERfWG9yZElneGw1N2FMRTAtN3ZCWGtVOV9fdnp4dTl3?oc=5": {
+    "https://news.google.com/rss/articles/CBMiswFBVV95cUxNbGJsLTBtS1pHeVo3STZBZWctT0ZJQ1pCNnlMYTdFdGtWQzZqaFk2T29sZGt5QVpTQjNrYkRPNUU0WkxCc1NhTHF3cVVBRkJzbWxDcGJrOWtjZXN0V2hTS2JsWG1mVHB6Uld1Tk51bjl0RHZKX1poWFNlQkx4ZXJDLWI0bjRzVHNMdjRKODRHaDZyTUVBWEhWUTFBUlhFSG5rMGVOMXJXSlRuTl8tRjRRbXRPYw?oc=5": {
       "summary": "",
       "sentiment": 0,
       "importance": "mineure"

@@ -2584,7 +2584,7 @@ async function loadPortfolioScreen() {
       return;
     }
   }
-  if (!realPortfolioData) {
+  if (!realPortfolioData && estAdmin()) {
     try {
       const res = await fetch('real_portfolio_mt5.json?t=' + Date.now());
       realPortfolioData = res.ok ? await res.json() : null;
@@ -2608,10 +2608,35 @@ async function loadPortfolioScreen() {
       dividendHistoryData = [];
     }
   }
-  if (!botStatusData) {
+  if (!botStatusData && estAdmin()) {
     await loadBotStatus();
   }
   renderPortfolioScreen();
+}
+
+// L'onglet "Or" montre le compte de trading reel du proprietaire du site
+// (MT5/Bot Or/FTMO), pas une donnee par membre : reserve a l'admin (bug
+// signale 2026-12-01, "cacher la partie or avant connexion" -- cache
+// aussi pour tout membre non-admin, pas seulement les visiteurs non
+// connectes, portee confirmee avec l'utilisateur). Ne protege que
+// l'affichage cote UI : les points /status des bots (loadBotStatus,
+// loadFtmoStatus plus bas) restent joignables sans jeton en lecture
+// seule -- seules les actions d'urgence (kill/resume) exigent le jeton
+// (voir wireFtmoKillSwitch). Une vraie protection cote API resterait un
+// chantier separe.
+function estAdmin() {
+  const m = window.Compte && window.Compte.membre && window.Compte.membre();
+  return !!(m && m.role === 'admin');
+}
+
+function appliquerVisibiliteOngletOr() {
+  const admin = estAdmin();
+  const bouton = document.getElementById('portefeuilleTabOr');
+  if (!bouton) return;
+  bouton.hidden = !admin;
+  if (!admin && bouton.getAttribute('aria-selected') === 'true') {
+    document.getElementById('portefeuilleTabActions').click();
+  }
 }
 
 function renderPortfolioScreen() {
@@ -2619,7 +2644,8 @@ function renderPortfolioScreen() {
   indicesData.companies.forEach(c => { companiesByTicker[c.ticker] = c; });
   const currencyByIndex = { ...INDEX_CURRENCY_BY_KEY, ...(indicesData.index_currency || {}) };
   renderPortfolioActionsTab(companiesByTicker, currencyByIndex);
-  renderPortfolioOrTab();
+  appliquerVisibiliteOngletOr();
+  if (estAdmin()) renderPortfolioOrTab();
 }
 
 // Affiche une seule section à la fois (carrousel) dans un pager donné —

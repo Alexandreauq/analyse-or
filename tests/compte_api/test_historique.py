@@ -152,7 +152,7 @@ def test_historique_ia_liste_et_effacement(client_membre, db, membre):
     _echange(db, membre, "Q2", "R2")
     liste = client_membre.get("/ai/history").json()
     assert [(x["question"], x["answer"]) for x in liste] == [("Q2", "R2"), ("Q1", "R1")]
-    assert set(liste[0]) == {"id", "question", "answer", "created_at"}
+    assert set(liste[0]) == {"id", "question", "answer", "created_at", "conversation_id"}
 
     assert client_membre.delete(f"/ai/history/{a.id}").status_code == 204
     assert [x["question"] for x in client_membre.get("/ai/history").json()] == ["Q2"]
@@ -209,6 +209,15 @@ def test_ask_transmet_le_flux_et_enregistre_l_echange(client_membre, relais, db,
     historique = client_membre.get("/ai/history").json()
     assert [(x["question"], x["answer"]) for x in historique] == [("Salut ?", "Bonjour !")]
     assert _restant(db, membre, settings) == 2
+
+
+def test_ask_enregistre_conversation_id_sans_le_relayer(client_membre, relais, db, membre):
+    """conversation_id sert a regrouper l'historique (bug signale
+    2026-12-01) -- jamais utile a l'assistant, jamais dans le payload relaye."""
+    client_membre.post("/ai/ask", json={"question": "Salut ?", "conversation_id": "conv-abc"})
+    assert "conversation_id" not in relais.appels[0]["payload"]
+    historique = client_membre.get("/ai/history").json()
+    assert historique[0]["conversation_id"] == "conv-abc"
 
 
 def test_ask_tronque_l_historique_envoye(client_membre, relais):

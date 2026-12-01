@@ -101,7 +101,8 @@ def effacer_recherche(recherche_id: int, user: models.User = Depends(current_use
 # --- Historique des échanges IA -----------------------------------------
 
 def _echange(e: models.AiExchange) -> dict:
-    return {"id": e.id, "question": e.question, "answer": e.answer, "created_at": _iso(e.created_at)}
+    return {"id": e.id, "question": e.question, "answer": e.answer, "created_at": _iso(e.created_at),
+           "conversation_id": e.conversation_id}
 
 
 @router.get("/ai/history")
@@ -156,6 +157,11 @@ class QuestionIA(BaseModel):
     manual_positions: list[dict[str, Any]] | None = Field(default=None, max_length=MAX_POSITIONS_MANUELLES)
     niveau: str | None = Field(default=None, max_length=32)
     contexte: str | None = Field(default=None, max_length=MAX_CONTEXTE)
+    # Identifiant de conversation cote site (crypto.randomUUID, voir
+    # askAssistant() dans docs/index.html) : jamais transmis a l'assistant
+    # (sans utilite pour sa reponse), seulement utilise ici pour regrouper
+    # l'historique -- voir _echange()/demander_ia ci-dessous.
+    conversation_id: str | None = Field(default=None, max_length=64)
 
     @field_validator("question")
     @classmethod
@@ -228,7 +234,7 @@ async def demander_ia(entree: QuestionIA, request: Request,
 
     try:
         flux = await relais(settings.assistant_ia_url, settings.assistant_ia_token, user.id,
-                            entree.model_dump(exclude_none=True))
+                            entree.model_dump(exclude={"conversation_id"}, exclude_none=True))
     except ErreurAssistant as e:
         rendre_quota(db, user)
         return _erreur(e.statut, e.detail, quota_restant(db, user, settings))
@@ -242,6 +248,7 @@ async def demander_ia(entree: QuestionIA, request: Request,
     # le générateur ouvre la sienne pour ses écritures de fin.
     ouvrir_session = request.app.state.sessionmaker
     question = entree.question
+    conversation_id = entree.conversation_id
 
     async def transmettre():
         # Texte de la réponse reconstitué au fil des événements, comme le
@@ -281,7 +288,8 @@ async def demander_ia(entree: QuestionIA, request: Request,
                     # Rien n'a été répondu : la question n'est pas décomptée.
                     rendre_quota(db_flux, user)
                 elif termine and not etat["erreur"]:
-                    db_flux.add(models.AiExchange(user_id=user.id, question=question, answer=reponse))
+                    db_flux.add(models.AiExchange(user_id=user.id, question=question, answer=reponse,
+                                                  conversation_id=conversation_id))
                     db_flux.flush()
                     _purger(db_flux, models.AiExchange, user.id, MAX_ECHANGES)
                     db_flux.commit()

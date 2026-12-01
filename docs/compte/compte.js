@@ -103,6 +103,58 @@
     return monter(racine, donnees);
   }
 
+  // Un meme fil de questions/reponses partage conversation_id (genere par
+  // le site, voir homeConversationId dans docs/index.html) ; les echanges
+  // d'avant ce correctif (2026-12-01) n'en ont pas -- chacun reste sa
+  // propre conversation d'un seul echange (cle synthetique par id, jamais
+  // fusionnee avec un autre echange sans identifiant).
+  function regrouperParConversation(echanges) {
+    const groupes = [];
+    const index = new Map();
+    echanges.forEach(ech => {
+      const cle = ech.conversation_id || `solo-${ech.id}`;
+      if (!index.has(cle)) {
+        const groupe = { echanges: [] };
+        index.set(cle, groupe);
+        groupes.push(groupe);
+      }
+      index.get(cle).echanges.push(ech);
+    });
+    // L'API renvoie le plus recent en premier ; a l'interieur d'un
+    // groupe on remet l'ordre naturel d'une conversation (plus ancien
+    // d'abord).
+    groupes.forEach(g => g.echanges.reverse());
+    return groupes;
+  }
+
+  function blocEchange(ech, message, recharger) {
+    return el('details', { class: 'moncompte-echange' }, [
+      el('summary', {}, [
+        el('span', { class: 'moncompte-question', text: ech.question }),
+        el('span', { class: 'moncompte-date', text: dateCourte(ech.created_at) }),
+      ]),
+      el('p', { class: 'moncompte-reponse', text: ech.answer }),
+      el('button', {
+        type: 'button', class: 'compte-lien', text: 'Supprimer',
+        onclick: async () => {
+          try { await C.historique.effacerEchange(ech.id); await recharger(); } catch (err) { annoncer(message, err.message, 'erreur'); }
+        },
+      }),
+    ]);
+  }
+
+  function blocConversation(groupe, message, recharger) {
+    if (groupe.echanges.length === 1) return blocEchange(groupe.echanges[0], message, recharger);
+    const premier = groupe.echanges[0];
+    return el('details', { class: 'moncompte-echange moncompte-conversation' }, [
+      el('summary', {}, [
+        el('span', { class: 'moncompte-question', text: premier.question }),
+        el('span', { class: 'moncompte-date', text: `${groupe.echanges.length} échanges · ${dateCourte(premier.created_at)}` }),
+      ]),
+      el('div', { class: 'moncompte-conversation-tours' }, groupe.echanges.map(ech => blocEchange(ech, message, recharger))),
+    ]);
+  }
+
   async function ongletHistorique(corps) {
     if (!C.historique) {
       corps.append(el('p', { class: 'compte-texte', text: 'Historique indisponible.' }));
@@ -117,7 +169,7 @@
         try { await C.historique.effacerTout(); await charger(); } catch (err) { annoncer(message, err.message, 'erreur'); }
       },
     });
-    corps.append(el('div', { class: 'moncompte-barre' }, [el('p', { class: 'compte-texte', text: 'Tes 100 dernières questions à l’assistant.' }), toutEffacer]), message, liste);
+    corps.append(el('div', { class: 'moncompte-barre' }, [el('p', { class: 'compte-texte', text: 'Tes 100 dernières questions à l’assistant, groupées par conversation.' }), toutEffacer]), message, liste);
 
     async function charger() {
       liste.replaceChildren(el('li', { class: 'compte-texte', text: 'Chargement…' }));
@@ -129,21 +181,8 @@
           liste.append(el('li', { class: 'compte-texte', text: 'Aucune question pour l’instant.' }));
           return;
         }
-        echanges.forEach(ech => {
-          const details = el('details', { class: 'moncompte-echange' }, [
-            el('summary', {}, [
-              el('span', { class: 'moncompte-question', text: ech.question }),
-              el('span', { class: 'moncompte-date', text: dateCourte(ech.created_at) }),
-            ]),
-            el('p', { class: 'moncompte-reponse', text: ech.answer }),
-            el('button', {
-              type: 'button', class: 'compte-lien', text: 'Supprimer',
-              onclick: async () => {
-                try { await C.historique.effacerEchange(ech.id); details.remove(); } catch (err) { annoncer(message, err.message, 'erreur'); }
-              },
-            }),
-          ]);
-          liste.append(el('li', {}, [details]));
+        regrouperParConversation(echanges).forEach(groupe => {
+          liste.append(el('li', {}, [blocConversation(groupe, message, charger)]));
         });
       } catch (err) {
         liste.replaceChildren();

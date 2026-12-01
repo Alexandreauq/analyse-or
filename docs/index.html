@@ -5833,6 +5833,15 @@ function matchInstantNav(query) {
 }
 
 let homeSearchHistory = [];
+// Identifiant de la conversation en cours (regenere a chaque premiere
+// question d'une nouvelle session de recherche -- voir askAssistant() et
+// nouvelleConversation() plus bas) : regroupe l'historique du compte par
+// conversation plutot que par question isolee (bug signale 2026-12-01).
+let homeConversationId = null;
+function nouvelIdentifiantConversation() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
 let requeteCourante = null;
 
 // Retour à l'écran principal : on annule la réponse en cours, on efface la
@@ -5841,6 +5850,7 @@ let requeteCourante = null;
 // remet la barre normale. L'historique sauvegardé sur l'appareil reste consultable.
 function nouvelleConversation() {
   homeSearchHistory = [];
+  homeConversationId = null;
   revientAccueil();
 }
 
@@ -6139,6 +6149,10 @@ async function askAssistant(question) {
 
   const positionsManuelles = (typeof loadPortfolio === 'function')
     ? loadPortfolio(stockagePortefeuille()) : [];
+  // Premiere question d'une session de recherche (barre videe ou tout
+  // juste ouverte) : nouvelle conversation. Les relances qui suivent
+  // (homeSearchHistory deja rempli) gardent le meme identifiant.
+  if (!homeSearchHistory.length) homeConversationId = nouvelIdentifiantConversation();
 
   let texteAccumule = '';
   let liensRecus = [];
@@ -6190,7 +6204,7 @@ async function askAssistant(question) {
     if (viaCompte) {
       await window.Compte.demanderIA({
         question, history: homeSearchHistory, manual_positions: positionsManuelles,
-        niveau: niveauReponse(),
+        niveau: niveauReponse(), conversation_id: homeConversationId,
       }, { signal: requete.signal, onEvenement: (ev) => { if (!estDepassee()) traiterEvenement(ev); } });
       if (estDepassee()) return;
     } else {

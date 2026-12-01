@@ -103,6 +103,12 @@ class AiExchange(Base):
     question: Mapped[str] = mapped_column(Text)
     answer: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=maintenant)
+    # Identifiant genere cote site (crypto.randomUUID), le meme pour tous
+    # les tours d'une seule session de recherche -- regroupe l'historique
+    # par conversation plutot que par question isolee (bug signale
+    # 2026-12-01). Nullable : les echanges d'avant ce correctif n'en ont
+    # pas, chacun reste sa propre conversation d'un seul echange.
+    conversation_id: Mapped[str | None] = mapped_column(String(64), index=True, default=None)
 
 
 class AiUsage(Base):

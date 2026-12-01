@@ -29,16 +29,62 @@
     return `compte-${prefixe}-${compteurId}`;
   }
 
-  // Champ avec <label> lié et aide éventuelle (aria-describedby).
+  // ------------------------------------------------------------ bouton œil
+
+  const NS_SVG = 'http://www.w3.org/2000/svg';
+  function svgEl(tag, attrs) {
+    const noeud = document.createElementNS(NS_SVG, tag);
+    Object.entries(attrs || {}).forEach(([cle, valeur]) => noeud.setAttribute(cle, valeur));
+    return noeud;
+  }
+
+  // Œil ouvert + barre diagonale superposée, cachée par CSS quand le mot
+  // de passe est affiché (voir .compte-oeil[aria-pressed="true"] dans
+  // auth.css) -- un seul SVG, pas de flash d'icône au changement.
+  function iconeOeil() {
+    const svg = svgEl('svg', { viewBox: '0 0 24 24', class: 'compte-oeil-icone', 'aria-hidden': 'true', focusable: 'false' });
+    svg.append(
+      svgEl('path', {
+        d: 'M2 12C4 7 8 4 12 4s8 3 10 8c-2 5-6 8-10 8S4 17 2 12Z',
+        fill: 'none', stroke: 'currentColor', 'stroke-width': '1.6', 'stroke-linejoin': 'round',
+      }),
+      svgEl('circle', { cx: '12', cy: '12', r: '3', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.6' }),
+      svgEl('line', {
+        class: 'compte-oeil-barre', x1: '4', y1: '20', x2: '20', y2: '4',
+        stroke: 'currentColor', 'stroke-width': '1.6', 'stroke-linecap': 'round',
+      }),
+    );
+    return svg;
+  }
+
+  // Bascule input.type entre 'password' et 'text' : jamais de bascule
+  // serveur, jamais de journalisation -- visibilité purement locale.
+  function boutonOeil(input) {
+    const bouton = el('button', {
+      type: 'button', class: 'compte-oeil', 'aria-pressed': 'false', 'aria-label': 'Afficher le mot de passe',
+    }, [iconeOeil()]);
+    bouton.addEventListener('click', () => {
+      const visible = input.type === 'text';
+      input.type = visible ? 'password' : 'text';
+      bouton.setAttribute('aria-pressed', String(!visible));
+      bouton.setAttribute('aria-label', visible ? 'Afficher le mot de passe' : 'Masquer le mot de passe');
+    });
+    return bouton;
+  }
+
+  // Champ avec <label> lié et aide éventuelle (aria-describedby). Un champ
+  // mot de passe (type: 'password') gagne un bouton œil pour voir sa saisie.
   function champ(libelle, attrs, aide) {
     const id = nouvelId('champ');
     const idAide = aide ? id + '-aide' : null;
     const input = el('input', { id, class: 'compte-input', 'aria-describedby': idAide, ...attrs });
+    const estMotDePasse = attrs && attrs.type === 'password';
+    const champInput = estMotDePasse ? el('div', { class: 'compte-champ-mdp' }, [input, boutonOeil(input)]) : input;
     return {
       input,
       bloc: el('div', { class: 'compte-champ' }, [
         el('label', { for: id, text: libelle }),
-        input,
+        champInput,
         aide ? el('p', { id: idAide, class: 'compte-aide', text: aide }) : null,
       ]),
     };

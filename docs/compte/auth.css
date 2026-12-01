@@ -89,6 +89,19 @@
 .compte-input[aria-invalid="true"] { border-color: var(--rust); }
 .compte-aide { margin: 0; color: var(--muted); font-size: var(--text-xs); }
 
+.compte-champ-mdp { position: relative; }
+.compte-champ-mdp .compte-input { padding-right: calc(var(--space-3) + 32px); }
+.compte-oeil {
+  position: absolute; top: 50%; right: var(--space-1); transform: translateY(-50%);
+  display: flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; padding: 0; border: none; border-radius: var(--radius-sm);
+  background: none; color: var(--muted); cursor: pointer;
+}
+.compte-oeil:hover { color: var(--text); }
+.compte-oeil:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.compte-oeil-icone { width: 20px; height: 20px; }
+.compte-oeil[aria-pressed="true"] .compte-oeil-barre { display: none; }
+
 .compte-message { margin: 0; font-size: var(--text-sm); }
 .compte-message:empty { display: none; }
 .compte-message[data-type="erreur"] { color: var(--rust-300); }

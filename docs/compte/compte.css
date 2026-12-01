@@ -12,6 +12,24 @@
 .moncompte-onglets {
   display: flex; gap: var(--space-1); overflow-x: auto; scrollbar-width: none;
   border-bottom: 1px solid var(--border); margin-bottom: var(--space-4); flex-shrink: 0;
+  /* Degrades aux deux bords (recette "scrolling shadows") : seul indice
+     que la barre defile sur mobile, la scrollbar etant volontairement
+     masquee ci-dessus -- sans lui le dernier onglet semble coupe/inaccessible
+     (bug signale 2026-12-01). Les deux premiers calques (opaques, collés au
+     contenu via background-attachment: local) cachent les onglets sous le
+     bord ; les deux suivants (fixes, scroll) ne deviennent visibles que
+     lorsqu'il reste du contenu a faire defiler de ce cote.
+  */
+  background-color: var(--bg-1);
+  background-image:
+    linear-gradient(to right, var(--bg-1), transparent),
+    linear-gradient(to left, var(--bg-1), transparent),
+    radial-gradient(farthest-side at 0 50%, rgba(0, 0, 0, .25), transparent),
+    radial-gradient(farthest-side at 100% 50%, rgba(0, 0, 0, .25), transparent);
+  background-repeat: no-repeat;
+  background-position: left center, right center, left center, right center;
+  background-size: 24px 100%, 24px 100%, 10px 100%, 10px 100%;
+  background-attachment: local, local, scroll, scroll;
 }
 .moncompte-onglets::-webkit-scrollbar { display: none; }
 .moncompte-onglet {

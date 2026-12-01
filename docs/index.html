@@ -6362,7 +6362,8 @@ async function historiqueAffichable() {
   if (window.Compte && window.Compte.estConnecte && window.Compte.estConnecte() && window.Compte.historique) {
     try {
       const echanges = await window.Compte.historique.echangesIA();
-      historiqueCompteAffiche = echanges.map(e => ({ date: e.created_at, question: e.question, reponse: e.answer }));
+      historiqueCompteAffiche = echanges.map(e => (
+        { date: e.created_at, question: e.question, reponse: e.answer, conversation_id: e.conversation_id }));
     } catch (e) {
       historiqueCompteAffiche = [];
     }
@@ -6372,33 +6373,62 @@ async function historiqueAffichable() {
   return loadAssistantHistory();
 }
 
+// Regroupe la liste plate {date, question, reponse, conversation_id?} par
+// conversation -- meme principe que docs/compte/compte.js::regrouperParConversation
+// (duplique ici, scopes JS distincts et fonction courte). Les entrees sans
+// conversation_id (historique local de l'appareil, ou echanges d'avant ce
+// correctif 2026-12-01) restent chacune leur propre conversation d'un seul
+// echange.
+function regrouperHistoriqueParConversation(liste) {
+  const groupes = [];
+  const index = new Map();
+  liste.forEach((entree, i) => {
+    const cle = entree.conversation_id || `solo-${i}`;
+    if (!index.has(cle)) {
+      const groupe = { entrees: [] };
+      index.set(cle, groupe);
+      groupes.push(groupe);
+    }
+    index.get(cle).entrees.push(entree);
+  });
+  groupes.forEach(g => g.entrees.reverse());
+  return groupes;
+}
+
+let historiqueGroupesAffiches = [];
+
 async function renderAssistantHistory() {
   const liste = document.getElementById('homeHistoryList');
   const historique = await historiqueAffichable();
   if (!historique.length) {
+    historiqueGroupesAffiches = [];
     liste.innerHTML = historiqueCompteAffiche
       ? '<p class="muted">Aucune conversation enregistrée sur ton compte.</p>'
       : '<p class="muted">Aucune conversation enregistrée sur cet appareil.</p>';
     return;
   }
-  liste.innerHTML = historique.map((e, i) => {
-    const date = new Date(e.date).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+  historiqueGroupesAffiches = regrouperHistoriqueParConversation(historique);
+  liste.innerHTML = historiqueGroupesAffiches.map((groupe, i) => {
+    const premier = groupe.entrees[0];
+    const date = new Date(premier.date).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+    const compteur = groupe.entrees.length > 1 ? ` · ${groupe.entrees.length} échanges` : '';
     return `<button type="button" class="home-history-item" data-index="${i}">
-      <small>${escHtml(date)}</small>${escHtml(e.question)}</button>`;
+      <small>${escHtml(date)}${escHtml(compteur)}</small>${escHtml(premier.question)}</button>`;
   }).join('');
 }
 
-// Rouvre une conversation enregistrée dans le panneau de réponse (sans appel réseau).
+// Rouvre une conversation enregistrée dans le panneau de réponse (sans appel
+// réseau) : tous ses tours, dans l'ordre -- pas seulement le premier.
 function reopenAssistantExchange(index) {
-  const entree = (historiqueCompteAffiche || loadAssistantHistory())[index];
-  if (!entree) return;
+  const groupe = historiqueGroupesAffiches[index];
+  if (!groupe) return;
   const panel = document.getElementById('homeSearchPanel');
   if (typerCourant) typerCourant.annuler();
   typerCourant = null;
   panel.innerHTML = '';
   panel.hidden = false;
   setHomeState('answered');
-  createHomeAnswer(panel, entree.question, true).fixer(entree.reponse, []);
+  groupe.entrees.forEach(entree => { createHomeAnswer(panel, entree.question, true).fixer(entree.reponse, []); });
   document.getElementById('homeHistoryPanel').hidden = true;
 }
 

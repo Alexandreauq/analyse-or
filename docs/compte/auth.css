@@ -41,6 +41,11 @@
   border: 1px solid var(--border); border-radius: var(--radius-lg);
   background: var(--bg-2); box-shadow: var(--shadow-3);
 }
+/* Sur mobile (.screen-compte, voir docs/index.html) le bouton de compte
+   est ancre a gauche de l'ecran, pas a droite comme dans la barre du haut
+   sur desktop -- le menu (right: 0 ci-dessus) debordait hors de l'ecran a
+   gauche (bug signale 2026-12-01). */
+.screen-compte .compte-menu { left: 0; right: auto; }
 .compte-menu[hidden] { display: none; }
 .compte-menu-email {
   margin: 0; padding: var(--space-2) var(--space-3);

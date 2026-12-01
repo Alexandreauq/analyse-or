@@ -13,6 +13,9 @@ on:
   # indices-new-markets.js) :
   #   - 17 5 * * *  (marches historiques, ~1360 entreprises, markets="")
   #   - 17 11 * * * (TSX60/ASX200/RUSSELL2000, ~2150 entreprises)
+  # Le decoupage en deux appels ci-dessus reste en place (ca ne coute
+  # rien), mais ne sert plus a contourner un plafond de temps depuis le
+  # passage au runner self-hosted plus bas -- voir son commentaire.
   workflow_dispatch:
     inputs:
       markets:
@@ -28,30 +31,34 @@ permissions:
   contents: write
 
 # Decoupage en deux appels workflow_dispatch sequentiels (un par
-# Vercel Cron, voir le commentaire du bloc `on:` plus haut) depuis le
-# 2026-11-29 : le run quotidien se faisait tuer a 6h00 pile par le
-# plafond dur (non contournable sur les runners GitHub-hosted, quel
-# que soit timeout-minutes ci-dessous -- voir son commentaire, ecrit
-# avant qu'on en ait la confirmation par l'annotation GitHub elle-meme
-# sur 11 runs consecutifs du 2026-11-18 au 2026-11-28) depuis l'ajout
-# de TSX60/ASX200/RUSSELL2000 le 2026-11-14 (~2150 entreprises de
-# plus). Pas de parallelisme reseau ajoute pour aller plus vite dans
-# le temps imparti : deja tente par le passe sur la classification
-# sectorielle (~1954 tickers, voir les commentaires pres de la ligne
-# ~2043 et ~5979 de indices_score.py) et ca a AGGRAVE le
-# rate-limiting Yahoo plutot que de l'ameliorer -- caracteristique de
-# la plage d'IP des runners, pas quelque chose qui s'epuise avec le
-# temps dans un run.
+# Vercel Cron, voir le commentaire du bloc `on:` plus haut) -- conserve
+# depuis le 2026-11-29 pour etaler la charge sur deux creneaux, meme si
+# ca ne contourne plus un plafond de temps (voir runs-on ci-dessous).
+# Pas de parallelisme reseau ajoute pour aller plus vite : deja tente
+# par le passe sur la classification sectorielle (~1954 tickers, voir
+# les commentaires pres de la ligne ~2043 et ~5979 de
+# indices_score.py) et ca a AGGRAVE le rate-limiting Yahoo plutot que
+# de l'ameliorer -- caracteristique de la plage d'IP des runners
+# GitHub-hosted (a reverifier depuis le passage a l'IP fixe du VPS).
 jobs:
   run:
-    runs-on: ubuntu-latest
-    # Plafond relevé a 10h (defaut implicite GitHub Actions = 6h) le
-    # 2026-11-15 : le run avec les nouveaux marches (TSX60/ASX200/
-    # RUSSELL2000, ~3510 entreprises) a ete tue a 6h00 sans publier --
-    # degradation Yahoo Finance progressive sous charge (voir le
-    # commentaire sur le rate-limiting pres de FETCH_RETRY_ATTEMPTS
-    # dans indices_score.py), pas un bug du code. Stopgap, pas une
-    # solution de fond -- la paralellisation du batch reste a faire.
+    # Passage au runner self-hosted (VPS, label "indices") le
+    # 2026-12-01 : chaque run etait tue a exactement 6h00 depuis le
+    # 2026-11-14 (ajout de TSX60/ASX200/RUSSELL2000, ~2150 entreprises
+    # de plus), degradation Yahoo Finance sous charge -- confirme par
+    # l'horodatage jobs[].started_at/completed_at de 5 runs consecutifs
+    # (ecart exact de 6h00m15-20s). Ce n'etait PAS le timeout-minutes
+    # ci-dessous qui tuait le job : docs.github.com/en/actions/reference/
+    # actions-limits documente un plafond DUR de 6h par job sur les
+    # runners GitHub-hosted, non releve par timeout-minutes au-dela de
+    # 360 (confirme aussi par des runs tues a 360min pile malgre
+    # timeout-minutes:500+ chez d'autres utilisateurs, cf. GitHub
+    # Community). Un runner self-hosted n'a pas ce plafond. Les secrets
+    # (CLAUDE_API_KEY, FRED_API_KEY, SMTP_USER/PASSWORD) et le push via
+    # GITHUB_TOKEN (permissions.contents:write plus haut) fonctionnent
+    # a l'identique sur un runner self-hosted -- aucun secret ou
+    # identifiant Git supplementaire n'est necessaire sur le VPS.
+    runs-on: [self-hosted, indices]
     timeout-minutes: 600
     steps:
       - name: Récupérer le dépôt

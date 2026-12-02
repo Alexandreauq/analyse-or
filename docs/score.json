@@ -1,20 +1,20 @@
 {
-  "date": "2026-12-01",
-  "composite_score": -1.3,
+  "date": "2026-12-02",
+  "composite_score": -0.7,
   "interpretation": "Neutre — pas d'action",
   "cftc_percentile": 4.487179487179487,
   "factors": [
     {
       "name": "Taux réels US 10 ans",
-      "score": 0.19999999999999574,
+      "score": 0.40000000000000036,
       "weight": 0.3,
-      "raw_value": "2.79% (il y a ~45j : 2.80%)"
+      "raw_value": "2.78% (il y a ~45j : 2.80%)"
     },
     {
       "name": "Dollar (DXY)",
       "score": -10,
       "weight": 0.15,
-      "raw_value": "104.23 (il y a 2 mois : 102.10)"
+      "raw_value": "104.71 (il y a 2 mois : 101.93)"
     },
     {
       "name": "Anticipations d'inflation",
@@ -48,9 +48,9 @@
     }
   ],
   "technical": {
-    "note": "Cours en-dessous de la MM200 (-16.5%) — tendance baissière",
-    "spot": 3676.39990234375,
-    "ma200": 4402.4179968261715
+    "note": "Cours en-dessous de la MM200 (-17.5%) — tendance baissière",
+    "spot": 3624.60009765625,
+    "ma200": 4395.767998046875
   },
   "calendar": [
     {
@@ -99,7 +99,7 @@
       "kind": "risque",
       "title": "Positionnement CFTC en zone extrême",
       "detail": "4e percentile (3 ans) — prudence avant toute nouvelle position.",
-      "date": "01/12/2026"
+      "date": "02/12/2026"
     }
   ],
   "news": [

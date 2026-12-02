@@ -177,6 +177,25 @@
           "raison": "La Fed laisse entrevoir une hausse des taux d'ici la fin de l'année, ce qui soutient toujours la thèse vendeuse, mais la longue mèche basse du 25/11 sur un marché très survendu justifie d'abaisser le stop vers 3 600 $."
         }
       ]
+    },
+    {
+      "id": "XAUUSD-2026-11-30",
+      "status": "open",
+      "entry_date": "2026-11-30",
+      "entry_price": 3665.800048828125,
+      "direction": "vente",
+      "safety_stop_price": 3922.406052246094,
+      "safety_stop_pct": -0.06542056074766367,
+      "confiance": "faible",
+      "raison_ouverture": "Après la cassure de mi-novembre, le rebond bute sous l'ancien support 3730-3760 avec des sommets de plus en plus bas, et les taux élevés pèsent toujours sur l'or (-13% sur un an). La confiance reste faible car la vente semble épuisée vers 3425 et je n'ai pas pu vérifier la Fed, les ETF ni les banques centrales.",
+      "max_close_date": "2026-12-21",
+      "close_date": null,
+      "close_price": null,
+      "close_reason": null,
+      "return_pct": null,
+      "buyhold_price_at_close": null,
+      "buyhold_return_pct": null,
+      "journal": []
     }
   ]
 }

@@ -71,6 +71,17 @@ SMTP_USER=...
 SMTP_PASSWORD=...
 # Optionnel, sinon = SMTP_USER
 MAIL_TO=...
+# Jeton (Personal Access Token, fine-grained, permission "Contents:
+# Read and write" sur CE depot uniquement) utilise par
+# ibkr_bot/status_publish.py::publish_status pour committer+pousser
+# docs/ibkr_bot_status.json apres chaque batch. Absent de ce template
+# depuis la creation de la fonctionnalite (2026-09-19) jusqu'au
+# 2026-12-02 -- le statut public n'a donc JAMAIS ete publie en 2.5 mois
+# (degrade silencieusement vers {"ok": False, "detail": "GITHUB_PUSH_TOKEN
+# absent de l'environnement"}, jamais une exception qui aurait fait
+# echouer le batch). Sans cette variable, le site affiche toujours
+# l'ancien statut (ou aucun).
+GITHUB_PUSH_TOKEN=...
 ```
 
 Permissions restreintes : `chmod 600 .env`.

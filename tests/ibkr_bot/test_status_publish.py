@@ -1,5 +1,6 @@
 # tests/ibkr_bot/test_status_publish.py
 import json
+import os
 
 import ibkr_bot.status_publish as status_publish
 
@@ -155,6 +156,81 @@ def test_write_status_file_writes_valid_json(tmp_path):
     assert json.loads(path.read_text(encoding="utf-8")) == {"statut": "termine"}
 
 
+# --- append_equity_history -------------------------------------------------
+
+def test_append_equity_history_creates_the_file_on_first_write(tmp_path):
+    path = tmp_path / "sub" / "ibkr_bot_equity_history.json"
+    ok = status_publish.append_equity_history(
+        {"date": "2026-12-02", "base_cash": 150.0, "equity_eur": 152.3}, path=str(path),
+    )
+    assert ok is True
+    assert json.loads(path.read_text(encoding="utf-8")) == [
+        {"date": "2026-12-02", "base_cash": 150.0, "equity_eur": 152.3},
+    ]
+
+
+def test_append_equity_history_accumulates_across_different_dates(tmp_path):
+    path = tmp_path / "ibkr_bot_equity_history.json"
+    status_publish.append_equity_history(
+        {"date": "2026-12-01", "base_cash": 100.0, "equity_eur": 100.0}, path=str(path))
+    status_publish.append_equity_history(
+        {"date": "2026-12-02", "base_cash": 150.0, "equity_eur": 152.3}, path=str(path))
+
+    history = json.loads(path.read_text(encoding="utf-8"))
+    assert history == [
+        {"date": "2026-12-01", "base_cash": 100.0, "equity_eur": 100.0},
+        {"date": "2026-12-02", "base_cash": 150.0, "equity_eur": 152.3},
+    ]
+
+
+def test_append_equity_history_replaces_the_entry_for_the_same_date(tmp_path):
+    """Deux batches le meme jour (run manuel de verification) ne doivent
+    jamais produire deux entrees pour la meme date — seule la plus
+    recente doit survivre."""
+    path = tmp_path / "ibkr_bot_equity_history.json"
+    status_publish.append_equity_history(
+        {"date": "2026-12-02", "base_cash": 100.0, "equity_eur": 100.0}, path=str(path))
+    status_publish.append_equity_history(
+        {"date": "2026-12-02", "base_cash": 150.0, "equity_eur": 152.3}, path=str(path))
+
+    history = json.loads(path.read_text(encoding="utf-8"))
+    assert history == [{"date": "2026-12-02", "base_cash": 150.0, "equity_eur": 152.3}]
+
+
+def test_append_equity_history_sorts_by_date_regardless_of_write_order(tmp_path):
+    path = tmp_path / "ibkr_bot_equity_history.json"
+    status_publish.append_equity_history(
+        {"date": "2026-12-02", "base_cash": 1.0, "equity_eur": 1.0}, path=str(path))
+    status_publish.append_equity_history(
+        {"date": "2026-12-01", "base_cash": 2.0, "equity_eur": 2.0}, path=str(path))
+
+    history = json.loads(path.read_text(encoding="utf-8"))
+    assert [h["date"] for h in history] == ["2026-12-01", "2026-12-02"]
+
+
+def test_append_equity_history_degrades_gracefully_on_corrupt_existing_file(tmp_path):
+    path = tmp_path / "ibkr_bot_equity_history.json"
+    path.write_text("{ceci n'est pas du json valide", encoding="utf-8")
+
+    ok = status_publish.append_equity_history(
+        {"date": "2026-12-02", "base_cash": 1.0, "equity_eur": 1.0}, path=str(path))
+
+    assert ok is True
+    assert json.loads(path.read_text(encoding="utf-8")) == [
+        {"date": "2026-12-02", "base_cash": 1.0, "equity_eur": 1.0},
+    ]
+
+
+def test_append_equity_history_never_raises_on_unwritable_path():
+    """Meme contrat que save_account_snapshot (journal.py) : un echec
+    d'ecriture degrade vers False, ne leve jamais."""
+    ok = status_publish.append_equity_history(
+        {"date": "2026-12-02", "base_cash": 1.0, "equity_eur": 1.0},
+        path="/chemin/introuvable/\x00invalide/x.json",
+    )
+    assert ok is False
+
+
 # --- push_status_file -----------------------------------------------------
 
 def test_push_status_file_commits_and_pushes_when_status_changed(tmp_path):
@@ -251,6 +327,54 @@ def test_push_status_file_degrades_gracefully_on_exception(tmp_path):
     assert resultat["ok"] is False
     assert "secret-token-xyz" not in resultat["detail"]
     assert "git introuvable" in resultat["detail"]
+
+
+def test_push_status_file_also_adds_extra_paths_in_the_same_commit(tmp_path):
+    """extra_paths (ex. EQUITY_HISTORY_PATH) doit etre inclus dans le MEME
+    commit/push que le statut -- un seul aller-retour git, pas un par
+    fichier."""
+    appels = []
+
+    def fake_run(cmd, **kwargs):
+        appels.append(cmd)
+        if cmd[:2] == ["git", "diff"]:
+            return _Resultat(returncode=1)
+        return _Resultat(returncode=0)
+
+    status_path = tmp_path / "docs" / "ibkr_bot_status.json"
+    equity_path = tmp_path / "docs" / "ibkr_bot_equity_history.json"
+    resultat = status_publish.push_status_file(
+        str(tmp_path), "fake-token", path=str(status_path), run_fn=fake_run,
+        extra_paths=(str(equity_path),),
+    )
+
+    assert resultat == {"ok": True, "detail": "publie"}
+    add_commands = [c for c in appels if c[:2] == ["git", "add"]]
+    assert len(add_commands) == 2
+    assert [os.path.join("docs", "ibkr_bot_status.json")] == [add_commands[0][2]]
+    assert [os.path.join("docs", "ibkr_bot_equity_history.json")] == [add_commands[1][2]]
+    # Un seul commit/push malgre les deux fichiers.
+    assert sum(1 for c in appels if c[:2] == ["git", "commit"]) == 1
+    assert sum(1 for c in appels if c[:2] == ["git", "push"]) == 1
+
+
+def test_push_status_file_defaults_to_no_extra_paths(tmp_path):
+    """Comportement inchange pour tout appelant qui ne passe pas
+    extra_paths (les 5 tests push_status_file ci-dessus, non modifies) :
+    un seul `git add`, celui du fichier de statut."""
+    appels = []
+
+    def fake_run(cmd, **kwargs):
+        appels.append(cmd)
+        if cmd[:2] == ["git", "diff"]:
+            return _Resultat(returncode=1)
+        return _Resultat(returncode=0)
+
+    status_publish.push_status_file(
+        str(tmp_path), "fake-token", path=str(tmp_path / "docs" / "s.json"), run_fn=fake_run,
+    )
+
+    assert sum(1 for c in appels if c[:2] == ["git", "add"]) == 1
 
 
 # --- publish_status (point d'entree) --------------------------------------
@@ -368,3 +492,29 @@ def test_publish_status_degrades_gracefully_when_write_fails(tmp_path, monkeypat
 
     assert resultat["ok"] is False
     assert "no space left" in resultat["detail"]
+
+
+def test_publish_status_includes_equity_history_path_in_the_same_push(tmp_path, monkeypatch):
+    """Preuve que publish_status cable equity_history_path jusqu'a
+    push_status_file (extra_paths) -- si ce branchement etait supprime,
+    ce test doit echouer."""
+    monkeypatch.setenv("GITHUB_PUSH_TOKEN", "fake-token")
+    appels = []
+
+    def fake_run(cmd, **kwargs):
+        appels.append(cmd)
+        if cmd[:2] == ["git", "diff"]:
+            return _Resultat(returncode=1)
+        return _Resultat(returncode=0)
+
+    status_path = tmp_path / "docs" / "ibkr_bot_status.json"
+    equity_path = tmp_path / "docs" / "ibkr_bot_equity_history.json"
+    run = {"timestamp": "t", "date": "2026-12-02", "mode": "reel", "statut": "termine"}
+
+    status_publish.publish_status(
+        run, repo_dir=str(tmp_path), path=str(status_path),
+        equity_history_path=str(equity_path), run_fn=fake_run,
+    )
+
+    add_commands = [c[2] for c in appels if c[:2] == ["git", "add"]]
+    assert os.path.join("docs", "ibkr_bot_equity_history.json") in add_commands

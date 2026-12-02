@@ -67,6 +67,7 @@ DEFAULT_PATHS = {
     "tracking": signals.SIGNAL_TRACKING_PATH,
     "account_snapshot": journal.LATEST_ACCOUNT_PATH,
     "circuit_breaker_state": CIRCUIT_BREAKER_STATE_PATH,
+    "equity_history": status_publish.EQUITY_HISTORY_PATH,
 }
 
 
@@ -952,6 +953,18 @@ def run_batch(today: str | None = None, *, gw=gateway, sleep_fn=time.sleep,
         base_cash = 0.0
     journal.save_account_snapshot({"base_cash": base_cash},
                                   chemins["account_snapshot"])
+    # Historique d'evolution (docs/ibkr_bot_equity_history.json, voir
+    # status_publish.append_equity_history) -- equity_eur calculee comme
+    # equity_avant_sorties_eur plus haut (cash + valorisation EUR des
+    # positions ouvertes), mais ICI, APRES _valoriser_positions (positions
+    # ouvertes a jour en fin de batch, pas avant les sorties du jour) :
+    # publiee pour le graphique admin, pas pour une decision de risque,
+    # donc pas besoin de la version pre-sorties.
+    equity_eur = base_cash + sum(
+        (p.get("valeur_actuelle_eur") or 0.0) for p in positions_ouvertes)
+    status_publish.append_equity_history(
+        {"date": today, "base_cash": base_cash, "equity_eur": equity_eur},
+        chemins["equity_history"])
 
     # Coupe-circuit de perte journaliere (spec 2026-10-23) : verifie AVANT
     # toute nouvelle entree. Un seul appel par batch (un batch par jour) :

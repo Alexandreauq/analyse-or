@@ -1464,6 +1464,23 @@
   .ibkr-acc .gold-day summary { gap: 10px; }
   .ibkr-positions { margin-top: 12px; }
   .ibkr-positions-body { padding: 0 14px 10px; }
+  .ibkr-equity-history { margin-top: 16px; position: relative; }
+  .ibkr-equity-history h3 { margin: 0 0 8px; }
+  .ibkr-equity-chart { width: 100%; height: auto; display: block; overflow: visible; }
+  .ibkr-equity-grid { stroke: var(--border); stroke-width: 1; shape-rendering: crispEdges; }
+  .ibkr-equity-axis-label { fill: var(--muted); font-size: 10px; }
+  .ibkr-equity-line { stroke: var(--gold); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .ibkr-equity-end-dot { fill: var(--gold); stroke: var(--bg-2); stroke-width: 2; }
+  .ibkr-equity-end-label { fill: var(--text); font-size: 12px; font-weight: 600; }
+  .ibkr-equity-crosshair line { stroke: var(--muted); stroke-width: 1; }
+  .ibkr-equity-crosshair circle { fill: var(--gold); stroke: var(--bg-2); stroke-width: 2; r: 4; }
+  .ibkr-equity-tooltip {
+    position: absolute; transform: translate(-50%, -100%); pointer-events: none;
+    padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+    background: var(--bg-2); box-shadow: var(--shadow-3); font-size: 12px; white-space: nowrap;
+  }
+  .ibkr-equity-tooltip b { display: block; color: var(--text); font-size: 13px; }
+  .ibkr-equity-tooltip span { display: block; color: var(--muted); }
   @media (min-width: 1024px) {
     .ibkr-acc { display: none; }
     .ibkr-split { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 12px; align-items: start; }
@@ -3430,22 +3447,21 @@ function renderPortfolioActionsTab(companiesByTicker, currencyByIndex) {
         wirePortfolioAiSubsection(positions, closedPositions, companiesByTicker, currencyByIndex, dividendHistoryByTicker, portfolioAiAnalysis.diagnosisHtml);
       },
     },
-    {
-      title: 'Bot Actions', short: 'Bot',
-      desc: 'Statut du bot de trading automatique sur les signaux Indices : dernière exécution, mode (simulation ou réel), compteurs.',
-      html: ibkrBotDashboardSectionHtml(), wire: wireIbkrBotDashboardSection,
-    },
   ];
   renderPager('pfActions', portfolioActionsSections, portfolioActionsSectionIndex);
 }
 
-// Onglet "Or" : état réel (positions MT5 synchronisées + tableau de bord
-// complet du Bot Or — solde, positions ouvertes, graphique, décisions,
-// interrupteur d'urgence) — 2 sections en carrousel, indépendant du suivi
-// manuel actions. Le tableau de bord Bot vient de main (écran dédié #bot
-// là-bas) ; on garde notre carrousel Portefeuille plutôt qu'un écran séparé,
-// donc son contenu est rehébergé tel quel dans la section "Bot Or" ci-dessous
-// (voir botDashboardSectionHtml/wireBotDashboardSection).
+// Onglet "Or" : état réel (positions MT5 synchronisées + tableaux de bord
+// Bot Or / FTMO / Bot Actions IBKR — solde, positions ouvertes, graphique,
+// décisions, interrupteur d'urgence) — 4 sections en carrousel, indépendant
+// du suivi manuel actions. Le tableau de bord Bot vient de main (écran
+// dédié #bot là-bas) ; on garde notre carrousel Portefeuille plutôt qu'un
+// écran séparé, donc son contenu est rehébergé tel quel dans la section
+// "Bot Or" ci-dessous (voir botDashboardSectionHtml/wireBotDashboardSection).
+// "Bot Actions" (IBKR) a rejoint ce carrousel admin-only le 2026-12-02 --
+// avant cette date il vivait dans portfolioActionsSections (visible par
+// TOUT membre connecté), seul des 3 bots a ne pas avoir reçu le traitement
+// admin-only applique a Bot Or/FTMO (bug signale par l'utilisateur).
 function renderPortfolioOrTab() {
   portfolioOrSections = [
     {
@@ -3462,6 +3478,11 @@ function renderPortfolioOrTab() {
       title: 'FTMO', short: 'FTMO',
       desc: 'Le compte d\'évaluation FTMO (XAUUSD uniquement) : statut en direct, solde, positions ouvertes et derniers signaux — actualisé automatiquement toutes les 60 secondes.',
       html: ftmoDashboardSectionHtml(), wire: wireFtmoDashboardSection,
+    },
+    {
+      title: 'Bot Actions', short: 'Bot IBKR',
+      desc: 'Statut du bot de trading automatique sur les signaux Indices : dernière exécution, mode (simulation ou réel), solde, positions et compteurs.',
+      html: ibkrBotDashboardSectionHtml(), wire: wireIbkrBotDashboardSection,
     },
   ];
   renderPager('pfOr', portfolioOrSections, portfolioOrSectionIndex);
@@ -3854,6 +3875,10 @@ let ibkrBotDashboardError = null;
 // Jour affiché dans le journal (desktop) et jours dépliés (mobile).
 let ibkrJournalDay = null;
 const ibkrJournalOpenDays = new Set();
+// Historique d'évolution du compte (docs/ibkr_bot_equity_history.json,
+// voir ibkr_bot/status_publish.py::append_equity_history) — fichier
+// public, pas de jeton (même statut que ibkr_bot_status.json).
+let ibkrEquityHistoryData = null;
 
 function ibkrBotDashboardSectionHtml() {
   return `
@@ -3865,7 +3890,8 @@ function ibkrBotDashboardSectionHtml() {
         <div class="skeleton-line"></div>
       </div>
     </main>
-    <div id="ibkrBotDashboardBlock"></div>`;
+    <div id="ibkrBotDashboardBlock"></div>
+    <div id="ibkrEquityHistoryBlock"></div>`;
 }
 
 function ibkrBotStatusColor(status) {
@@ -4127,13 +4153,16 @@ function renderIbkrBotDashboardBlock() {
   if (refreshBtn) refreshBtn.addEventListener('click', () => { loadIbkrBotStatus(); fetchIbkrBotDashboard(); });
 }
 
-// Jamais de prompt() force a l'ouverture du panneau (contrairement au Bot
-// Or) : le statut public reste utile sans jeton (spec 7, dernier point),
-// donc le tableau de bord protege est une amelioration optionnelle,
-// declenchee par clic sur ibkrBotUnlockBtn ou silencieusement si un
-// jeton est deja memorise.
+// Prompt force a l'ouverture du panneau comme Bot Or/FTMO (getBotToken/
+// getFtmoToken) depuis que la section a rejoint portfolioOrSections,
+// reservee admin (2026-12-02) -- l'ancien choix "jamais de prompt force"
+// datait de l'epoque ou ce panneau etait visible par TOUT membre connecte
+// (spec 7, dernier point) et n'a plus lieu d'etre une fois l'audience
+// reduite au seul admin : demande une fois, memorise sur l'appareil,
+// comme les deux autres bots. ibkrBotUnlockBtn (plus bas) reste le
+// chemin de reessai si l'admin annule le prompt la premiere fois.
 async function fetchIbkrBotDashboard() {
-  const token = localStorage.getItem('ibkrBotToken');
+  const token = getIbkrBotToken();
   if (!token) {
     ibkrBotDashboardData = null;
     ibkrBotDashboardError = null;
@@ -4165,6 +4194,143 @@ async function fetchIbkrBotDashboard() {
 function wireIbkrBotDashboardSection() {
   loadIbkrBotStatus();
   fetchIbkrBotDashboard();
+  loadIbkrEquityHistory();
+}
+
+// Historique d'evolution (docs/ibkr_bot_equity_history.json) — fichier
+// public, pas de jeton (meme statut que ibkr_bot_status.json : voir le
+// commentaire plus haut, "Section Bot Actions... statut public").
+async function loadIbkrEquityHistory() {
+  try {
+    const res = await fetch(`ibkr_bot_equity_history.json?t=${Date.now()}`);
+    if (!res.ok) throw new Error('fichier introuvable');
+    const data = await res.json();
+    ibkrEquityHistoryData = Array.isArray(data) ? data : null;
+  } catch (e) {
+    ibkrEquityHistoryData = null;
+  }
+  if (!document.getElementById('ibkrEquityHistoryBlock')) return;
+  renderIbkrEquityHistoryBlock();
+}
+
+function renderIbkrEquityHistoryBlock() {
+  const el = document.getElementById('ibkrEquityHistoryBlock');
+  if (!el) return;
+  el.innerHTML = `
+    <div class="ibkr-equity-history">
+      <h3 class="portfolio-analysis-title">Évolution du compte</h3>
+      ${ibkrEquityHistoryChartHtml(ibkrEquityHistoryData)}
+    </div>`;
+  wireIbkrEquityHistoryChart(ibkrEquityHistoryData);
+}
+
+// Graphique d'evolution (date, equity_eur) : une seule serie, pas de
+// legende (le titre du bloc la nomme deja — skill dataviz, "Labels &
+// legende"). SVG inline construit a la main (pas de bibliotheque de
+// graphiques dans ce projet) : ligne 2px bout rond, grille horizontale
+// 1px discrete (3 reperes min/milieu/max), marqueur de fin avec anneau
+// de surface, etiquette de fin (derniere valeur), calque de survol
+// (ligne de reperage + infobulle) cable par wireIbkrEquityHistoryChart.
+const IBKR_EQUITY_CHART_W = 600;
+const IBKR_EQUITY_CHART_H = 180;
+const IBKR_EQUITY_CHART_PAD = { left: 56, right: 16, top: 16, bottom: 28 };
+
+function ibkrEquityYForValue(v, minV, maxV) {
+  const { top, bottom } = IBKR_EQUITY_CHART_PAD;
+  const innerH = IBKR_EQUITY_CHART_H - top - bottom;
+  const span = (maxV - minV) || 1;
+  return top + (1 - (v - minV) / span) * innerH;
+}
+
+function ibkrEquityCoords(points) {
+  const { left, right } = IBKR_EQUITY_CHART_PAD;
+  const innerW = IBKR_EQUITY_CHART_W - left - right;
+  const values = points.map(p => p.equity_eur);
+  const minV = Math.min(...values);
+  const maxV = Math.max(...values);
+  const n = points.length;
+  return points.map((p, i) => ({
+    x: left + (n === 1 ? 0 : (i / (n - 1)) * innerW),
+    y: ibkrEquityYForValue(p.equity_eur, minV, maxV),
+    date: p.date,
+    equity_eur: p.equity_eur,
+  }));
+}
+
+function ibkrEquityHistoryChartHtml(history) {
+  const points = (Array.isArray(history) ? history : [])
+    .filter(h => typeof h.equity_eur === 'number' && Number.isFinite(h.equity_eur) && h.date);
+  if (points.length < 2) {
+    return `<div class="empty">Historique insuffisant pour un graphique (encore ${points.length} jour${points.length > 1 ? 's' : ''} suivi${points.length > 1 ? 's' : ''}).</div>`;
+  }
+  const { left, right, bottom } = IBKR_EQUITY_CHART_PAD;
+  const coords = ibkrEquityCoords(points);
+  const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+  const last = coords[coords.length - 1];
+  const values = points.map(p => p.equity_eur);
+  const minV = Math.min(...values), maxV = Math.max(...values);
+  const gridValues = minV === maxV ? [minV] : [minV, (minV + maxV) / 2, maxV];
+  const gridLines = gridValues.map(v => {
+    const gy = ibkrEquityYForValue(v, minV, maxV);
+    return `<line x1="${left}" y1="${gy.toFixed(1)}" x2="${IBKR_EQUITY_CHART_W - right}" y2="${gy.toFixed(1)}" class="ibkr-equity-grid" />
+      <text x="${left - 8}" y="${gy.toFixed(1)}" class="ibkr-equity-axis-label" text-anchor="end" dominant-baseline="middle">${escHtml(formatPrice(Math.round(v)))}</text>`;
+  }).join('');
+  const firstLabel = ibkrJournalDayLabel(points[0].date);
+  const lastLabel = ibkrJournalDayLabel(points[points.length - 1].date);
+  return `
+    <svg viewBox="0 0 ${IBKR_EQUITY_CHART_W} ${IBKR_EQUITY_CHART_H}" class="ibkr-equity-chart" id="ibkrEquityChartSvg">
+      ${gridLines}
+      <path d="${linePath}" class="ibkr-equity-line" fill="none" />
+      <circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="4" class="ibkr-equity-end-dot" />
+      <text x="${last.x.toFixed(1)}" y="${Math.max(12, last.y - 10).toFixed(1)}" class="ibkr-equity-end-label" text-anchor="end">${escHtml(formatPrice(points[points.length - 1].equity_eur))}</text>
+      <text x="${left}" y="${IBKR_EQUITY_CHART_H - 6}" class="ibkr-equity-axis-label">${escHtml(firstLabel)}</text>
+      <text x="${IBKR_EQUITY_CHART_W - right}" y="${IBKR_EQUITY_CHART_H - 6}" class="ibkr-equity-axis-label" text-anchor="end">${escHtml(lastLabel)}</text>
+      <g id="ibkrEquityCrosshair" class="ibkr-equity-crosshair" hidden>
+        <line y1="${IBKR_EQUITY_CHART_PAD.top}" y2="${IBKR_EQUITY_CHART_H - bottom}" />
+        <circle />
+      </g>
+    </svg>
+    <div class="ibkr-equity-tooltip" id="ibkrEquityTooltip" hidden></div>`;
+}
+
+// Crosshair qui suit le pointeur + infobulle (date, equity_eur) — skill
+// dataviz, "la ligne de reperage trouve le X" : un trait vertical qui
+// s'aimante au point le plus proche, pas une cible de 2px a viser.
+function wireIbkrEquityHistoryChart(history) {
+  const points = (Array.isArray(history) ? history : [])
+    .filter(h => typeof h.equity_eur === 'number' && Number.isFinite(h.equity_eur) && h.date);
+  const svg = document.getElementById('ibkrEquityChartSvg');
+  const tooltip = document.getElementById('ibkrEquityTooltip');
+  const crosshair = document.getElementById('ibkrEquityCrosshair');
+  if (!svg || !tooltip || !crosshair || points.length < 2) return;
+  const coords = ibkrEquityCoords(points);
+
+  const nearestIndex = (clientX) => {
+    const rect = svg.getBoundingClientRect();
+    const svgX = (clientX - rect.left) * (IBKR_EQUITY_CHART_W / rect.width);
+    let best = 0, bestDist = Infinity;
+    coords.forEach((c, i) => {
+      const d = Math.abs(c.x - svgX);
+      if (d < bestDist) { bestDist = d; best = i; }
+    });
+    return best;
+  };
+
+  const show = (i) => {
+    const c = coords[i];
+    crosshair.hidden = false;
+    crosshair.setAttribute('transform', `translate(${c.x},0)`);
+    crosshair.querySelector('circle').setAttribute('cy', c.y);
+    const rect = svg.getBoundingClientRect();
+    tooltip.hidden = false;
+    tooltip.style.left = `${(c.x / IBKR_EQUITY_CHART_W) * rect.width}px`;
+    tooltip.style.top = `${Math.max(0, (c.y / IBKR_EQUITY_CHART_H) * rect.height - 10)}px`;
+    tooltip.innerHTML = `<b>${escHtml(formatPrice(c.equity_eur))}</b><span>${escHtml(ibkrJournalDayLabel(c.date))}</span>`;
+  };
+  const hide = () => { crosshair.hidden = true; tooltip.hidden = true; };
+
+  svg.addEventListener('pointermove', (e) => show(nearestIndex(e.clientX)));
+  svg.addEventListener('pointerleave', hide);
 }
 
 // Coquille de la section "Bot Or" du carrousel Portefeuille : statut public

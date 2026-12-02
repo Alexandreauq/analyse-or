@@ -25,8 +25,52 @@ import ibkr_bot.portfolio as portfolio
 STATUS_PATH = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "ibkr_bot_status.json"
 )
+# Historique d'evolution du compte (date, base_cash, equity_eur) -- une
+# entree par jour, accumulee par append_equity_history (voir sa docstring),
+# publiee dans le MEME commit/push que le statut (voir push_status_file).
+# Alimente le graphique "evolution" admin-only du carrousel Portefeuille >
+# Or (demande utilisateur 2026-12-02 : aucun des 3 bots du site n'avait
+# jusque-la de suivi dans le temps, seulement des instantanes ecrases).
+EQUITY_HISTORY_PATH = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "ibkr_bot_equity_history.json"
+)
 GITHUB_REPO_SLUG = "Alexandreauq/analyse-or"
 GIT_TIMEOUT_SECONDS = 30
+
+
+def append_equity_history(entry: dict, path: str = EQUITY_HISTORY_PATH) -> bool:
+    """Ajoute UNE entree a l'historique d'evolution du compte -- accumule
+    au fil des jours, contrairement a journal.save_account_snapshot (un
+    instantane ecrase a chaque run). Une seconde ecriture pour la MEME
+    date (entry["date"], ex. deux batches le meme jour) REMPLACE l'entree
+    du jour au lieu d'en ajouter une deuxieme. Pas de politique de
+    retention (contrairement a indices_score.py::HISTORY_RETENTION_DAYS) :
+    une entree par jour pour un seul compte reste de l'ordre de quelques
+    dizaines de Ko meme sur plusieurs annees -- YAGNI. Purement informatif,
+    jamais appelee pour decider quoi que ce soit : un echec n'interrompt
+    jamais le batch (meme contrat que save_account_snapshot)."""
+    try:
+        try:
+            with open(path, "r", encoding="utf-8") as fh:
+                history = json.load(fh)
+            if not isinstance(history, list):
+                history = []
+        except Exception:
+            history = []
+        history = [h for h in history if h.get("date") != entry.get("date")]
+        history.append(entry)
+        history.sort(key=lambda h: h.get("date") or "")
+        dirname = os.path.dirname(path)
+        if dirname:
+            os.makedirs(dirname, exist_ok=True)
+        tmp_path = f"{path}.tmp"
+        with open(tmp_path, "w", encoding="utf-8") as fh:
+            json.dump(history, fh, ensure_ascii=False, indent=2, allow_nan=False)
+        os.replace(tmp_path, path)
+        return True
+    except Exception as e:
+        print(f"Erreur ecriture historique d'equite : {e}")
+        return False
 
 
 def _sanitize_number(v):
@@ -102,15 +146,18 @@ def _redact(text: str, token: str) -> str:
 
 def push_status_file(
     repo_dir: str, token: str, path: str = STATUS_PATH, run_fn=subprocess.run,
+    extra_paths: tuple[str, ...] = (),
 ) -> dict:
-    """git add + commit + push du seul fichier de statut. Le token ne
-    transite que comme argument de commande (jamais ecrit dans
-    .git/config, jamais journalise en clair) — construit une URL
-    authentifiee juste pour ce push, sans toucher au remote "origin"
-    habituel (celui utilise par git pull, credential-free, reste
-    inchange). Degrade toujours vers {"ok": False, "detail": ...} plutot
-    que de lever : un echec de publication ne doit jamais faire echouer
-    le batch de trading qui l'appelle."""
+    """git add + commit + push du fichier de statut, plus tout fichier de
+    `extra_paths` (ex. EQUITY_HISTORY_PATH) dans le MEME commit/push — un
+    seul aller-retour git, pas un par fichier. Le token ne transite que
+    comme argument de commande (jamais ecrit dans .git/config, jamais
+    journalise en clair) — construit une URL authentifiee juste pour ce
+    push, sans toucher au remote "origin" habituel (celui utilise par
+    git pull, credential-free, reste inchange). Degrade toujours vers
+    {"ok": False, "detail": ...} plutot que de lever : un echec de
+    publication ne doit jamais faire echouer le batch de trading qui
+    l'appelle."""
     push_url = f"https://x-access-token:{token}@github.com/{GITHUB_REPO_SLUG}.git"
     try:
         relative_path = os.path.relpath(path, repo_dir)
@@ -121,6 +168,9 @@ def push_status_file(
                capture_output=True, text=True, timeout=GIT_TIMEOUT_SECONDS)
         run_fn(["git", "add", relative_path], cwd=repo_dir,
                capture_output=True, text=True, timeout=GIT_TIMEOUT_SECONDS)
+        for extra_path in extra_paths:
+            run_fn(["git", "add", os.path.relpath(extra_path, repo_dir)], cwd=repo_dir,
+                   capture_output=True, text=True, timeout=GIT_TIMEOUT_SECONDS)
         diff = run_fn(["git", "diff", "--cached", "--quiet"], cwd=repo_dir,
                       capture_output=True, text=True, timeout=GIT_TIMEOUT_SECONDS)
         if diff.returncode == 0:
@@ -139,7 +189,8 @@ def push_status_file(
 
 
 def publish_status(
-    run: dict, *, repo_dir: str, path: str = STATUS_PATH, run_fn=subprocess.run,
+    run: dict, *, repo_dir: str, path: str = STATUS_PATH,
+    equity_history_path: str = EQUITY_HISTORY_PATH, run_fn=subprocess.run,
     load_positions_fn=portfolio.load_positions,
 ) -> dict:
     """Point d'entree unique, appele depuis _terminer (daily.py) apres
@@ -149,7 +200,10 @@ def publish_status(
     vers {"ok": False, ...}, jamais une exception qui remonterait
     jusqu'au batch de trading. `load_positions_fn` injectable (tests) —
     les positions ACTUELLEMENT ouvertes (positions.json), pas seulement
-    celles entrees/sorties par ce run."""
+    celles entrees/sorties par ce run. N'ECRIT PAS equity_history_path
+    (deja ecrit plus tot dans le batch par append_equity_history, voir
+    daily.py) — se contente de l'inclure dans le meme commit/push que le
+    statut, si le fichier existe et a change."""
     token = os.environ.get("GITHUB_PUSH_TOKEN")
     if not token:
         return {"ok": False, "detail": "GITHUB_PUSH_TOKEN absent de l'environnement"}
@@ -157,6 +211,7 @@ def publish_status(
         positions = load_positions_fn() if run.get("mode") == "dry_run" else None
         status = build_public_status(run, positions)
         write_status_file(status, path)
-        return push_status_file(repo_dir, token, path, run_fn=run_fn)
+        return push_status_file(repo_dir, token, path, run_fn=run_fn,
+                                 extra_paths=(equity_history_path,))
     except Exception as e:
         return {"ok": False, "detail": _redact(str(e), token)[:300]}

@@ -151,6 +151,7 @@ def env(tmp_path, monkeypatch):
         "tracking": str(tmp_path / "docs" / "signal_tracking.json"),
         "account_snapshot": str(tmp_path / "latest_account.json"),
         "circuit_breaker_state": str(tmp_path / "circuit_breaker_state.json"),
+        "equity_history": str(tmp_path / "docs" / "ibkr_bot_equity_history.json"),
     }
     return {"tmp": tmp_path, "paths": paths, "emails": emails}
 

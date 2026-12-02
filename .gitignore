@@ -13,6 +13,10 @@ gold_bot/historical_candles_cache_xauusd.json
 gold_bot/historical_candles_cache_xagusd.json
 gold_bot/odds_verdict_cache_xauusd_achat.json
 indices_ai_usage_today.json
+# Checkpoint de reprise de indices_score.py::main() (voir
+# INDICES_CHECKPOINT_PATH) -- scratch genere/supprime au fil du run, jamais
+# une donnee de reference a versionner.
+indices_score_checkpoint.json
 # Historique des analyses IA du portefeuille manuel : genere uniquement
 # sur le VPS (assistant_ia/portfolio_analysis.py), jamais une donnee de
 # reference a versionner -- meme famille que indices_ai_usage_today.json.

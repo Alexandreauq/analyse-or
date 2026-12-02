@@ -3,7 +3,7 @@ import functools
 import os
 import pytest
 import requests
-from datetime import datetime
+from datetime import date, datetime
 import indices_score
 from indices_score import sector_risk_profile, score_rentabilite, COST_OF_CAPITAL_PROXY
 
@@ -37,6 +37,17 @@ def _no_real_indices_ai_usage_writes(monkeypatch):
     monkeypatch.setattr(indices_score, "_indices_ai_budget_exceeded", lambda *a, **k: False)
     monkeypatch.setattr(indices_score, "_record_all_indices_ai_usage", lambda *a, **k: None)
     monkeypatch.setattr(indices_score, "_indices_ai_any_budget_exceeded", lambda *a, **k: False)
+
+
+@pytest.fixture(autouse=True)
+def _no_real_indices_checkpoint_writes(monkeypatch, tmp_path):
+    """Empeche TOUT test de ce fichier d'ecrire/lire/supprimer le vrai
+    indices_score_checkpoint.json du depot -- main() y ecrit desormais
+    periodiquement pendant sa boucle (voir INDICES_CHECKPOINT_PATH), et la
+    plupart des tests de main() ci-dessous utilisent le vrai
+    indices_score.COMPANIES (filtre par marche), pas une liste reduite,
+    donc declenchent reellement cette ecriture sans ce garde-fou."""
+    monkeypatch.setattr(indices_score, "INDICES_CHECKPOINT_PATH", str(tmp_path / "checkpoint.json"))
 
 
 def test_record_indices_ai_usage_computes_cost_from_token_counts(tmp_path):
@@ -9821,3 +9832,193 @@ def test_main_passes_none_benchmark_history_when_no_matching_ticker(monkeypatch,
     indices_score.main()  # ne doit lever aucune exception (pas de KeyError sur benchmark_ticker absent)
 
     assert captured_benchmark_args == [None]
+
+
+# Checkpoint de reprise de main() (voir INDICES_CHECKPOINT_PATH) -- ajoute
+# suite a l'incident du 2026-12-02 : un run self-hosted tue par un OOM-kill
+# a 2900/3510 entreprises traitees repartait de zero au run suivant (9h de
+# travail et d'appels API Yahoo/Google News perdus).
+
+def test_save_then_load_indices_checkpoint_resumes_same_day_same_scope(monkeypatch, tmp_path):
+    """Un checkpoint ecrit pour un perimetre donne (ici {"TSX60"}) le jour
+    meme doit etre repris tel quel par un appel ulterieur avec le MEME
+    perimetre : c'est le coeur du mecanisme de reprise."""
+    monkeypatch.setattr(indices_score, "INDICES_CHECKPOINT_PATH", str(tmp_path / "checkpoint.json"))
+    companies = [{"ticker": "AAA", "name": "A Corp", "index": "TSX60"}]
+
+    indices_score._save_indices_checkpoint(companies, {"TSX60"})
+    loaded_companies, loaded_tickers = indices_score._load_indices_checkpoint({"TSX60"})
+
+    assert loaded_companies == companies
+    assert loaded_tickers == {"AAA"}
+
+
+def test_load_indices_checkpoint_ignores_a_different_market_scope(monkeypatch, tmp_path):
+    """Un checkpoint ecrit pour {"TSX60"} ne doit JAMAIS etre repris par un
+    appel pour un perimetre different (ex. l'univers complet, None, ou
+    {"ASX200"}) -- sinon le creneau cron de 11h17 pourrait sauter a tort des
+    entreprises que le creneau de 5h17 n'a en realite jamais traitees."""
+    monkeypatch.setattr(indices_score, "INDICES_CHECKPOINT_PATH", str(tmp_path / "checkpoint.json"))
+    indices_score._save_indices_checkpoint(
+        [{"ticker": "AAA", "name": "A Corp", "index": "TSX60"}], {"TSX60"},
+    )
+
+    loaded_companies, loaded_tickers = indices_score._load_indices_checkpoint(None)
+
+    assert loaded_companies == []
+    assert loaded_tickers == set()
+
+
+def test_load_indices_checkpoint_ignores_a_checkpoint_from_a_previous_day(monkeypatch, tmp_path):
+    """Un checkpoint ecrit hier ne doit jamais etre repris aujourd'hui --
+    sans ce garde-fou, un run normal du lendemain sauterait a tort tout un
+    univers deja fini la veille et ne rafraichirait plus rien (regression
+    bien pire que le bug qu'il corrige)."""
+    checkpoint_path = tmp_path / "checkpoint.json"
+    monkeypatch.setattr(indices_score, "INDICES_CHECKPOINT_PATH", str(checkpoint_path))
+    indices_score._save_indices_checkpoint(
+        [{"ticker": "AAA", "name": "A Corp", "index": "CAC40"}], None,
+    )
+    # Reecrit la date du checkpoint ecrit ci-dessus vers hier, sans passer
+    # par _save_indices_checkpoint (qui force toujours la date du jour).
+    import json as _json
+    stale = _json.loads(checkpoint_path.read_text(encoding="utf-8"))
+    stale["date"] = "2000-01-01"
+    checkpoint_path.write_text(_json.dumps(stale), encoding="utf-8")
+
+    loaded_companies, loaded_tickers = indices_score._load_indices_checkpoint(None)
+
+    assert loaded_companies == []
+    assert loaded_tickers == set()
+
+
+def test_load_indices_checkpoint_degrades_to_empty_when_no_file_exists(monkeypatch, tmp_path):
+    """Premier run du jour, ou checkpoint deja nettoye -- aucun fichier :
+    degrade vers vide plutot que de lever (comportement normal, pas une
+    erreur a signaler)."""
+    monkeypatch.setattr(indices_score, "INDICES_CHECKPOINT_PATH", str(tmp_path / "absent.json"))
+
+    loaded_companies, loaded_tickers = indices_score._load_indices_checkpoint(None)
+
+    assert loaded_companies == []
+    assert loaded_tickers == set()
+
+
+def _setup_main_for_checkpoint_test(monkeypatch, tmp_path, companies_universe, build_calls):
+    """Branchement minimal commun aux tests d'integration main()/checkpoint
+    ci-dessous -- meme liste d'effets de bord stubbes que les tests main()
+    existants plus haut dans ce fichier (ex.
+    test_main_target_markets_refreshes_only_the_requested_markets)."""
+    def _fake_build_company_entry(ticker, name, risk_free_rate, previous_analyses,
+                                   index_key="CAC40", also_indices=None, fx_rate_to_usd=1.0):
+        build_calls.append(ticker)
+        return {
+            "ticker": ticker, "name": name, "index": index_key,
+            "score": 10.0, "score_raw": 10.0, "interpretation": "Neutre",
+            "current_price": 50.0, "entry_price": 50.0,
+        }
+
+    monkeypatch.setattr(indices_score, "COMPANIES", companies_universe)
+    monkeypatch.setattr(indices_score, "fetch_risk_free_rate", lambda series_id: 3.68)
+    monkeypatch.setattr(indices_score, "fetch_fx_rate_to_usd", lambda currency: 1.0)
+    monkeypatch.setattr(indices_score, "load_previous_company_analyses", lambda: {})
+    monkeypatch.setattr(indices_score, "build_company_entry", _fake_build_company_entry)
+    monkeypatch.setattr(indices_score, "load_indices_history", lambda: [])
+    monkeypatch.setattr(indices_score, "append_indices_history", lambda entries: entries)
+    monkeypatch.setattr(indices_score, "update_signal_tracking", lambda companies, newly_triggered_entree: [])
+    monkeypatch.setattr(indices_score, "update_nikkei_hangseng_price_history", lambda companies: [])
+    monkeypatch.setattr(indices_score, "fetch_index_prices", lambda: {})
+    monkeypatch.setattr(indices_score, "update_price_history", lambda entries, **kwargs: entries)
+    monkeypatch.setattr(indices_score, "update_dividend_history", lambda entries, **kwargs: entries)
+    monkeypatch.setattr(indices_score, "fetch_index_price_history", lambda: [])
+    output_path = tmp_path / "indices.json"
+    monkeypatch.setattr(indices_score, "OUTPUT_JSON_PATH", str(output_path))
+    _cache = {}
+    monkeypatch.setattr(indices_score, "load_risk_free_rate_cache", lambda path=None: _cache)
+    monkeypatch.setattr(indices_score, "save_risk_free_rate_cache", lambda rates, path=None: _cache.update(rates))
+    monkeypatch.setattr(indices_score, "ETF_CATALOG", [])
+    return output_path
+
+
+def test_main_resumes_from_checkpoint_and_skips_already_processed_tickers(monkeypatch, tmp_path):
+    """Si un checkpoint du jour/perimetre existe deja avec "AAA" traite,
+    main() ne doit PAS rappeler build_company_entry pour "AAA" -- seulement
+    pour "BBB", le seul restant. C'est le gain reel du mecanisme : eviter
+    de refaire un travail deja fait (appels Yahoo/Google News compris)."""
+    build_calls = []
+    output_path = _setup_main_for_checkpoint_test(
+        monkeypatch, tmp_path,
+        companies_universe=[
+            {"ticker": "AAA", "name": "A Corp", "index": "CAC40"},
+            {"ticker": "BBB", "name": "B Corp", "index": "CAC40"},
+        ],
+        build_calls=build_calls,
+    )
+    indices_score._save_indices_checkpoint(
+        [{"ticker": "AAA", "name": "A Corp", "index": "CAC40",
+          "score": -1.0, "score_raw": -1.0, "interpretation": "Neutre",
+          "current_price": 10.0, "entry_price": 10.0}],
+        None,
+    )
+
+    indices_score.main()
+
+    assert build_calls == ["BBB"]
+    import json as _json
+    written = _json.loads(output_path.read_text(encoding="utf-8"))
+    assert {c["ticker"] for c in written["companies"]} == {"AAA", "BBB"}
+
+
+def test_main_clears_the_checkpoint_after_a_successful_run(monkeypatch, tmp_path):
+    """Une fois docs/indices.json publie avec succes, le checkpoint ne doit
+    plus exister -- sinon un run FUTUR du meme jour/perimetre reprendrait a
+    tort sur un univers deja a jour et ne rafraichirait plus rien."""
+    build_calls = []
+    checkpoint_path = tmp_path / "checkpoint.json"
+    monkeypatch.setattr(indices_score, "INDICES_CHECKPOINT_PATH", str(checkpoint_path))
+    _setup_main_for_checkpoint_test(
+        monkeypatch, tmp_path,
+        companies_universe=[{"ticker": "AAA", "name": "A Corp", "index": "CAC40"}],
+        build_calls=build_calls,
+    )
+    # Checkpoint partiel pre-existant (reprise en cours) : doit disparaitre
+    # une fois ce run-ci termine avec succes, pas seulement etre ignore.
+    indices_score._save_indices_checkpoint([], None)
+
+    indices_score.main()
+
+    assert not checkpoint_path.exists()
+
+
+def test_main_writes_the_checkpoint_periodically_during_the_loop(monkeypatch, tmp_path):
+    """La sauvegarde du checkpoint doit suivre la MEME cadence que le log
+    de progression existant (voir INDICES_CHECKPOINT_INTERVAL) : avec 5
+    entreprises et un intervalle reduit a 2 (pour un test rapide), les
+    sauvegardes attendues tombent a _i=2, 4 puis 5 (dernier élément)."""
+    monkeypatch.setattr(indices_score, "INDICES_CHECKPOINT_INTERVAL", 2)
+    build_calls = []
+    checkpoint_path = tmp_path / "checkpoint.json"
+    monkeypatch.setattr(indices_score, "INDICES_CHECKPOINT_PATH", str(checkpoint_path))
+    _setup_main_for_checkpoint_test(
+        monkeypatch, tmp_path,
+        companies_universe=[
+            {"ticker": t, "name": t, "index": "CAC40"} for t in ["AAA", "BBB", "CCC", "DDD", "EEE"]
+        ],
+        build_calls=build_calls,
+    )
+    snapshots = []
+    _real_save = indices_score._save_indices_checkpoint
+
+    def _spy_save(companies, target_markets):
+        snapshots.append(sorted(c["ticker"] for c in companies))
+        return _real_save(companies, target_markets)
+
+    monkeypatch.setattr(indices_score, "_save_indices_checkpoint", _spy_save)
+
+    indices_score.main()
+
+    assert snapshots == [
+        ["AAA", "BBB"],
+        ["AAA", "BBB", "CCC", "DDD"],
+        ["AAA", "BBB", "CCC", "DDD", "EEE"],
+    ]

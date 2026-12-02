@@ -6839,6 +6839,73 @@ OUTPUT_JSON_PATH = os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "docs", "indices.json"
 )
 
+INDICES_CHECKPOINT_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "indices_score_checkpoint.json"
+)
+# Cadence de sauvegarde du checkpoint dans la boucle de main() -- alignee sur
+# celle du log de progression existant (voir "Progression :" plus bas) :
+# perdre au plus 100 entreprises de travail sur un crash, pas tout le run
+# (incident 2026-12-02 : OOM-kill du service runner self-hosted a 2900/3510
+# apres 9h11 -- tout etait reparti de zero au run suivant, API Yahoo/Google
+# News re-sollicitees pour rien pendant encore 9h).
+INDICES_CHECKPOINT_INTERVAL = 100
+
+
+def _indices_checkpoint_signature(target_markets: set[str] | None) -> list | None:
+    """Cle de correspondance du checkpoint : None (univers complet) ou la
+    liste triee du sous-ensemble de marches demande -- deux checkpoints de
+    perimetres differents ne doivent jamais se melanger (ex. le creneau
+    "TSX60,ASX200,RUSSELL2000" de 11h17 ne doit pas reprendre le checkpoint
+    laisse par le creneau legacy de 5h17, ni l'inverse)."""
+    return sorted(target_markets) if target_markets else None
+
+
+def _load_indices_checkpoint(target_markets: set[str] | None) -> tuple[list, set]:
+    """Reprend un run precedent du MEME jour et du MEME perimetre de marches
+    si un checkpoint existe. Un checkpoint d'un autre jour ou d'un autre
+    perimetre est ignore (retour vide) plutot que de fausser un run legitime :
+    la fraicheur des donnees prime sur la reprise -- sans ce garde-fou, un
+    run du lendemain reprendrait a tort hier et ne rafraichirait plus rien."""
+    try:
+        with open(INDICES_CHECKPOINT_PATH, "r", encoding="utf-8") as fh:
+            checkpoint = json.load(fh)
+    except Exception:
+        return [], set()
+    if (
+        checkpoint.get("date") != date.today().isoformat()
+        or checkpoint.get("target_markets") != _indices_checkpoint_signature(target_markets)
+    ):
+        return [], set()
+    companies = checkpoint.get("companies", [])
+    return companies, {c["ticker"] for c in companies}
+
+
+def _save_indices_checkpoint(companies: list, target_markets: set[str] | None) -> None:
+    """Ecriture atomique (fichier temporaire + os.replace) : un crash EN
+    COURS d'ecriture ne doit jamais laisser un checkpoint tronque derriere
+    lui (_load_indices_checkpoint degraderait silencieusement vers un run
+    sans reprise sur un JSON invalide -- sans danger, mais evitable)."""
+    payload = {
+        "date": date.today().isoformat(),
+        "target_markets": _indices_checkpoint_signature(target_markets),
+        "companies": companies,
+    }
+    tmp_path = INDICES_CHECKPOINT_PATH + ".tmp"
+    with open(tmp_path, "w", encoding="utf-8") as fh:
+        json.dump(payload, fh, ensure_ascii=False)
+    os.replace(tmp_path, INDICES_CHECKPOINT_PATH)
+
+
+def _clear_indices_checkpoint() -> None:
+    """Supprime le checkpoint apres un run complet et publie avec succes --
+    sinon le PROCHAIN run (meme perimetre, meme jour) reprendrait a tort sur
+    un univers deja fini et ne rafraichirait plus rien."""
+    try:
+        os.remove(INDICES_CHECKPOINT_PATH)
+    except FileNotFoundError:
+        pass
+
+
 INDICES_HISTORY_PATH = os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "indices_history.json"
 )
@@ -9240,7 +9307,13 @@ def main(target_markets: set[str] | None = None) -> None:
         [c for c in COMPANIES if c["index"] in target_markets]
         if target_markets else COMPANIES
     )
-    companies = []
+    companies, _checkpoint_tickers = _load_indices_checkpoint(target_markets)
+    if _checkpoint_tickers:
+        print(f"Reprise sur checkpoint : {len(_checkpoint_tickers)} entreprises deja "
+              "traitees ce run-ci (meme jour, meme perimetre), non refaites.", flush=True)
+        companies_to_refresh = [
+            c for c in companies_to_refresh if c["ticker"] not in _checkpoint_tickers
+        ]
     _debut_boucle = time.monotonic()
     for _i, company in enumerate(companies_to_refresh, start=1):
         try:
@@ -9269,10 +9342,14 @@ def main(target_markets: set[str] | None = None) -> None:
         # ~2150 entreprises en sequentiel, sans parallelisme reseau --
         # voir plus bas pourquoi) : sans ce repere, un run B qui depasserait
         # encore 6h ne dirait pas OU il passe le plus de temps.
-        if _i % 100 == 0 or _i == len(companies_to_refresh):
+        if _i % INDICES_CHECKPOINT_INTERVAL == 0 or _i == len(companies_to_refresh):
             _ecoule = time.monotonic() - _debut_boucle
             print(f"Progression : {_i}/{len(companies_to_refresh)} entreprises traitees "
                   f"({_ecoule/60:.1f} min ecoulees)", flush=True)
+            # Checkpoint (voir INDICES_CHECKPOINT_PATH) : perdre au plus
+            # INDICES_CHECKPOINT_INTERVAL entreprises sur un crash, pas tout
+            # le run -- voir le commentaire de la constante.
+            _save_indices_checkpoint(companies, target_markets)
 
     if target_markets:
         # recalibrate_scores_by_profile/_attach_alerts_and_update_history/
@@ -9415,6 +9492,13 @@ def main(target_markets: set[str] | None = None) -> None:
     os.makedirs(os.path.dirname(OUTPUT_JSON_PATH), exist_ok=True)
     with open(OUTPUT_JSON_PATH, "w", encoding="utf-8") as fh:
         json.dump(payload, fh, ensure_ascii=False, indent=2, allow_nan=False)
+    # Run complet et publie avec succes : le checkpoint (s'il y en avait un)
+    # n'a plus lieu d'etre -- un run FUTUR du meme jour/perimetre ne doit pas
+    # le reprendre et sauter a tort un univers deja a jour (voir
+    # _clear_indices_checkpoint). Nettoye seulement ICI, apres le json.dump
+    # ci-dessus : si celui-ci leve (NaN residuel, meme garde-fou que le
+    # commentaire plus haut), le checkpoint reste disponible pour le retry.
+    _clear_indices_checkpoint()
 
     print(f"Données exportées vers : {OUTPUT_JSON_PATH}")
     for c in companies:

@@ -4925,6 +4925,17 @@ function wirePortfolioForm() {
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
+    // Visiteur anonyme : voit le portefeuille (et celui deja stocke en
+    // local, voir stockagePortefeuille) mais ne peut pas en ENTRER de
+    // nouvelle position -- meme traitement que favoris.js (inviterConnexion)
+    // plutot qu'un ajout silencieux en localStorage (demande utilisateur
+    // 2026-12-02).
+    if (!window.Compte || !window.Compte.estConnecte || !window.Compte.estConnecte()) {
+      if (window.Compte && typeof window.Compte.ouvrirConnexion === 'function') {
+        window.Compte.ouvrirConnexion('connexion');
+      }
+      return;
+    }
     const ticker = tickerInput.value;
     const quantity = parseFloat(document.getElementById('portfolioFormQuantity').value);
     const buyPrice = parseFloat(document.getElementById('portfolioFormPrice').value);

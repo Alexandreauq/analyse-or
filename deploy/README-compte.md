@@ -142,6 +142,19 @@ ASSISTANT_IA_TOKEN=...
 # Questions gratuites par jour et par membre (10 par défaut)
 # AI_QUOTA_PAR_JOUR=10
 
+# Bots de trading reels (Bot Or, FTMO, Bot Actions IBKR) -- relayes par
+# /bots/{or,ftmo,ibkr}/... (reserve a l'admin, voir compte_api/routers/
+# bots.py). MEME valeur que BOT_API_TOKEN/IBKR_BOT_API_TOKEN dans le .env
+# de chaque bot respectif -- copier, pas regenerer. Depuis le 2026-12-02,
+# ce jeton ne vit plus QUE ici : plus aucun prompt() ni localStorage cote
+# navigateur pour ces 3 bots.
+BOT_OR_URL=https://goldbot.fr:8443
+BOT_OR_TOKEN=...
+BOT_FTMO_URL=https://goldbot.fr:8446
+BOT_FTMO_TOKEN=...
+BOT_IBKR_URL=https://goldbot.fr:8444
+BOT_IBKR_TOKEN=...
+
 # Connexion Google (facultatif, étape 11 ; sans eux le bouton Google est inactif)
 # GOOGLE_CLIENT_ID=...
 # GOOGLE_CLIENT_SECRET=...

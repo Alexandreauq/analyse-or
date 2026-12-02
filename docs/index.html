@@ -3844,14 +3844,6 @@ async function loadBotStatus() {
   }
 }
 
-function getBotToken() {
-  let token = localStorage.getItem('goldBotToken');
-  if (!token) {
-    token = prompt('Jeton d\'accès au bot (demandé une seule fois, conservé sur cet appareil) :');
-    if (token) localStorage.setItem('goldBotToken', token);
-  }
-  return token;
-}
 
 // Section "Bot Actions" du carrousel Portefeuille — statut public,
 // publié par le bot lui-même après chaque exécution
@@ -4112,15 +4104,6 @@ function renderIbkrBotStatus() {
   }));
 }
 
-function getIbkrBotToken() {
-  let token = localStorage.getItem('ibkrBotToken');
-  if (!token) {
-    token = prompt('Jeton d\'accès au tableau de bord Bot Actions (demandé une seule fois, conservé sur cet appareil) :');
-    if (token) localStorage.setItem('ibkrBotToken', token);
-  }
-  return token;
-}
-
 function getAiAssistantToken() {
   let token = localStorage.getItem('aiAssistantToken');
   if (!token) {
@@ -4130,22 +4113,15 @@ function getAiAssistantToken() {
   return token;
 }
 
-function ibkrBotUnlockHtml(label) {
-  return `<button class="toggle-btn" type="button" id="ibkrBotUnlockBtn">${label || 'Voir solde, positions et historique complets (jeton requis)'}</button>`;
-}
-
 function renderIbkrBotDashboardBlock() {
   const el = document.getElementById('ibkrBotDashboardBlock');
   if (!el) return;
   if (!ibkrBotDashboardData) {
     el.innerHTML = ibkrBotDashboardError
-      ? `<div class="empty">${escHtml(ibkrBotDashboardError)}</div>${ibkrBotUnlockHtml('Réessayer')}`
-      : ibkrBotUnlockHtml('Voir l\u2019historique des achats et ventes (jeton requis)');
-    const unlockBtn = document.getElementById('ibkrBotUnlockBtn');
-    if (unlockBtn) unlockBtn.addEventListener('click', () => {
-      const token = getIbkrBotToken();
-      if (token) fetchIbkrBotDashboard();
-    });
+      ? `<div class="empty">${escHtml(ibkrBotDashboardError)}</div><button class="toggle-btn" type="button" id="ibkrBotDashboardRetryBtn">Réessayer</button>`
+      : `<div class="empty">Chargement…</div>`;
+    const retryBtn = document.getElementById('ibkrBotDashboardRetryBtn');
+    if (retryBtn) retryBtn.addEventListener('click', () => fetchIbkrBotDashboard());
     return;
   }
   el.innerHTML = `<button class="toggle-btn" type="button" id="ibkrBotDashboardRefreshBtn">Actualiser</button>`;
@@ -4153,38 +4129,19 @@ function renderIbkrBotDashboardBlock() {
   if (refreshBtn) refreshBtn.addEventListener('click', () => { loadIbkrBotStatus(); fetchIbkrBotDashboard(); });
 }
 
-// Prompt force a l'ouverture du panneau comme Bot Or/FTMO (getBotToken/
-// getFtmoToken) depuis que la section a rejoint portfolioOrSections,
-// reservee admin (2026-12-02) -- l'ancien choix "jamais de prompt force"
-// datait de l'epoque ou ce panneau etait visible par TOUT membre connecte
-// (spec 7, dernier point) et n'a plus lieu d'etre une fois l'audience
-// reduite au seul admin : demande une fois, memorise sur l'appareil,
-// comme les deux autres bots. ibkrBotUnlockBtn (plus bas) reste le
-// chemin de reessai si l'admin annule le prompt la premiere fois.
+// Relais admin de compte_api (voir compte_api/routers/bots.py) -- plus
+// aucun jeton cote navigateur depuis le 2026-12-02 (demande utilisateur :
+// "l'admin aura acces a tout sans token"). La section n'etant accessible
+// qu'a l'admin (portfolioOrSections, reserve par estAdmin()), le seul cas
+// d'echec normal ici est une panne du bot ou du relais, jamais un defaut
+// d'autorisation.
 async function fetchIbkrBotDashboard() {
-  const token = getIbkrBotToken();
-  if (!token) {
-    ibkrBotDashboardData = null;
-    ibkrBotDashboardError = null;
-    renderIbkrBotDashboardBlock();
-    return;
-  }
   try {
-    const res = await fetch(`${IBKR_BOT_API_BASE_URL}/dashboard`, { headers: { 'X-Bot-Token': token } });
-    if (res.status === 401) {
-      localStorage.removeItem('ibkrBotToken');
-      ibkrBotDashboardData = null;
-      ibkrBotDashboardError = null;
-    } else if (!res.ok) {
-      ibkrBotDashboardData = null;
-      ibkrBotDashboardError = 'échec de la requête (' + res.status + ')';
-    } else {
-      ibkrBotDashboardData = await res.json();
-      ibkrBotDashboardError = null;
-    }
+    ibkrBotDashboardData = await Compte.fetch('/bots/ibkr/dashboard');
+    ibkrBotDashboardError = null;
   } catch (e) {
     ibkrBotDashboardData = null;
-    ibkrBotDashboardError = 'tableau de bord indisponible pour l\'instant';
+    ibkrBotDashboardError = e.message;
   }
   if (!document.getElementById('ibkrBotDashboardBlock')) return;
   renderIbkrBotStatus();
@@ -4408,18 +4365,9 @@ function wireBotKillSwitch() {
   if (!btn || !botStatusData) return;
   btn.addEventListener('click', async () => {
     if (!confirmGoldAction('le Bot Or', botStatusData.kill_switch)) return;
-    const token = getBotToken();
-    if (!token) return;
     const action = botStatusData.kill_switch ? 'resume' : 'kill';
     try {
-      const res = await fetch(`${BOT_API_BASE_URL}/${action}`, {
-        method: 'POST',
-        headers: { 'X-Bot-Token': token },
-      });
-      if (!res.ok) {
-        if (res.status === 401) localStorage.removeItem('goldBotToken');
-        throw new Error('échec de la requête');
-      }
+      await Compte.fetch(`/bots/or/${action}`, { method: 'POST' });
       await loadBotStatus();
       renderBotStatusBlock();
     } catch (e) {
@@ -4625,18 +4573,8 @@ function renderBotDashboard(data) {
 async function fetchBotDashboard() {
   const content = document.getElementById('botContent');
   if (!content) return;
-  const token = getBotToken();
-  if (!token) {
-    document.getElementById('botMsg').innerHTML = `<div class="empty">Jeton requis pour afficher le tableau de bord du bot.</div>`;
-    return;
-  }
   try {
-    const res = await fetch(`${BOT_API_BASE_URL}/dashboard`, { headers: { 'X-Bot-Token': token } });
-    if (!res.ok) {
-      if (res.status === 401) localStorage.removeItem('goldBotToken');
-      throw new Error('échec de la requête (' + res.status + ')');
-    }
-    const data = await res.json();
+    const data = await Compte.fetch('/bots/or/dashboard');
     // À l'écran dédié sur main, #botContent était toujours en DOM (juste
     // masqué) ; ici, la section peut avoir été quittée (carrousel) pendant
     // le fetch — #botContent disparaît alors avec le reste de la section.
@@ -4644,7 +4582,7 @@ async function fetchBotDashboard() {
     renderBotDashboard(data);
   } catch (e) {
     const el = document.getElementById('botMsg');
-    if (el) el.innerHTML = `<div class="empty">Tableau de bord indisponible pour l'instant.<br>${e.message}</div>`;
+    if (el) el.innerHTML = `<div class="empty">Tableau de bord indisponible pour l'instant.<br>${escHtml(e.message)}</div>`;
   }
 }
 
@@ -4655,9 +4593,10 @@ function wireBotDashboardRefresh() {
 }
 
 function wireBotDashboardSection() {
-  // Indépendant du tableau de bord (protégé par jeton) : le statut et
-  // l'interrupteur d'urgence viennent de /status, public, pour rester
-  // visibles même avant que l'utilisateur ait fourni son jeton.
+  // /status reste appelee directement (publique, sans jeton ni session) ;
+  // /dashboard et /kill|/resume passent desormais par le relais admin de
+  // compte_api (voir fetchBotDashboard/wireBotKillSwitch) -- plus de jeton
+  // cote navigateur depuis le 2026-12-02.
   wireGoldTabs('bot');
   loadBotStatus().then(renderBotStatusBlock);
   fetchBotDashboard();
@@ -4665,9 +4604,9 @@ function wireBotDashboardSection() {
 }
 
 // --- Section FTMO -----------------------------------------------------
-// Meme vue que Bot Or (goldAccountHtml), mais FTMO_API_BASE_URL, son propre
-// jeton et ses propres IDs DOM, avec en plus un rafraichissement automatique
-// (voir wireFtmoDashboardSection).
+// Meme vue que Bot Or (goldAccountHtml), mais FTMO_API_BASE_URL (pour le
+// seul /status, public) et ses propres IDs DOM, avec en plus un
+// rafraichissement automatique (voir wireFtmoDashboardSection).
 
 function ftmoDashboardSectionHtml() {
   return goldShellHtml('ftmo', `
@@ -4737,32 +4676,14 @@ async function loadFtmoReport() {
   el.innerHTML = ftmoReportHtml(report);
 }
 
-function getFtmoToken() {
-  let token = localStorage.getItem('ftmoBotToken');
-  if (!token) {
-    token = prompt('Jeton d\'accès au bot FTMO (demandé une seule fois, conservé sur cet appareil) :');
-    if (token) localStorage.setItem('ftmoBotToken', token);
-  }
-  return token;
-}
-
 function wireFtmoKillSwitch() {
   const btn = document.getElementById('ftmoKillBtn');
   if (!btn || !ftmoStatusData) return;
   btn.addEventListener('click', async () => {
     if (!confirmGoldAction('le bot FTMO', ftmoStatusData.kill_switch)) return;
-    const token = getFtmoToken();
-    if (!token) return;
     const action = ftmoStatusData.kill_switch ? 'resume' : 'kill';
     try {
-      const res = await fetch(`${FTMO_API_BASE_URL}/${action}`, {
-        method: 'POST',
-        headers: { 'X-Bot-Token': token },
-      });
-      if (!res.ok) {
-        if (res.status === 401) localStorage.removeItem('ftmoBotToken');
-        throw new Error('échec de la requête');
-      }
+      await Compte.fetch(`/bots/ftmo/${action}`, { method: 'POST' });
       await loadFtmoStatus();
       renderFtmoStatusBlock();
     } catch (e) {
@@ -4796,23 +4717,13 @@ function renderFtmoDashboard(data) {
 async function fetchFtmoDashboard() {
   const content = document.getElementById('ftmoContent');
   if (!content) return;
-  const token = getFtmoToken();
-  if (!token) {
-    document.getElementById('ftmoMsg').innerHTML = `<div class="empty">Jeton requis pour afficher le tableau de bord FTMO.</div>`;
-    return;
-  }
   try {
-    const res = await fetch(`${FTMO_API_BASE_URL}/dashboard`, { headers: { 'X-Bot-Token': token } });
-    if (!res.ok) {
-      if (res.status === 401) localStorage.removeItem('ftmoBotToken');
-      throw new Error('échec de la requête (' + res.status + ')');
-    }
-    const data = await res.json();
+    const data = await Compte.fetch('/bots/ftmo/dashboard');
     if (!document.getElementById('ftmoContent')) return;
     renderFtmoDashboard(data);
   } catch (e) {
     const el = document.getElementById('ftmoMsg');
-    if (el) el.innerHTML = `<div class="empty">Compte FTMO déconnecté pour l'instant.<br>${e.message}</div>`;
+    if (el) el.innerHTML = `<div class="empty">Compte FTMO déconnecté pour l'instant.<br>${escHtml(e.message)}</div>`;
   }
 }
 
@@ -5789,7 +5700,6 @@ let priceHistoryData = null;
 let dividendHistoryData = null;
 let botStatusData = null;
 const BOT_API_BASE_URL = 'https://goldbot.fr:8443';
-const IBKR_BOT_API_BASE_URL = 'https://goldbot.fr:8444';
 let ftmoStatusData = null;
 const FTMO_API_BASE_URL = 'https://goldbot.fr:8446';
 // Rempli/vide par wireFtmoDashboardSection ci-dessous -- seule la

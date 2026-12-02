@@ -38,6 +38,18 @@ class Settings:
     ai_quota_par_jour: int = 10
     assistant_ia_url: str = ""
     assistant_ia_token: str = ""
+    # Jeton de chaque bot de trading (BOT_API_TOKEN cote gold_bot/api.py,
+    # IBKR_BOT_API_TOKEN cote ibkr_bot/api.py -- meme valeur que sur chaque
+    # VPS de bot, copiee ici) : vit DESORMAIS uniquement dans l'environnement
+    # de compte_api, jamais dans le navigateur (voir compte_api/routers/
+    # bots.py -- demande utilisateur 2026-12-02, "l'admin aura acces a tout
+    # sans token").
+    bot_or_url: str = ""
+    bot_or_token: str = ""
+    bot_ftmo_url: str = ""
+    bot_ftmo_token: str = ""
+    bot_ibkr_url: str = ""
+    bot_ibkr_token: str = ""
     google_client_id: str = ""
     google_client_secret: str = ""
 
@@ -80,6 +92,12 @@ class Settings:
             ai_quota_par_jour=_int(env.get("AI_QUOTA_PAR_JOUR"), d.ai_quota_par_jour),
             assistant_ia_url=env.get("ASSISTANT_IA_URL", d.assistant_ia_url),
             assistant_ia_token=env.get("ASSISTANT_IA_TOKEN", d.assistant_ia_token),
+            bot_or_url=env.get("BOT_OR_URL", d.bot_or_url),
+            bot_or_token=env.get("BOT_OR_TOKEN", d.bot_or_token),
+            bot_ftmo_url=env.get("BOT_FTMO_URL", d.bot_ftmo_url),
+            bot_ftmo_token=env.get("BOT_FTMO_TOKEN", d.bot_ftmo_token),
+            bot_ibkr_url=env.get("BOT_IBKR_URL", d.bot_ibkr_url),
+            bot_ibkr_token=env.get("BOT_IBKR_TOKEN", d.bot_ibkr_token),
             google_client_id=env.get("GOOGLE_CLIENT_ID", d.google_client_id),
             google_client_secret=env.get("GOOGLE_CLIENT_SECRET", d.google_client_secret),
         )

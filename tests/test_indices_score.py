@@ -4819,6 +4819,7 @@ def test_main_writes_alerts_key_for_every_company(monkeypatch, tmp_path):
     monkeypatch.setattr(indices_score, "update_nikkei_hangseng_price_history", lambda companies: [])
     monkeypatch.setattr(indices_score, "fetch_index_prices", lambda: {"CAC40": None, "DAX": None, "NASDAQ": None, "DOW": None})
     monkeypatch.setattr(indices_score, "update_price_history", lambda entries, **kwargs: entries)
+    monkeypatch.setattr(indices_score, "update_volume_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "update_dividend_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "fetch_index_price_history", lambda: [])
     output_path = tmp_path / "indices.json"
@@ -4866,6 +4867,7 @@ def test_main_payload_includes_index_metadata(monkeypatch, tmp_path):
     fake_index_prices = {"CAC40": 7600.5, "DAX": 19000.2, "NASDAQ": 20123.4, "DOW": 41234.5}
     monkeypatch.setattr(indices_score, "fetch_index_prices", lambda: fake_index_prices)
     monkeypatch.setattr(indices_score, "update_price_history", lambda entries, **kwargs: entries)
+    monkeypatch.setattr(indices_score, "update_volume_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "update_dividend_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "fetch_index_price_history", lambda: [])
     output_path = tmp_path / "indices.json"
@@ -4933,6 +4935,7 @@ def test_main_payload_includes_full_static_roster(monkeypatch, tmp_path):
     monkeypatch.setattr(indices_score, "update_nikkei_hangseng_price_history", lambda companies: [])
     monkeypatch.setattr(indices_score, "fetch_index_prices", lambda: {})
     monkeypatch.setattr(indices_score, "update_price_history", lambda entries, **kwargs: entries)
+    monkeypatch.setattr(indices_score, "update_volume_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "update_dividend_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "fetch_index_price_history", lambda: [])
     output_path = tmp_path / "indices.json"
@@ -5008,6 +5011,7 @@ def test_main_target_markets_refreshes_only_the_requested_markets(monkeypatch, t
     monkeypatch.setattr(indices_score, "update_nikkei_hangseng_price_history", lambda companies: [])
     monkeypatch.setattr(indices_score, "fetch_index_prices", lambda: {})
     monkeypatch.setattr(indices_score, "update_price_history", lambda entries, **kwargs: entries)
+    monkeypatch.setattr(indices_score, "update_volume_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "update_dividend_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "fetch_index_price_history", lambda: [])
     output_path = tmp_path / "indices.json"
@@ -5065,6 +5069,7 @@ def test_main_target_markets_carries_forward_stale_companies_from_existing_outpu
     monkeypatch.setattr(indices_score, "update_nikkei_hangseng_price_history", lambda companies: [])
     monkeypatch.setattr(indices_score, "fetch_index_prices", lambda: {})
     monkeypatch.setattr(indices_score, "update_price_history", lambda entries, **kwargs: entries)
+    monkeypatch.setattr(indices_score, "update_volume_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "update_dividend_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "fetch_index_price_history", lambda: [])
     _cache = {}
@@ -5188,6 +5193,7 @@ def test_main_payload_exposes_risk_free_rate_by_currency(monkeypatch, tmp_path):
         },
     )
     monkeypatch.setattr(indices_score, "update_price_history", lambda entries, **kwargs: entries)
+    monkeypatch.setattr(indices_score, "update_volume_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "update_dividend_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "fetch_index_price_history", lambda: [])
     output_path = tmp_path / "indices.json"
@@ -5259,6 +5265,7 @@ def test_main_routes_risk_free_rate_by_currency(monkeypatch, tmp_path):
         },
     )
     monkeypatch.setattr(indices_score, "update_price_history", lambda entries, **kwargs: entries)
+    monkeypatch.setattr(indices_score, "update_volume_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "update_dividend_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "fetch_index_price_history", lambda: [])
     output_path = tmp_path / "indices.json"
@@ -8759,6 +8766,7 @@ def test_main_calls_update_signal_tracking(monkeypatch, tmp_path):
     monkeypatch.setattr(indices_score, "update_nikkei_hangseng_price_history", lambda companies: [])
     monkeypatch.setattr(indices_score, "fetch_index_prices", lambda: {"CAC40": None, "DAX": None, "NASDAQ": None, "DOW": None})
     monkeypatch.setattr(indices_score, "update_price_history", lambda entries, **kwargs: entries)
+    monkeypatch.setattr(indices_score, "update_volume_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "update_dividend_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "fetch_index_price_history", lambda: [])
     # Stub cache functions to avoid polluting the production cache file
@@ -8804,6 +8812,7 @@ def test_main_writes_indices_json_before_email_and_signal_tracking(monkeypatch, 
         lambda: {"CAC40": None, "DAX": None, "NASDAQ": None, "DOW": None},
     )
     monkeypatch.setattr(indices_score, "update_price_history", lambda entries, **kwargs: entries)
+    monkeypatch.setattr(indices_score, "update_volume_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "update_dividend_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "fetch_index_price_history", lambda: [])
 
@@ -8882,6 +8891,7 @@ def test_main_recalibrates_scores_before_alerts_and_signal_tracking(monkeypatch,
     monkeypatch.setattr(indices_score, "update_nikkei_hangseng_price_history", lambda companies: [])
     monkeypatch.setattr(indices_score, "fetch_index_prices", lambda: {"CAC40": None, "DAX": None, "NASDAQ": None, "DOW": None})
     monkeypatch.setattr(indices_score, "update_price_history", lambda entries, **kwargs: entries)
+    monkeypatch.setattr(indices_score, "update_volume_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "update_dividend_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "fetch_index_price_history", lambda: [])
     # Stub cache functions to avoid polluting the production cache file
@@ -8948,6 +8958,7 @@ def test_main_persists_price_history_from_companies_and_indices(monkeypatch, tmp
         captured["entries"] = entries
         return entries
     monkeypatch.setattr(indices_score, "update_price_history", _fake_update_price_history)
+    monkeypatch.setattr(indices_score, "update_volume_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "update_dividend_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "fetch_index_price_history", lambda: [
         {"date": "2026-09-21", "ticker": "^FCHI", "price": 7850.2}])
@@ -8999,6 +9010,7 @@ def test_main_never_writes_the_internal_price_history_key_to_indices_json(monkey
     monkeypatch.setattr(indices_score, "OUTPUT_JSON_PATH", str(output_path))
 
     monkeypatch.setattr(indices_score, "update_price_history", lambda entries, **kwargs: entries)
+    monkeypatch.setattr(indices_score, "update_volume_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "update_dividend_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "fetch_index_price_history", lambda: [])
     # Stub cache functions to avoid polluting the production cache file
@@ -9048,6 +9060,7 @@ def test_main_persists_dividend_history_from_companies(monkeypatch, tmp_path):
     monkeypatch.setattr(indices_score, "update_nikkei_hangseng_price_history", lambda companies: [])
     monkeypatch.setattr(indices_score, "fetch_index_prices", lambda: {"CAC40": None, "DAX": None, "NASDAQ": None, "DOW": None})
     monkeypatch.setattr(indices_score, "update_price_history", lambda entries, **kwargs: entries)
+    monkeypatch.setattr(indices_score, "update_volume_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "fetch_index_price_history", lambda: [])
     output_path = tmp_path / "indices.json"
     monkeypatch.setattr(indices_score, "OUTPUT_JSON_PATH", str(output_path))
@@ -9101,6 +9114,7 @@ def test_main_never_writes_the_internal_dividend_history_key_to_indices_json(mon
     monkeypatch.setattr(indices_score, "update_nikkei_hangseng_price_history", lambda companies: [])
     monkeypatch.setattr(indices_score, "fetch_index_prices", lambda: {"CAC40": None, "DAX": None, "NASDAQ": None, "DOW": None})
     monkeypatch.setattr(indices_score, "update_price_history", lambda entries, **kwargs: entries)
+    monkeypatch.setattr(indices_score, "update_volume_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "fetch_index_price_history", lambda: [])
     monkeypatch.setattr(indices_score, "update_dividend_history", lambda entries, **kwargs: entries)
     output_path = tmp_path / "indices.json"
@@ -9649,6 +9663,7 @@ def test_main_end_to_end_with_one_real_etf_entry(monkeypatch, tmp_path):
         captured["entries"] = entries
         return entries
     monkeypatch.setattr(indices_score, "update_price_history", _fake_update_price_history)
+    monkeypatch.setattr(indices_score, "update_volume_history", lambda entries, **kwargs: entries)
 
     # ETF_CATALOG non vide (le point de ce test) : un seul faux ETF, et
     # build_etf_entry stubbe pour eviter tout vrai appel yfinance --
@@ -9733,6 +9748,7 @@ def test_main_passes_matching_benchmark_history_to_build_etf_entry(monkeypatch, 
     monkeypatch.setattr(indices_score, "fetch_index_prices", lambda: {"CAC40": None, "DAX": None, "NASDAQ": None, "DOW": None})
     monkeypatch.setattr(indices_score, "update_dividend_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "update_price_history", lambda entries, **kwargs: entries)
+    monkeypatch.setattr(indices_score, "update_volume_history", lambda entries, **kwargs: entries)
     output_path = tmp_path / "indices.json"
     monkeypatch.setattr(indices_score, "OUTPUT_JSON_PATH", str(output_path))
     _cache = {}
@@ -9805,6 +9821,7 @@ def test_main_passes_none_benchmark_history_when_no_matching_ticker(monkeypatch,
     monkeypatch.setattr(indices_score, "fetch_index_prices", lambda: {"CAC40": None, "DAX": None, "NASDAQ": None, "DOW": None})
     monkeypatch.setattr(indices_score, "update_dividend_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "update_price_history", lambda entries, **kwargs: entries)
+    monkeypatch.setattr(indices_score, "update_volume_history", lambda entries, **kwargs: entries)
     output_path = tmp_path / "indices.json"
     monkeypatch.setattr(indices_score, "OUTPUT_JSON_PATH", str(output_path))
     _cache = {}
@@ -9929,6 +9946,7 @@ def _setup_main_for_checkpoint_test(monkeypatch, tmp_path, companies_universe, b
     monkeypatch.setattr(indices_score, "update_nikkei_hangseng_price_history", lambda companies: [])
     monkeypatch.setattr(indices_score, "fetch_index_prices", lambda: {})
     monkeypatch.setattr(indices_score, "update_price_history", lambda entries, **kwargs: entries)
+    monkeypatch.setattr(indices_score, "update_volume_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "update_dividend_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "fetch_index_price_history", lambda: [])
     output_path = tmp_path / "indices.json"

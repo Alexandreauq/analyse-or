@@ -371,6 +371,19 @@
      la zone protégée (le padding-top ne décale pas un enfant absolu). */
   #home > .screen-theme-toggle { top: calc(var(--safe-top) + 12px); }
 
+  /* Bouton fermer de l'assistant en plein écran (#home.fullscreen) : même
+     emplacement que .screen-compte (coin haut-gauche), masqué sauf en
+     plein écran -- .screen-compte est masqué à ce moment-là (plus bas) pour
+     ne jamais se superposer. */
+  .home-assistant-close {
+    display: none; position: absolute; top: calc(var(--safe-top) + 12px); left: max(12px, var(--safe-left));
+    z-index: 4; width: 40px; height: 40px; border-radius: 50%; place-items: center; padding: 0;
+    background: var(--bg-2); border: 1px solid var(--border); color: var(--muted);
+  }
+  .home-assistant-close:active { transform: scale(.94); }
+  .home.fullscreen .home-assistant-close { display: grid; }
+  .home.fullscreen .screen-compte { display: none; }
+
   /* ===== UI kit 2026-10 =====
      Composants partagés par l'accueil et l'agent IA (assistant_bubble.js) :
      pilule de saisie lumineuse, pastilles, sélecteur segmenté, boutons ronds,
@@ -632,6 +645,18 @@
   .home.answered .home-tagline { display: none; }
   .home.answered .home-wordmark { font-size: 1.6rem; }
   .home.answered .home-main { justify-content: flex-end; padding-bottom: 20px; }
+
+  /* Plein écran de l'assistant (#home.fullscreen, posé par setHomeState dès
+     l'envoi de la question) : la nav (top-bar desktop, bottom-nav mobile)
+     est hors de #home, donc masquée via body.assistant-fullscreen ; l'espace
+     qu'elle réservait (padding, voir .home.answered .home-hero plus bas et
+     .home { padding-bottom } mobile ligne ~246) est repris pour le fil, qui
+     s'élargit au-delà des 720px habituels -- place pour les futurs blocs
+     riches (graphiques, comparatifs...), hors scope de ce chantier-ci. */
+  body.assistant-fullscreen .top-bar, body.assistant-fullscreen .bottom-nav { display: none !important; }
+  .home.fullscreen .home-thread { max-width: 1040px; }
+  .home.fullscreen .home-main { max-width: 1040px; }
+  body.assistant-fullscreen .home { padding-bottom: var(--safe-bottom); }
   .home.thinking .home-hero, .home.thinking .home-today, .home.thinking .home-tiles,
   .home.thinking .home-compose { opacity: 0; pointer-events: none; transition: opacity .3s var(--ease); }
   .home.answered .home-today, .home.answered .home-tiles, .home.answered .home-guide { display: none; }
@@ -665,6 +690,9 @@
     .home-tile-go { font-size: 12px; margin-top: 12px; }
     .home.answered .home-hero { padding-top: calc(var(--topbar-h) + 16px); }
     .home.answered .home-main { padding-top: 12px; }
+    /* Plein écran : la top-bar est masquée (voir plus haut), son espace
+       réservé ci-dessus n'a plus lieu d'être. */
+    .home.fullscreen.answered .home-hero { padding-top: 20px; }
   }
 
   /* Historique (stocké dans le navigateur) : panneau au centre de l'écran. */
@@ -2362,6 +2390,9 @@
 <div id="home" class="home">
   <button class="screen-theme-toggle" type="button" aria-label="Basculer mode jour/nuit"><svg class="nav-icon theme-icon"><use href="#icon-sun"/></svg></button>
   <div class="screen-compte" id="homeCompte"></div>
+  <button type="button" id="homeAssistantClose" class="home-assistant-close" aria-label="Fermer l'assistant">
+    <svg class="nav-icon" aria-hidden="true"><use href="#icon-close"/></svg>
+  </button>
   <canvas id="homeParticles" class="home-particles" aria-hidden="true"></canvas>
   <p class="home-patience" aria-hidden="true">Habituellement entre <b>15</b> et <b>45</b>&nbsp;s<span class="home-patience-bar"><span></span></span></p>
   <div class="home-hero">
@@ -6257,6 +6288,20 @@ function setHomeState(etat) {
   if (etat === 'thinking') startHomeParticles(); else stopHomeParticles();
   home.classList.toggle('thinking', etat === 'thinking');
   home.classList.toggle('answered', etat === 'answered');
+  // Plein écran dès l'envoi de la question (thinking), pas seulement à la
+  // réponse (answered) -- feedback immédiat. Une entrée d'historique est
+  // poussée à l'OUVERTURE seulement (pas à chaque bascule thinking<->answered
+  // de la même question) pour que le bouton/geste retour la referme une
+  // seule fois -- voir l'écouteur popstate et #homeAssistantClose plus bas.
+  const pleinEcran = etat === 'thinking' || etat === 'answered';
+  if (pleinEcran && !home.classList.contains('fullscreen')) {
+    history.pushState({ assistantPleinEcran: true }, '', location.href);
+  }
+  home.classList.toggle('fullscreen', pleinEcran);
+  // top-bar/bottom-nav sont hors de #home (frères dans le DOM) : pas
+  // atteignables par un sélecteur descendant de #home, d'où la classe sur
+  // body plutôt qu'un :has() CSS.
+  document.body.classList.toggle('assistant-fullscreen', pleinEcran);
   // Sans ça, un lecteur d'écran n'a aucun signal pendant les jusqu'à 45s
   // de réflexion (.home-patience, le seul indicateur visuel, est
   // aria-hidden) -- la page peut se lire comme figée.
@@ -6616,6 +6661,17 @@ function wireHomeSearch() {
   if (logo) logo.addEventListener('click', () => revientAccueil());
   const nouvelle = document.getElementById('homeNewConv');
   if (nouvelle) nouvelle.addEventListener('click', () => nouvelleConversation());
+  // Fermer le plein écran : si l'ouverture a poussé une entrée d'historique
+  // (toujours le cas sauf navigation directe sur un état déjà plein écran),
+  // on la "consomme" via history.back() -- le popstate qui suit appelle
+  // revientAccueil() (voir plus bas), pour une seule logique de fermeture.
+  const fermer = document.getElementById('homeAssistantClose');
+  if (fermer) {
+    fermer.addEventListener('click', () => {
+      if (history.state && history.state.assistantPleinEcran) history.back();
+      else revientAccueil();
+    });
+  }
   if (!input) return;
   wireAssistantHistory();
   wireVoiceSearch(input);
@@ -8576,6 +8632,13 @@ function renderRoute(animate) {
       : { hash: '#indices', label: 'Indices' };
   }
   previousRoute = route;
+  // Quitter l'accueil (clic direct sur un autre onglet, pas le bouton
+  // #homeAssistantClose) alors que l'assistant est en plein écran : sans
+  // ça, body.assistant-fullscreen resterait posé et masquerait la nav sur
+  // l'écran de destination aussi.
+  if (route.screen !== 'home' && document.getElementById('home').classList.contains('fullscreen')) {
+    revientAccueil();
+  }
   document.querySelectorAll('.nav-item[data-route]').forEach(tab => {
     const isActive = tab.dataset.route === route.screen;
     tab.classList.toggle('active', isActive);
@@ -8694,6 +8757,18 @@ document.getElementById('pfOrTocTrigger').addEventListener('click', () => toggle
 
 window.addEventListener('hashchange', () => renderRoute(true));
 renderRoute(false);
+
+// Plein écran de l'assistant (#home.fullscreen) : setHomeState a poussé une
+// entrée d'historique à l'ouverture, sans toucher au hash -- le routeur par
+// hash ci-dessus ne la voit donc jamais (pas de hashchange émis). Le geste
+// "retour" (mobile) ou le bouton retour du navigateur fait remonter ici à la
+// place, et referme l'assistant comme le bouton #homeAssistantClose.
+window.addEventListener('popstate', (e) => {
+  const home = document.getElementById('home');
+  if (home.classList.contains('fullscreen') && !(e.state && e.state.assistantPleinEcran)) {
+    revientAccueil();
+  }
+});
 
 // Onglet central "IA" (mobile) : ouvre l'agent partout, accueil compris —
 // sa conversation est distincte de celle de la barre de l'accueil

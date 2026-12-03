@@ -2995,6 +2995,46 @@ def test_classify_weinstein_stage_volume_not_confirmed_below_multiple():
     assert result["volume_confirme"] is False
 
 
+from indices_score import _weinstein_phase_transition
+
+
+def test_weinstein_phase_transition_true_on_the_bascule_week_only():
+    # Montee reguliere : Achat apparait pour la premiere fois a 34 semaines
+    # (WEINSTEIN_MIN_WEEKS). Cette semaine-la seulement c'est une bascule ;
+    # les semaines suivantes en Achat ne doivent plus la re-declencher.
+    base = [100.0 + i * 2.0 for i in range(40)]
+    assert _weinstein_phase_transition(_weekly_series(base[:34])) is True
+    assert _weinstein_phase_transition(_weekly_series(base[:33])) is False
+
+    for extra_weeks in (1, 2, 3):
+        extended = _weekly_series(base[:34 + extra_weeks])
+        assert _weinstein_phase_transition(extended) is False, (
+            "le ticker est deja en Achat la semaine precedente, "
+            "ce n'est pas une bascule")
+
+
+def test_weinstein_phase_transition_false_when_staying_in_declin():
+    closes = _weekly_series([300.0 - i * 2.0 for i in range(41)])
+    assert _weinstein_phase_transition(closes) is False
+
+
+def test_weinstein_phase_transition_false_when_history_too_short_for_either_week():
+    closes = _weekly_series([100.0 + i * 2.0 for i in range(33)])  # < WEINSTEIN_MIN_WEEKS
+    assert _weinstein_phase_transition(closes) is False
+
+
+def test_weinstein_phase_transition_true_from_declin_into_achat():
+    # Descend puis remonte franchement : la bascule vers Achat arrive a la
+    # 48e semaine (la MM30s doit d'abord s'aplatir puis monter, ce qui prend
+    # plus de 5 semaines de remontee). Semaine 47 encore Neutre, 48 = Achat.
+    declin = [300.0 - i * 2.0 for i in range(36)]
+    rally = [declin[-1] + i * 5.0 for i in range(1, 16)]
+    closes = _weekly_series(declin + rally)
+    assert _weinstein_phase_transition(_weekly_series((declin + rally)[:47])) is False
+    assert _weinstein_phase_transition(_weekly_series((declin + rally)[:48])) is True
+    assert _weinstein_phase_transition(closes) is False  # 51 semaines : deja en Achat
+
+
 def test_classify_weinstein_stage_current_week_volume_excluded_from_its_own_baseline():
     """Point de correction identifié à la relecture de la spec : un
     volume extrême sur la semaine courante ne doit pas gonfler sa propre

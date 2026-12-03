@@ -8112,6 +8112,24 @@ def classify_weinstein_stage(weekly_closes: pd.Series, weekly_volumes: pd.Series
     return result
 
 
+def _weinstein_phase_transition(weekly_closes: pd.Series) -> bool:
+    """True seulement la semaine ou le stage devient "Achat" (ne l'etait
+    pas la semaine precedente). Appelle deux fois classify_weinstein_stage
+    (semaine courante, puis l'historique prive de sa derniere semaine) et
+    compare deux chaines stage_label -- jamais un tableau numpy/pandas de
+    labels vectorise sur tout l'historique : voir la section "Deviations"
+    du plan d'implementation pour pourquoi cette approche evite par
+    construction le bug numpy/pandas object-dtype du backtest (il n'y a
+    ici qu'une egalite de chaines scalaires, aucune negation de tableau
+    object contenant des NaN). weekly_volumes n'influence jamais stage/
+    stage_label (voir le docstring de classify_weinstein_stage) -- une
+    Series vide suffit pour les deux appels."""
+    empty_volumes = pd.Series(dtype=float)
+    current = classify_weinstein_stage(weekly_closes, empty_volumes)
+    previous = classify_weinstein_stage(weekly_closes.iloc[:-1], empty_volumes)
+    return current["stage_label"] == "Achat" and previous["stage_label"] != "Achat"
+
+
 def estimate_entry_exit_prices(
     fair_value: float | None, ma200: float | None,
     beta: float | None, ecart_pct_ma200: float | None,

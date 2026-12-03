@@ -1959,6 +1959,16 @@
   .list-search::placeholder { color: var(--muted); }
   .list-sort { flex-shrink: 0; }
   .list-empty { color: var(--muted); font-size: var(--text-sm); padding: 16px 0; text-align: center; }
+  /* Pagination des listes d'indices (voir renderIndicesRows) : au-delà de
+     50 entreprises affichées, un bouton révèle la tranche suivante plutôt
+     que de rendre les 1950 lignes du Russell 2000 d'un coup. */
+  .list-show-more {
+    display: block; width: 100%; margin-top: 10px;
+    background: none; border: 1px solid var(--border); color: var(--gold);
+    font: inherit; font-size: var(--text-sm); font-weight: 600;
+    padding: 10px 12px; border-radius: var(--radius-md); cursor: pointer;
+  }
+  .list-show-more:hover { background: rgba(185,154,104,.08); }
   .list-filter-toggle {
     display: flex; align-items: center; gap: 6px; margin: 10px 0 4px;
     color: var(--muted); font-size: var(--text-xs); cursor: pointer; user-select: none;
@@ -8035,13 +8045,37 @@ function etfGroupedRowsHtml(companies) {
     .join('');
 }
 
-function renderIndicesRows(companies, rowsContainerId) {
+// Pagination par tranches de INDICES_PAGE_SIZE (voir discussion du
+// 2026-12-03 : afficher les 1950 entreprises du Russell 2000 d'un coup
+// est trop lourd a parcourir -- mais la recherche/les filtres restent
+// appliques a l'ensemble complet, jamais seulement aux lignes deja
+// affichees). Un compteur par indice (indicesVisibleCount), remis a
+// INDICES_PAGE_SIZE a chaque nouveau rendu SAUF l'auto-appel du bouton
+// "Afficher plus" lui-meme (reinitialiserPagination=false).
+const INDICES_PAGE_SIZE = 50;
+const indicesVisibleCount = {};
+
+function renderIndicesRows(companies, rowsContainerId, reinitialiserPagination = true) {
   const panel = document.getElementById(rowsContainerId);
   if (!panel) return;
+  const indexKey = rowsContainerId.slice('indicesRows-'.length);
+  if (reinitialiserPagination) indicesVisibleCount[indexKey] = INDICES_PAGE_SIZE;
   const visible = sortedFilteredCompanies(companies);
-  panel.innerHTML = !visible.length
-    ? '<div class="list-empty">Aucun résultat pour cette recherche.</div>'
-    : (visible.every(c => c.is_etf) ? etfGroupedRowsHtml(visible) : visible.map(companyRowHtml).join(''));
+  if (!visible.length) {
+    panel.innerHTML = '<div class="list-empty">Aucun résultat pour cette recherche.</div>';
+    return;
+  }
+  const limite = indicesVisibleCount[indexKey] || INDICES_PAGE_SIZE;
+  const affichees = visible.slice(0, limite);
+  panel.innerHTML = affichees.every(c => c.is_etf) ? etfGroupedRowsHtml(affichees) : affichees.map(companyRowHtml).join('');
+  if (visible.length > limite) {
+    panel.insertAdjacentHTML('beforeend',
+      `<button type="button" class="list-show-more" id="indicesShowMore-${indexKey}">Afficher ${INDICES_PAGE_SIZE} de plus</button>`);
+    document.getElementById(`indicesShowMore-${indexKey}`).addEventListener('click', () => {
+      indicesVisibleCount[indexKey] = limite + INDICES_PAGE_SIZE;
+      renderIndicesRows(companies, rowsContainerId, false);
+    });
+  }
 }
 
 function renderIndexBody(wrap, indexKey, companiesInGroup) {

@@ -65,6 +65,7 @@ DEFAULT_PATHS = {
     "conid_cache": contracts.CONID_CACHE_PATH,
     "indices": signals.INDICES_PATH,
     "tracking": signals.SIGNAL_TRACKING_PATH,
+    "weinstein_rs_signal": signals.WEINSTEIN_RS_SIGNAL_PATH,
     "account_snapshot": journal.LATEST_ACCOUNT_PATH,
     "circuit_breaker_state": CIRCUIT_BREAKER_STATE_PATH,
     "equity_history": status_publish.EQUITY_HISTORY_PATH,
@@ -937,8 +938,13 @@ def run_batch(today: str | None = None, *, gw=gateway, sleep_fn=time.sleep,
     _sauver_positions()
 
     # --- 7. Entrees ---------------------------------------------------
+    # Entrees : signal Weinstein+RS (spec 2026-12-03) remplace desormais
+    # le signal fondamental comme source d'entrees pour ibkr_bot --
+    # paper_positions reste lu, odds_check (plus bas) en a toujours
+    # besoin pour les cotes historiques par indice/secteur.
     paper_positions = signals.load_signal_tracking(chemins["tracking"])
-    signaux, rejets = signals.collect_new_signals(indices, paper_positions, today)
+    weinstein_rs_signal = signals.load_weinstein_rs_signal(chemins["weinstein_rs_signal"])
+    signaux, rejets = signals.collect_weinstein_rs_signals(indices, weinstein_rs_signal, today)
     for rejet in rejets:
         run["signaux_rejetes"].append({"ticker": rejet.get("ticker"),
                                        "raison": rejet.get("raison"),

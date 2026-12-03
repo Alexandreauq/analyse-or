@@ -122,6 +122,20 @@ TRACKING = {"positions": [
      "target_exit_price": 600.0},
 ]}
 
+# Signal Weinstein+RS (Tache 4, 2026-12-03) : source des entrees depuis le
+# remplacement de collect_new_signals par collect_weinstein_rs_signals.
+# rs_percentile = score/100 des memes tickers/entry_price que TRACKING, pour
+# que tout le comportement deja teste (rang, prix_paper, quantite...) reste
+# inchange malgre le changement de source -- score (55.2/40.0) et
+# entry_price (88.0/395.0) sont ainsi identiques a ceux que collect_new_signals
+# produisait depuis TRACKING + INDICES.companies[].score.
+WEINSTEIN_RS_SIGNAL = {"updated": TODAY, "signals": [
+    {"ticker": "MC.PA", "index": "CAC40", "entry_price": 88.0,
+     "triggered_date": TODAY, "rs_percentile": 0.552},
+    {"ticker": "ADBE", "index": "NASDAQ", "entry_price": 395.0,
+     "triggered_date": TODAY, "rs_percentile": 0.40},
+]}
+
 
 @pytest.fixture
 def env(tmp_path, monkeypatch):
@@ -132,6 +146,8 @@ def env(tmp_path, monkeypatch):
         json.dumps(INDICES), encoding="utf-8")
     (tmp_path / "docs" / "signal_tracking.json").write_text(
         json.dumps(TRACKING), encoding="utf-8")
+    (tmp_path / "docs" / "ibkr_weinstein_rs_signal.json").write_text(
+        json.dumps(WEINSTEIN_RS_SIGNAL), encoding="utf-8")
     (tmp_path / "state.json").write_text(
         json.dumps({"kill_switch": False, "dry_run": True}), encoding="utf-8")
 
@@ -149,6 +165,7 @@ def env(tmp_path, monkeypatch):
         "conid_cache": str(tmp_path / "conid_cache.json"),
         "indices": str(tmp_path / "docs" / "indices.json"),
         "tracking": str(tmp_path / "docs" / "signal_tracking.json"),
+        "weinstein_rs_signal": str(tmp_path / "docs" / "ibkr_weinstein_rs_signal.json"),
         "account_snapshot": str(tmp_path / "latest_account.json"),
         "circuit_breaker_state": str(tmp_path / "circuit_breaker_state.json"),
         "equity_history": str(tmp_path / "docs" / "ibkr_bot_equity_history.json"),
@@ -1194,6 +1211,30 @@ def test_dry_run_places_no_order_but_journals_everything(env):
     assert [e["ticker"] for e in journalise["entrees"]] == ["MC.PA", "ADBE"]
 
 
+def test_daily_run_sources_entries_from_weinstein_rs_signal_not_collect_new_signals(monkeypatch, env):
+    """Regression (Task 4 de 2026-12-03-ibkr-bot-weinstein-rs-signal.md) :
+    le batch quotidien ne doit plus appeler signals.collect_new_signals
+    pour les entrees -- seulement signals.collect_weinstein_rs_signals.
+    load_signal_tracking reste appele (odds_check en a toujours besoin)."""
+    appels_collect_new_signals = []
+    appels_collect_weinstein_rs = []
+    monkeypatch.setattr(
+        daily.signals, "collect_new_signals",
+        lambda *a, **k: appels_collect_new_signals.append(1) or ([], []))
+    monkeypatch.setattr(
+        daily.signals, "collect_weinstein_rs_signals",
+        lambda *a, **k: appels_collect_weinstein_rs.append(1) or ([], []))
+    ecrire_etat(env, dry_run=True)
+    gw = FakeGateway()
+
+    run = daily.run_batch(TODAY, gw=gw, sleep_fn=lambda s: None,
+                          account_id="U1", paths=env["paths"])
+
+    assert run["statut"] == "termine"
+    assert appels_collect_new_signals == []
+    assert appels_collect_weinstein_rs == [1]
+
+
 def test_run_batch_rejects_the_entry_on_commission_floor_at_real_undercapitalization(env):
     """Solde reel a 20 EUR (cas reel de sous-capitalisation, voir
     sizing.compute_quantity_by_risk) : le budget nominal engage vaut
@@ -1525,6 +1566,11 @@ def test_a_london_fill_price_is_stored_in_pounds(env):
          "target_exit_price": 4.0}]}
     with open(env["paths"]["tracking"], "w", encoding="utf-8") as fh:
         _json.dump(tracking, fh)
+    weinstein_rs_signal = {"updated": TODAY, "signals": [
+        {"ticker": "III.L", "index": "FTSE", "entry_price": 2.93,
+         "triggered_date": TODAY, "rs_percentile": 0.30}]}
+    with open(env["paths"]["weinstein_rs_signal"], "w", encoding="utf-8") as fh:
+        _json.dump(weinstein_rs_signal, fh)
     gw = FakeGateway()
     gw.statuts_ordre = {"1234": {"order_status": "Filled", "avgPrice": "296.0"}}
 
@@ -2069,6 +2115,11 @@ def test_a_london_contract_reported_as_gbp_pence_is_not_rejected_by_the_currency
          "target_exit_price": 4.0}]}
     with open(env["paths"]["tracking"], "w", encoding="utf-8") as fh:
         _json.dump(tracking, fh)
+    weinstein_rs_signal = {"updated": TODAY, "signals": [
+        {"ticker": "III.L", "index": "FTSE", "entry_price": 2.93,
+         "triggered_date": TODAY, "rs_percentile": 0.30}]}
+    with open(env["paths"]["weinstein_rs_signal"], "w", encoding="utf-8") as fh:
+        _json.dump(weinstein_rs_signal, fh)
     resolve_original = daily.contracts.resolve_conid
 
     def resolve_avec_gbp_pence(ticker, search_fn, info_fn, cache, today):
@@ -2139,6 +2190,11 @@ def test_run_batch_rejects_a_signal_with_unfavorable_historical_odds(env):
                   "entry_price": 88.0, "target_exit_price": 120.0}
     with open(env["paths"]["tracking"], "w", encoding="utf-8") as fh:
         json.dump({"positions": historique + [aujourdhui]}, fh)
+    weinstein_rs_signal = {"updated": TODAY, "signals": [
+        {"ticker": "MC.PA", "index": "CAC40", "entry_price": 88.0,
+         "triggered_date": TODAY, "rs_percentile": 0.552}]}
+    with open(env["paths"]["weinstein_rs_signal"], "w", encoding="utf-8") as fh:
+        json.dump(weinstein_rs_signal, fh)
     gw = FakeGateway()
 
     run = daily.run_batch(TODAY, gw=gw, sleep_fn=lambda s: None,
@@ -2167,6 +2223,11 @@ def test_run_batch_buys_a_signal_when_historical_odds_are_favorable(env):
                   "entry_price": 88.0, "target_exit_price": 120.0}
     with open(env["paths"]["tracking"], "w", encoding="utf-8") as fh:
         json.dump({"positions": historique + [aujourdhui]}, fh)
+    weinstein_rs_signal = {"updated": TODAY, "signals": [
+        {"ticker": "MC.PA", "index": "CAC40", "entry_price": 88.0,
+         "triggered_date": TODAY, "rs_percentile": 0.552}]}
+    with open(env["paths"]["weinstein_rs_signal"], "w", encoding="utf-8") as fh:
+        json.dump(weinstein_rs_signal, fh)
     gw = FakeGateway()
 
     run = daily.run_batch(TODAY, gw=gw, sleep_fn=lambda s: None,

@@ -116,3 +116,63 @@ def collect_new_signals(
             "current_price": company["current_price"],
         })
     return found, rejets
+
+
+WEINSTEIN_RS_SIGNAL_PATH = os.path.join(_REPO_ROOT, "docs", "ibkr_weinstein_rs_signal.json")
+
+
+def load_weinstein_rs_signal(path: str = WEINSTEIN_RS_SIGNAL_PATH) -> dict:
+    """Contenu de docs/ibkr_weinstein_rs_signal.json. {} si le fichier est
+    absent ou corrompu (premier deploiement, ou run indices.yml qui a
+    echoue avant de l'ecrire) -- jamais d'exception."""
+    try:
+        with open(path, "r", encoding="utf-8") as fh:
+            data = json.load(fh)
+    except Exception:
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def collect_weinstein_rs_signals(
+    indices: dict, weinstein_rs_signal: dict, today: str,
+) -> tuple[list[dict], list[dict]]:
+    """Signaux Weinstein+RS du jour (spec 2026-12-03-ibkr-bot-weinstein-rs-
+    signal-design.md), remplacant collect_new_signals comme source
+    d'entrees pour ibkr_bot -- ne lit jamais signal_tracking.json. Meme
+    forme de retour (found, rejets) et memes cles par signal que
+    collect_new_signals, pour que le reste de daily.py (sizing,
+    resolution de contrat, odds_check, select_entries) n'ait besoin
+    d'aucun changement. INDICES_IN_SCOPE sert de garde redondante : le
+    fichier est deja filtre a la generation (indices_score.py ne calcule
+    que sur IBKR_WEINSTEIN_RS_MARKETS), mais une defense en profondeur
+    reste coherente avec le reste du projet."""
+    currencies = indices.get("index_currency", {})
+    companies_by_ticker = {c["ticker"]: c for c in indices.get("companies", [])}
+
+    found: list[dict] = []
+    rejets: list[dict] = []
+    for raw in weinstein_rs_signal.get("signals", []):
+        ticker = raw.get("ticker")
+        if raw.get("triggered_date") != today:
+            continue
+        if raw.get("index") not in INDICES_IN_SCOPE:
+            rejets.append({"ticker": ticker, "raison": "index_hors_perimetre"})
+            continue
+        company = companies_by_ticker.get(ticker)
+        if company is None or _is_missing(company.get("current_price")):
+            rejets.append({"ticker": ticker, "raison": "prix_indisponible"})
+            continue
+        found.append({
+            "id": f"{ticker}-{today}",
+            "ticker": ticker,
+            "name": company.get("name", ""),
+            "index": raw["index"],
+            "currency": currencies.get(raw["index"], ""),
+            "sector": company.get("sector", ""),
+            "entry_date": today,
+            "paper_entry_price": raw.get("entry_price"),
+            "target_exit_price": None,
+            "score": round(raw.get("rs_percentile", 0.0) * 100, 1),
+            "current_price": company["current_price"],
+        })
+    return found, rejets

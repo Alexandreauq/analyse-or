@@ -242,3 +242,102 @@ def test_is_missing_covers_none_and_nan():
     assert signals._is_missing(float("nan")) is True
     assert signals._is_missing(0.0) is False
     assert signals._is_missing(12.4) is False
+
+
+# --- collect_weinstein_rs_signals / load_weinstein_rs_signal ---------
+
+def _weinstein_rs_signal(updated="2026-12-03", signals=None):
+    return {
+        "updated": updated,
+        "signals": signals if signals is not None else [],
+    }
+
+
+def test_collect_weinstein_rs_signals_keeps_only_todays_triggered_date():
+    weinstein_rs_signal = _weinstein_rs_signal(signals=[
+        {"ticker": "GLE.PA", "index": "CAC40", "entry_price": 74.1,
+         "triggered_date": "2026-12-03", "rs_percentile": 0.85},
+        {"ticker": "BN.PA", "index": "CAC40", "entry_price": 60.0,
+         "triggered_date": "2026-12-02", "rs_percentile": 0.90},
+    ])
+    indices = _indices(companies=[
+        {"ticker": "GLE.PA", "index": "CAC40", "current_price": 74.1,
+         "name": "Societe Generale", "sector": "Financial Services"},
+        {"ticker": "BN.PA", "index": "CAC40", "current_price": 60.0,
+         "name": "Danone", "sector": "Consumer Defensive"},
+    ])
+    found, rejets = signals.collect_weinstein_rs_signals(indices, weinstein_rs_signal, today="2026-12-03")
+    assert [s["ticker"] for s in found] == ["GLE.PA"]
+    assert rejets == []
+
+
+def test_collect_weinstein_rs_signals_attaches_name_sector_currency_and_score():
+    weinstein_rs_signal = _weinstein_rs_signal(signals=[
+        {"ticker": "GLE.PA", "index": "CAC40", "entry_price": 74.1,
+         "triggered_date": "2026-12-03", "rs_percentile": 0.85},
+    ])
+    indices = _indices(companies=[
+        {"ticker": "GLE.PA", "index": "CAC40", "current_price": 74.5,
+         "name": "Societe Generale", "sector": "Financial Services"},
+    ])
+    found, rejets = signals.collect_weinstein_rs_signals(indices, weinstein_rs_signal, today="2026-12-03")
+    assert found == [{
+        "id": "GLE.PA-2026-12-03",
+        "ticker": "GLE.PA",
+        "name": "Societe Generale",
+        "index": "CAC40",
+        "currency": "EUR",
+        "sector": "Financial Services",
+        "entry_date": "2026-12-03",
+        "paper_entry_price": 74.1,
+        "target_exit_price": None,
+        "score": 85.0,
+        "current_price": 74.5,
+    }]
+    assert rejets == []
+
+
+def test_collect_weinstein_rs_signals_rejects_index_outside_indices_in_scope():
+    weinstein_rs_signal = _weinstein_rs_signal(signals=[
+        {"ticker": "7203.T", "index": "NIKKEI225", "entry_price": 2000.0,
+         "triggered_date": "2026-12-03", "rs_percentile": 0.9},
+    ])
+    indices = _indices(companies=[
+        {"ticker": "7203.T", "index": "NIKKEI225", "current_price": 2000.0},
+    ])
+    found, rejets = signals.collect_weinstein_rs_signals(indices, weinstein_rs_signal, today="2026-12-03")
+    assert found == []
+    assert rejets == [{"ticker": "7203.T", "raison": "index_hors_perimetre"}]
+
+
+def test_collect_weinstein_rs_signals_rejects_missing_or_nan_current_price():
+    weinstein_rs_signal = _weinstein_rs_signal(signals=[
+        {"ticker": "GLE.PA", "index": "CAC40", "entry_price": 74.1,
+         "triggered_date": "2026-12-03", "rs_percentile": 0.85},
+    ])
+    indices = _indices(companies=[
+        {"ticker": "GLE.PA", "index": "CAC40", "current_price": None},
+    ])
+    found, rejets = signals.collect_weinstein_rs_signals(indices, weinstein_rs_signal, today="2026-12-03")
+    assert found == []
+    assert rejets == [{"ticker": "GLE.PA", "raison": "prix_indisponible"}]
+
+
+def test_collect_weinstein_rs_signals_rejects_ticker_absent_from_indices():
+    weinstein_rs_signal = _weinstein_rs_signal(signals=[
+        {"ticker": "GLE.PA", "index": "CAC40", "entry_price": 74.1,
+         "triggered_date": "2026-12-03", "rs_percentile": 0.85},
+    ])
+    indices = _indices(companies=[])
+    found, rejets = signals.collect_weinstein_rs_signals(indices, weinstein_rs_signal, today="2026-12-03")
+    assert found == []
+    assert rejets == [{"ticker": "GLE.PA", "raison": "prix_indisponible"}]
+
+
+def test_load_weinstein_rs_signal_returns_empty_dict_when_file_missing_or_corrupt(tmp_path):
+    missing_path = tmp_path / "does_not_exist.json"
+    assert signals.load_weinstein_rs_signal(str(missing_path)) == {}
+
+    corrupt_path = tmp_path / "corrupt.json"
+    corrupt_path.write_text("not json", encoding="utf-8")
+    assert signals.load_weinstein_rs_signal(str(corrupt_path)) == {}

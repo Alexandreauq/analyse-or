@@ -91,6 +91,14 @@ d'ambiguite entre plusieurs entreprises, utilise l'outil proposer_lien \
 a plusieurs choix. Si une information manque ou qu'une question est \
 ambigue, dis-le explicitement plutot que de deviner silencieusement.
 
+Quand ta reponse explique en detail un des concepts couverts par \
+schema_pedagogique (ROCE, dette nette/EBITDA, score percentile vs \
+absolu, stades de Weinstein, CAGR, conversion FCF/EBITDA, stop-loss/ \
+take-profit/R:R, valorisation relative), appelle cet outil UNE SEULE \
+FOIS pour CE concept-la. Ne l'appelle jamais juste parce qu'un sigle \
+est cite en passant sans etre explique — seulement quand le concept \
+est reellement au coeur de l'explication.
+
 Pour une reponse qui depasse une ou deux phrases, structure-la en \
 plusieurs courts paragraphes, chacun precede d'un titre court (3 a 6 \
 mots) seul sur sa ligne, au format "## Titre" (ex. "## Le mecanisme") \
@@ -143,11 +151,11 @@ def run_assistant_loop(
     une fois tous les articles actualites_entreprise/actualites_marche
     collectes (dedoublonnes par url, plafonnes a news.MAX_ARTICLES),
     {"type": "blocs", "blocs": [{"kind": "fiche"|"comparatif"|"classement"|
-    "bot_statut"|"bot_positions"|"portefeuille_resume", "data": ...}, ...]}
-    une fois les resultats de fiche_entreprise/comparer_entreprises/
-    classement/statut_bot/positions_bot/resume_portefeuille collectes
-    (dedoublonnes par cle, plafonnes a MAX_BLOCS, tous types confondus),
-    puis {"type": "fin"}. N'accede
+    "bot_statut"|"bot_positions"|"portefeuille_resume"|"schema", "data": ...}
+    , ...]} une fois les resultats de fiche_entreprise/comparer_entreprises/
+    classement/statut_bot/positions_bot/resume_portefeuille/
+    schema_pedagogique collectes (dedoublonnes par cle, plafonnes a
+    MAX_BLOCS, tous types confondus), puis {"type": "fin"}. N'accede
     jamais au reseau en dehors de l'API Anthropic elle-meme (voir
     tool_dispatch, qui appelle assistant_ia.tools, qui lit les fichiers
     publics/API bots — jamais ce module directement)."""
@@ -315,6 +323,15 @@ def run_assistant_loop(
                 if cle not in cles_blocs_vues and len(blocs_collectes) < MAX_BLOCS:
                     cles_blocs_vues.add(cle)
                     blocs_collectes.append({"kind": "portefeuille_resume", "data": resultat})
+            # Schema pedagogique : le contenu visuel n'est jamais genere ici
+            # ni par le modele (voir tools.schema_pedagogique) -- seule une
+            # reference de concept, deja validee contre une liste fermee,
+            # est collectee. Meme plafond MAX_BLOCS partage.
+            if bloc.name == "schema_pedagogique" and "erreur" not in resultat:
+                cle = ("schema", resultat.get("concept"))
+                if cle not in cles_blocs_vues and len(blocs_collectes) < MAX_BLOCS:
+                    cles_blocs_vues.add(cle)
+                    blocs_collectes.append({"kind": "schema", "data": resultat})
             resultats_outils.append({
                 "type": "tool_result", "tool_use_id": bloc.id,
                 "content": str(resultat),

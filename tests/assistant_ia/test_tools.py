@@ -163,14 +163,36 @@ def test_dispatch_tool_returns_an_error_dict_for_an_unknown_tool():
     assert "erreur" in resultat
 
 
-def test_tool_definitions_lists_all_ten_tools():
+def test_tool_definitions_lists_all_eleven_tools():
     noms = {t["name"] for t in tools.TOOL_DEFINITIONS}
 
     assert noms == {
         "fiche_entreprise", "comparer_entreprises", "classement",
         "statut_bot", "positions_bot", "resume_portefeuille", "proposer_lien",
         "actualites_entreprise", "actualites_marche", "aller_vers",
+        "schema_pedagogique",
     }
+
+
+def test_schema_pedagogique_accepts_a_known_concept():
+    resultat = tools.dispatch_tool("schema_pedagogique", {"concept": "roce"})
+
+    assert resultat == {"concept": "roce"}
+
+
+def test_schema_pedagogique_rejects_an_unknown_concept():
+    resultat = tools.dispatch_tool("schema_pedagogique", {"concept": "invente"})
+
+    assert "erreur" in resultat
+
+
+def test_concepts_pedagogiques_matches_the_tool_definition_enum():
+    """Garde-fou anti-derive : l'enum du schema d'entree et la constante
+    CONCEPTS_PEDAGOGIQUES (utilisee par la validation) doivent toujours
+    lister exactement les memes concepts."""
+    enum_schema = _schema_for("schema_pedagogique")["properties"]["concept"]["enum"]
+
+    assert set(enum_schema) == tools.CONCEPTS_PEDAGOGIQUES
 
 
 def test_aller_vers_accepts_known_sections_and_plain_tickers():

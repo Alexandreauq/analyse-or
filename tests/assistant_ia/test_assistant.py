@@ -548,6 +548,50 @@ def test_run_assistant_loop_shares_max_blocs_across_all_kinds():
     assert len(blocs_events[0]["blocs"]) == 3
 
 
+def test_run_assistant_loop_collects_a_schema_block():
+    tool_use_1 = _FakeBlock("tool_use", id="tu_1", name="schema_pedagogique", input={"concept": "roce"})
+    first_final = _FakeMessage(content=[tool_use_1], stop_reason="tool_use", usage=_FakeUsage(50, 5))
+    second_final = _FakeMessage(
+        content=[_FakeBlock("text", text="Reponse.")], stop_reason="end_turn", usage=_FakeUsage(10, 10))
+    client = _FakeClient([_FakeStream([], first_final), _FakeStream(["Reponse."], second_final)])
+
+    evenements = list(assistant.run_assistant_loop(
+        "Q", [], client=client, tool_dispatch=lambda name, inp: {"concept": "roce"}))
+
+    blocs_events = [e for e in evenements if e["type"] == "blocs"]
+    assert len(blocs_events) == 1
+    assert blocs_events[0]["blocs"] == [{"kind": "schema", "data": {"concept": "roce"}}]
+
+
+def test_run_assistant_loop_does_not_collect_an_unknown_schema_concept():
+    tool_use_1 = _FakeBlock("tool_use", id="tu_1", name="schema_pedagogique", input={"concept": "invente"})
+    first_final = _FakeMessage(content=[tool_use_1], stop_reason="tool_use", usage=_FakeUsage(50, 5))
+    second_final = _FakeMessage(
+        content=[_FakeBlock("text", text="Reponse.")], stop_reason="end_turn", usage=_FakeUsage(10, 10))
+    client = _FakeClient([_FakeStream([], first_final), _FakeStream(["Reponse."], second_final)])
+
+    evenements = list(assistant.run_assistant_loop(
+        "Q", [], client=client, tool_dispatch=lambda name, inp: {"erreur": "concept inconnu : 'invente'"}))
+
+    assert [e for e in evenements if e["type"] == "blocs"] == []
+
+
+def test_run_assistant_loop_deduplicates_schema_blocs_by_concept():
+    tool_use_1 = _FakeBlock("tool_use", id="tu_1", name="schema_pedagogique", input={"concept": "cagr"})
+    tool_use_2 = _FakeBlock("tool_use", id="tu_2", name="schema_pedagogique", input={"concept": "cagr"})
+    first_final = _FakeMessage(content=[tool_use_1, tool_use_2], stop_reason="tool_use", usage=_FakeUsage(50, 5))
+    second_final = _FakeMessage(
+        content=[_FakeBlock("text", text="Reponse.")], stop_reason="end_turn", usage=_FakeUsage(10, 10))
+    client = _FakeClient([_FakeStream([], first_final), _FakeStream(["Reponse."], second_final)])
+
+    evenements = list(assistant.run_assistant_loop(
+        "Q", [], client=client, tool_dispatch=lambda name, inp: {"concept": "cagr"}))
+
+    blocs_events = [e for e in evenements if e["type"] == "blocs"]
+    assert len(blocs_events) == 1
+    assert len(blocs_events[0]["blocs"]) == 1
+
+
 def test_run_assistant_loop_stops_at_the_iteration_cap(monkeypatch):
     enregistres = []
     monkeypatch.setattr(assistant.usage, "record_usage", lambda i, o, model=None: enregistres.append((i, o)))

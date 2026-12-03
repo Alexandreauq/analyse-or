@@ -156,7 +156,41 @@ TOOL_DEFINITIONS = [
         ),
         "input_schema": {"type": "object", "properties": {}},
     },
+    {
+        "name": "schema_pedagogique",
+        "description": (
+            "Attache un schéma visuel déjà écrit à la main pour un concept "
+            "financier/technique precis, en complement d'une explication en "
+            "texte -- n'invente jamais le schema toi-meme, choisis juste le "
+            "concept le plus proche dans la liste fermee. N'appelle cet outil "
+            "qu'UNE SEULE FOIS par concept reellement explique en detail dans "
+            "ta reponse (jamais par reflexe a chaque sigle cite en passant)."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "concept": {
+                    "type": "string",
+                    "enum": [
+                        "roce", "dette_nette_ebitda", "score_percentile", "stades_weinstein",
+                        "cagr", "conversion_fcf_ebitda", "stop_loss_take_profit", "valorisation_relative",
+                    ],
+                },
+            },
+            "required": ["concept"],
+        },
+    },
 ]
+
+# Concepts couverts par schema_pedagogique -- doit rester en phase avec
+# l'enum ci-dessus (teste dans test_tools.py). Pas de contenu visuel ici :
+# la fonction ne fait que valider, le rendu vit cote frontend
+# (docs/index.html, meme logique que proposer_lien qui ne "fait" rien non
+# plus cote serveur, juste une reference que l'UI resout).
+CONCEPTS_PEDAGOGIQUES = frozenset({
+    "roce", "dette_nette_ebitda", "score_percentile", "stades_weinstein",
+    "cagr", "conversion_fcf_ebitda", "stop_loss_take_profit", "valorisation_relative",
+})
 
 
 def _find_company(ticker: str, companies: list[dict]) -> dict | None:
@@ -287,6 +321,15 @@ def proposer_lien(cible_type: str, cible_valeur: str, libelle: str) -> dict:
     return {"cible_type": cible_type, "cible_valeur": cible_valeur, "libelle": libelle}
 
 
+def schema_pedagogique(concept: str) -> dict:
+    """Valide juste que `concept` est dans la liste fermee -- le contenu
+    visuel reel est ecrit a la main cote frontend (docs/index.html),
+    jamais genere ici ni par le modele."""
+    if concept not in CONCEPTS_PEDAGOGIQUES:
+        return {"erreur": f"concept inconnu : {concept!r}"}
+    return {"concept": concept}
+
+
 _HANDLERS = {
     "fiche_entreprise": lambda i, **deps: fiche_entreprise(i["ticker"], indices_source=deps["indices_source"]),
     "comparer_entreprises": lambda i, **deps: comparer_entreprises(
@@ -298,6 +341,7 @@ _HANDLERS = {
     "resume_portefeuille": lambda i, **deps: resume_portefeuille(
         i.get("positions_manuelles"), dashboard_source=deps["dashboard_source"]),
     "proposer_lien": lambda i, **deps: proposer_lien(i["cible_type"], i["cible_valeur"], i["libelle"]),
+    "schema_pedagogique": lambda i, **deps: schema_pedagogique(i["concept"]),
     "aller_vers": lambda i, **deps: aller_vers(i.get("cible_type"), i.get("cible_valeur")),
     "actualites_entreprise": lambda i, **deps: news.actualites_entreprise(
         i["ticker"], _nom_entreprise(i["ticker"], deps["indices_source"]),

@@ -597,6 +597,49 @@
      lourd dans une carte compacte du fil de l'assistant. */
   .ai-bloc .empty { padding: 4px 0; text-align: left; }
 
+  /* Schémas pédagogiques (homeSearchSchemaCardHtml) : gabarits formule/
+     ratio-seuil/cycle/courbe/niveaux, voir le commentaire JS juste avant
+     ces fonctions. Mêmes tokens que le reste du site (gold/green/rust),
+     pas une palette neutre importée. */
+  .ai-schema-formule { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0 8px; }
+  .ai-schema-box {
+    flex: 1; min-width: 86px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: 10px 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-3);
+  }
+  .ai-schema-box-resultat { border-color: var(--gold-700); background: rgba(185,154,104,.1); }
+  .ai-schema-box-label { font-size: 11px; color: var(--muted); text-align: center; }
+  .ai-schema-box-value { font-family: 'Newsreader', serif; font-size: 17px; }
+  .ai-schema-op { font-size: 18px; color: var(--text-faint); flex-shrink: 0; }
+
+  .ai-schema-ratio { margin: 4px 0 8px; }
+  .ai-schema-ratio-head { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 6px; }
+  .ai-schema-ratio-head span:last-child { font-family: 'Newsreader', serif; font-size: 15px; }
+  .ai-schema-ratio-track { position: relative; height: 8px; background: var(--bg-3); border-radius: var(--radius-pill); }
+  .ai-schema-ratio-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: var(--radius-pill); }
+  .ai-schema-ratio-seuil { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--text); opacity: .6; }
+  .ai-schema-ratio-foot { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--text-faint); margin-top: 4px; }
+
+  .ai-schema-curve { width: 100%; height: 72px; display: block; margin: 4px 0 2px; }
+  .ai-schema-legend { display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; color: var(--muted); margin-bottom: 8px; }
+  .ai-schema-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+
+  .ai-schema-cycle { display: flex; flex-wrap: wrap; align-items: stretch; gap: 4px; margin: 4px 0 8px; }
+  .ai-schema-stage {
+    flex: 1; min-width: 110px; display: flex; flex-direction: column; gap: 2px;
+    padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-3);
+  }
+  .ai-schema-stage-num { font-size: 10.5px; color: var(--text-faint); }
+  .ai-schema-stage-fleche { font-size: 18px; color: var(--gold); line-height: 1; }
+  .ai-schema-stage-nom { font-weight: 600; font-size: 13px; }
+  .ai-schema-stage-note { font-size: 11px; color: var(--muted); line-height: 1.35; }
+  .ai-schema-stage-arrow { align-self: center; color: var(--text-faint); font-size: 16px; flex-shrink: 0; }
+  @media (max-width: 520px) { .ai-schema-stage-arrow { display: none; } }
+
+  .ai-schema-percentile { margin-top: 10px; }
+  .ai-schema-dots { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+  .ai-schema-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--bg-4); display: block; }
+  .ai-schema-dots i.is-current { background: var(--gold); }
+
   .ai-section-title {
     font-size: 11.5px; font-weight: 600; color: var(--muted); text-transform: uppercase;
     letter-spacing: .03em; margin-top: 14px;
@@ -6272,6 +6315,175 @@ function homeSearchPortefeuilleResumeCardHtml(data) {
     </div>`;
 }
 
+// Schémas pédagogiques (schema_pedagogique) : contenu FIXE écrit une fois
+// pour toutes -- jamais généré par le modèle (voir SYSTEM_PROMPT et
+// tools.schema_pedagogique, qui ne fait que valider un concept contre une
+// liste fermée). Chiffres d'exemple, jamais liés à une vraie entreprise --
+// le titre le précise toujours ("exemple") pour ne jamais laisser croire
+// qu'il s'agit d'un résultat réel. 5 gabarits réutilisés par les 8
+// concepts plutôt que 8 composants différents : formule (ROCE, conversion
+// FCF/EBITDA), ratio à seuil (dette nette/EBITDA, valorisation relative),
+// cycle (stades de Weinstein), courbe comparative (CAGR), niveaux de prix
+// (stop-loss/take-profit/R:R). Score percentile vs absolu reste à part,
+// aucun des 4 autres gabarits ne lui correspond.
+
+function aiSchemaFormuleHtml(labelA, valeurA, op, labelB, valeurB, labelResultat, valeurResultat) {
+  return `
+    <div class="ai-schema-formule">
+      <div class="ai-schema-box"><span class="ai-schema-box-label">${escHtml(labelA)}</span><span class="ai-schema-box-value">${escHtml(valeurA)}</span></div>
+      <span class="ai-schema-op">${escHtml(op)}</span>
+      <div class="ai-schema-box"><span class="ai-schema-box-label">${escHtml(labelB)}</span><span class="ai-schema-box-value">${escHtml(valeurB)}</span></div>
+      <span class="ai-schema-op">=</span>
+      <div class="ai-schema-box ai-schema-box-resultat"><span class="ai-schema-box-label">${escHtml(labelResultat)}</span><span class="ai-schema-box-value">${escHtml(valeurResultat)}</span></div>
+    </div>`;
+}
+
+// pct : position du marqueur sur [0, max] -- borné comme renderFactorRows.
+function aiSchemaRatioHtml(label, valeur, unite, seuil, seuilLabel, max) {
+  const pct = Math.max(2, Math.min(98, valeur / max * 100));
+  const seuilPct = Math.max(2, Math.min(98, seuil / max * 100));
+  const couleur = valeur <= seuil ? 'var(--green-500)' : 'var(--rust)';
+  return `
+    <div class="ai-schema-ratio">
+      <div class="ai-schema-ratio-head"><span>${escHtml(label)}</span><span style="color:${couleur}">${escHtml(valeur)}${escHtml(unite)}</span></div>
+      <div class="ai-schema-ratio-track">
+        <div class="ai-schema-ratio-fill" style="width:${pct}%; background:${couleur}"></div>
+        <div class="ai-schema-ratio-seuil" style="left:${seuilPct}%" title="${escHtml(seuilLabel)}"></div>
+      </div>
+      <div class="ai-schema-ratio-foot"><span>0</span><span>${escHtml(seuilLabel)}</span></div>
+    </div>`;
+}
+
+function homeSearchSchemaRoceHtml() {
+  return `
+    <div class="ai-bloc ai-bloc-schema">
+      <div class="ai-bloc-classement-title">ROCE — exemple</div>
+      ${aiSchemaFormuleHtml('EBIT', '180', '÷', 'Capital employé', '1 000', 'ROCE', '18%')}
+      <p class="ai-fiche-interpretation">Le ROCE mesure combien l'entreprise gagne (EBIT) pour chaque euro investi dans son activité (capitaux propres + dette). Plus il dépasse le coût du capital (souvent 7-8%), plus l'entreprise crée de la valeur.</p>
+    </div>`;
+}
+
+function homeSearchSchemaDetteNetteEbitdaHtml() {
+  return `
+    <div class="ai-bloc ai-bloc-schema">
+      <div class="ai-bloc-classement-title">Dette nette / EBITDA — exemple</div>
+      ${aiSchemaRatioHtml('Dette nette / EBITDA', 1.4, 'x', 2.1, 'Seuil de confort 2,1x', 4)}
+      <p class="ai-fiche-interpretation">Ce ratio dit combien d'années d'EBITDA seraient nécessaires pour rembourser toute la dette nette. En-dessous du seuil de confort (variable selon le secteur), l'endettement est considéré maîtrisé. L'ICR (EBIT / charges d'intérêts) complète ce signal : plus il est élevé, plus les intérêts sont faciles à payer.</p>
+    </div>`;
+}
+
+function homeSearchSchemaValorisationRelativeHtml() {
+  return `
+    <div class="ai-bloc ai-bloc-schema">
+      <div class="ai-bloc-classement-title">Valorisation relative — exemple</div>
+      ${aiSchemaRatioHtml('EV/EBITDA actuel vs moyenne 5 ans', 10.2, 'x', 9.1, 'Moyenne 5 ans 9,1x', 16)}
+      <p class="ai-fiche-interpretation">On compare le multiple de valorisation actuel (EV/EBITDA, ou PER) à sa propre moyenne sur 5 ans — pas à un seuil absolu. Au-dessus de sa moyenne historique, l'entreprise se paie plus cher que d'habitude ; en-dessous, moins cher.</p>
+    </div>`;
+}
+
+function homeSearchSchemaConversionFcfEbitdaHtml() {
+  return `
+    <div class="ai-bloc ai-bloc-schema">
+      <div class="ai-bloc-classement-title">Conversion FCF/EBITDA — exemple</div>
+      ${aiSchemaFormuleHtml('FCF', '510', '÷', 'EBITDA', '1 000', 'Conversion', '51%')}
+      <p class="ai-fiche-interpretation">L'EBITDA est un profit comptable ; le FCF (cash-flow libre) est l'argent qui reste vraiment après les investissements. Un taux de conversion élevé signifie que l'EBITDA se transforme bien en cash réel, pas seulement en chiffres sur le papier.</p>
+    </div>`;
+}
+
+function homeSearchSchemaCagrHtml() {
+  // Courbe lissée (CAGR) vs croissance brute annuelle, 5 points -- mêmes
+  // tokens de couleur que le reste du site (--gold lissé, --muted brut).
+  const brut = [100, 135, 118, 160, 190];
+  const lisse = [100, 122, 149, 182, 222]; // ~+22%/an composé, même point de départ/arrivée
+  const toPoints = (vals, w, h) => vals.map((v, i) => {
+    const x = (i / (vals.length - 1)) * w;
+    const y = h - (v / Math.max(...brut, ...lisse)) * h;
+    return `${x},${y}`;
+  }).join(' ');
+  return `
+    <div class="ai-bloc ai-bloc-schema">
+      <div class="ai-bloc-classement-title">CAGR (croissance lissée) — exemple</div>
+      <svg class="ai-schema-curve" viewBox="0 0 220 90" preserveAspectRatio="none" aria-hidden="true">
+        <polyline points="${toPoints(brut, 220, 80)}" fill="none" stroke="var(--text-faint)" stroke-width="2" stroke-dasharray="4 3"/>
+        <polyline points="${toPoints(lisse, 220, 80)}" fill="none" stroke="var(--gold)" stroke-width="2.5"/>
+      </svg>
+      <div class="ai-schema-legend">
+        <span><i style="background:var(--gold)"></i>CAGR lissé (+22 %/an composé)</span>
+        <span><i style="background:var(--text-faint)"></i>Croissance brute (même point de départ/arrivée)</span>
+      </div>
+      <p class="ai-fiche-interpretation">Le CAGR résume une évolution irrégulière en un taux de croissance annuel constant qui mènerait au même résultat final — il lisse les à-coups d'une année sur l'autre pour comparer plus facilement deux entreprises entre elles.</p>
+    </div>`;
+}
+
+function homeSearchSchemaStadesWeinsteinHtml() {
+  const stades = [
+    { n: 1, nom: 'Accumulation', fleche: '→', note: 'Prix plat, sous la moyenne mobile — base en formation.' },
+    { n: 2, nom: 'Hausse', fleche: '↗', note: 'Prix au-dessus de la moyenne mobile, qui monte — tendance haussière confirmée.' },
+    { n: 3, nom: 'Distribution', fleche: '→', note: 'Prix plat après une hausse — la tendance s’essouffle.' },
+    { n: 4, nom: 'Déclin', fleche: '↘', note: 'Prix sous la moyenne mobile, qui baisse — tendance baissière.' },
+  ];
+  return `
+    <div class="ai-bloc ai-bloc-schema">
+      <div class="ai-bloc-classement-title">Les 4 stades de Weinstein — exemple</div>
+      <div class="ai-schema-cycle">
+        ${stades.map(s => `
+          <div class="ai-schema-stage">
+            <span class="ai-schema-stage-num">${s.n}</span>
+            <span class="ai-schema-stage-fleche">${s.fleche}</span>
+            <span class="ai-schema-stage-nom">${escHtml(s.nom)}</span>
+            <span class="ai-schema-stage-note">${escHtml(s.note)}</span>
+          </div>`).join('<span class="ai-schema-stage-arrow">→</span>')}
+      </div>
+      <p class="ai-fiche-interpretation">Une entreprise traverse ces 4 phases selon la position et la pente de sa moyenne mobile (généralement 200 jours) — le "stage" affiché sur une fiche indique où elle en est dans ce cycle, pas une prédiction de ce qui vient après.</p>
+    </div>`;
+}
+
+function homeSearchSchemaStopLossTakeProfitHtml() {
+  const sl = 1950, entree = 2000, tp = 2150;
+  const pctEntree = (entree - sl) / (tp - sl) * 100;
+  const rr = ((tp - entree) / (entree - sl)).toFixed(1);
+  return `
+    <div class="ai-bloc ai-bloc-schema">
+      <div class="ai-bloc-classement-title">Stop-loss / take-profit / ratio R:R — exemple</div>
+      <div class="gold-range"><i style="width:${pctEntree}%"></i></div>
+      <div class="gold-range-ends"><span>SL ${sl}</span><span>Entrée ${entree}</span><span>TP ${tp}</span></div>
+      <p class="ai-fiche-interpretation">Le stop-loss (SL) coupe la perte si le cours va dans le mauvais sens ; le take-profit (TP) encaisse le gain visé. Ici, risque de ${entree - sl} contre un gain visé de ${tp - entree} : un ratio risque/récompense (R:R) de 1:${rr} — plus il est élevé, moins le taux de réussite nécessaire pour être gagnant sur la durée est élevé.</p>
+    </div>`;
+}
+
+function homeSearchSchemaScorePercentileHtml() {
+  const pairs = Array.from({ length: 11 }, (_, i) => i);
+  return `
+    <div class="ai-bloc ai-bloc-schema">
+      <div class="ai-bloc-classement-title">Score percentile vs absolu — exemple</div>
+      <div class="ai-schema-ratio">
+        <div class="ai-schema-ratio-head"><span>Score absolu</span><span style="color:var(--green-500)">+62</span></div>
+        <div class="bar-track"><div class="bar-center"></div><div class="bar-fill bar-fill-pos" style="left:50%; width:31%;"></div></div>
+        <div class="ai-schema-ratio-foot"><span>-100</span><span>0</span><span>+100</span></div>
+      </div>
+      <div class="ai-schema-percentile">
+        <div class="ai-schema-ratio-head"><span>Classement parmi ses pairs (ex. banques)</span><span style="color:var(--gold)">8ᵉ / 94</span></div>
+        <div class="ai-schema-dots">${pairs.map(i => `<i class="${i === 1 ? 'is-current' : ''}"></i>`).join('')}</div>
+      </div>
+      <p class="ai-fiche-interpretation">Pour les entreprises financières (banques, assureurs...), le score affiché est un RANG dans leur propre groupe, pas une note absolue comparable à une entreprise d'un autre secteur — une banque avec un score élevé est seulement meilleure que ses pairs banques, pas forcément dans l'absolu.</p>
+    </div>`;
+}
+
+function homeSearchSchemaCardHtml(data) {
+  const parConcept = {
+    roce: homeSearchSchemaRoceHtml,
+    dette_nette_ebitda: homeSearchSchemaDetteNetteEbitdaHtml,
+    score_percentile: homeSearchSchemaScorePercentileHtml,
+    stades_weinstein: homeSearchSchemaStadesWeinsteinHtml,
+    cagr: homeSearchSchemaCagrHtml,
+    conversion_fcf_ebitda: homeSearchSchemaConversionFcfEbitdaHtml,
+    stop_loss_take_profit: homeSearchSchemaStopLossTakeProfitHtml,
+    valorisation_relative: homeSearchSchemaValorisationRelativeHtml,
+  };
+  const fn = parConcept[data.concept];
+  return fn ? fn() : '';
+}
+
 function homeSearchBlocsHtml(blocs) {
   return (blocs || []).map(b => {
     if (b.kind === 'fiche') return homeSearchFicheCardHtml(b.data);
@@ -6280,6 +6492,7 @@ function homeSearchBlocsHtml(blocs) {
     if (b.kind === 'bot_statut') return homeSearchBotStatutCardHtml(b.data);
     if (b.kind === 'bot_positions') return homeSearchBotPositionsCardHtml(b.data);
     if (b.kind === 'portefeuille_resume') return homeSearchPortefeuilleResumeCardHtml(b.data);
+    if (b.kind === 'schema') return homeSearchSchemaCardHtml(b.data);
     return '';
   }).join('');
 }

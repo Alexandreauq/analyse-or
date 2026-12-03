@@ -8629,6 +8629,41 @@ def test_close_eligible_positions_stop_loss_takes_priority_over_target():
     assert result[0]["close_reason"] == "stop_loss"
 
 
+def test_close_eligible_positions_target_reached_is_inclusive_at_the_boundary():
+    """Couverture restauree (revue Task 5, 2026-12-03, plan
+    ibkr-bot-weinstein-rs-signal) : le cote bot reel (ibkr_bot/portfolio.py)
+    ne produit plus jamais objectif_atteint depuis cette tache, donc le
+    test de non-regression bot<->paper qui exercait ce cas-limite a ete
+    retire. Cette propriete du cote paper-trading (inchange, ni touche
+    ni concerne par cette tache) reste vraie et doit donc rester testee
+    ICI, independamment du bot reel."""
+    position = _fake_open_position(entry_price=100.0, target_exit_price=130.0)
+    companies_by_ticker = {"BN.PA": {"current_price": 130.0}}  # == objectif, pas >
+    result = indices_score._close_eligible_positions(
+        [position], companies_by_ticker, {"CAC40": 7600.0}, today="2026-09-08",
+    )
+    assert result[0]["close_reason"] == "objectif_atteint"
+    assert result[0]["return_pct"] == pytest.approx(30.0)
+
+
+def test_close_eligible_positions_target_reached_wins_over_delai_max():
+    """Couverture restauree (revue Task 5, meme contexte que le test
+    precedent) : objectif atteint ET delai max depasse le meme jour --
+    l'ordre de priorite de la spec (stop_loss -> objectif_atteint ->
+    delai_max) impose objectif_atteint, jamais teste isolement de
+    stop_loss jusqu'ici (seul test_close_eligible_positions_stop_loss_
+    takes_priority_over_target existait, qui ne couvre que stop_loss
+    vs objectif)."""
+    position = _fake_open_position(
+        entry_price=100.0, target_exit_price=130.0, shadow_close_date="2026-09-01",
+    )
+    companies_by_ticker = {"BN.PA": {"current_price": 131.0}}
+    result = indices_score._close_eligible_positions(
+        [position], companies_by_ticker, {"CAC40": 7600.0}, today="2026-09-08",
+    )
+    assert result[0]["close_reason"] == "objectif_atteint"
+
+
 def test_close_eligible_positions_leaves_open_when_no_condition_met():
     position = _fake_open_position(entry_price=100.0, target_exit_price=130.0)
     companies_by_ticker = {"BN.PA": {"current_price": 105.0}}

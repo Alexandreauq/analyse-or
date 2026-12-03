@@ -9611,7 +9611,21 @@ def main(target_markets: set[str] | None = None) -> None:
     # d'implementation pour pourquoi (price_history_entries est
     # incomplet pour les marches non rafraichis ce run-ci lors d'un
     # decoupage en creneaux target_markets).
-    compute_weinstein_rs_signal(companies, load_price_history())
+    #
+    # Revue finale de branche, constat I4 : seule l'ecriture du fichier
+    # etait protegee par un try/except A L'INTERIEUR de la fonction --
+    # le calcul pandas lui-meme (classify_weinstein_stage, percentiles...)
+    # ne l'etait pas, et une exception non attrapee ici tuerait tout le
+    # reste de main() (alertes, recalibration, ecriture de indices.json
+    # public) -- meme incident deja vecu une fois (voir commentaire plus
+    # haut sur les plantages caches). Ce signal est un a-cote pour
+    # ibkr_bot, jamais essentiel au site public : meme motif que les
+    # try/except autour de build_company_entry/build_etf_entry plus haut.
+    try:
+        compute_weinstein_rs_signal(companies, load_price_history())
+    except Exception as e:
+        print(f"Erreur calcul du signal Weinstein+RS : {e}")
+        traceback.print_exc()
 
     volume_history_entries = []
     for c in companies:

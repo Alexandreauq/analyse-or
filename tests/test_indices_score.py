@@ -9107,6 +9107,61 @@ def test_main_persists_price_history_from_companies_and_indices(monkeypatch, tmp
     assert "MC.PA" in tickers
 
 
+def test_main_survives_an_exception_raised_by_compute_weinstein_rs_signal(monkeypatch, tmp_path, capsys):
+    """Revue finale de branche, constat I4 : seule l'ecriture du fichier
+    (try/except interne a compute_weinstein_rs_signal) etait protegee --
+    une exception levee par le calcul pandas lui-meme (classify_weinstein_
+    stage, percentiles...) remontait sans filet et tuait tout le reste de
+    main() (alertes, recalibration, ecriture de docs/indices.json). Meme
+    montage que test_main_persists_price_history_from_companies_and_indices,
+    sauf que compute_weinstein_rs_signal leve ici au lieu de degrader --
+    main() doit malgre tout aller jusqu'au bout (indices.json ecrit)."""
+    monkeypatch.setattr(indices_score, "COMPANIES", [
+        {"ticker": "MC.PA", "name": "LVMH", "index": "CAC40"},
+    ])
+    monkeypatch.setattr(indices_score, "fetch_risk_free_rate", lambda series_id: 3.68)
+    monkeypatch.setattr(indices_score, "fetch_fx_rate_to_usd", lambda currency: 1.0)
+    monkeypatch.setattr(indices_score, "load_previous_company_analyses", lambda: {})
+    monkeypatch.setattr(
+        indices_score, "build_company_entry",
+        lambda ticker, name, risk_free_rate, previous_analyses, index_key="CAC40", also_indices=None, fx_rate_to_usd=1.0: {
+            "ticker": ticker, "name": name, "index": index_key,
+            "score": 10.0, "interpretation": "Neutre",
+            "current_price": 50.0, "entry_price": 50.0,
+        },
+    )
+    monkeypatch.setattr(indices_score, "load_indices_history", lambda: [])
+    monkeypatch.setattr(indices_score, "append_indices_history", lambda entries: entries)
+    monkeypatch.setattr(indices_score, "update_signal_tracking", lambda companies, newly_triggered_entree: [])
+    monkeypatch.setattr(indices_score, "update_nikkei_hangseng_price_history", lambda companies: [])
+    monkeypatch.setattr(indices_score, "fetch_index_prices", lambda: {"CAC40": None, "DAX": None, "NASDAQ": None, "DOW": None})
+    output_path = tmp_path / "indices.json"
+    monkeypatch.setattr(indices_score, "OUTPUT_JSON_PATH", str(output_path))
+    monkeypatch.setattr(indices_score, "update_price_history", lambda entries, **kwargs: entries)
+    monkeypatch.setattr(indices_score, "update_volume_history", lambda entries, **kwargs: entries)
+    monkeypatch.setattr(indices_score, "update_dividend_history", lambda entries, **kwargs: entries)
+
+    def _boom(companies, price_history, **kwargs):
+        raise ValueError("panne pandas simulee")
+    monkeypatch.setattr(indices_score, "compute_weinstein_rs_signal", _boom)
+
+    monkeypatch.setattr(indices_score, "fetch_index_price_history", lambda: [
+        {"date": "2026-09-21", "ticker": "^FCHI", "price": 7850.2}])
+    _cache = {}
+    monkeypatch.setattr(indices_score, "load_risk_free_rate_cache", lambda path=None: _cache)
+    monkeypatch.setattr(indices_score, "save_risk_free_rate_cache", lambda rates, path=None: _cache.update(rates))
+    monkeypatch.setattr(indices_score, "ETF_CATALOG", [])
+
+    indices_score.main()  # ne doit lever aucune exception malgre _boom
+
+    import json
+    assert output_path.exists()
+    with open(output_path, encoding="utf-8") as fh:
+        payload = json.load(fh)
+    assert any(c["ticker"] == "MC.PA" for c in payload["companies"])
+    assert "panne pandas simulee" in capsys.readouterr().out
+
+
 def test_main_never_writes_the_internal_price_history_key_to_indices_json(monkeypatch, tmp_path):
     """La cle interne _price_history_daily (voir build_company_entry) ne
     doit jamais atteindre docs/indices.json publie — elle est retiree

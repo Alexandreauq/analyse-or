@@ -195,7 +195,14 @@
       "return_pct": null,
       "buyhold_price_at_close": null,
       "buyhold_return_pct": null,
-      "journal": []
+      "journal": [
+        {
+          "date": "2026-12-02",
+          "price": 3679.5,
+          "decision": "garder",
+          "raison": "Le prix reste sous la résistance 3730-3760 avec des sommets descendants, et les marchés anticipent une hausse des taux de la Fed les 8-9 décembre avec un dollar fort, donc la thèse vendeuse tient malgré le rebond, avec un stop au-dessus de 3760."
+        }
+      ]
     }
   ]
 }

@@ -274,6 +274,171 @@ def test_run_assistant_loop_emits_actus_even_when_the_iteration_cap_is_hit():
     assert actus_events[0]["articles"] == [article]
 
 
+def test_run_assistant_loop_collects_a_fiche_entreprise_block():
+    tool_use_1 = _FakeBlock("tool_use", id="tu_1", name="fiche_entreprise", input={"ticker": "MC.PA"})
+    first_final = _FakeMessage(content=[tool_use_1], stop_reason="tool_use", usage=_FakeUsage(50, 5))
+    second_final = _FakeMessage(
+        content=[_FakeBlock("text", text="Reponse.")], stop_reason="end_turn", usage=_FakeUsage(10, 10))
+    client = _FakeClient([_FakeStream([], first_final), _FakeStream(["Reponse."], second_final)])
+    fiche = {"ticker": "MC.PA", "name": "LVMH", "score": 72.0}
+
+    evenements = list(assistant.run_assistant_loop(
+        "Q", [], client=client, tool_dispatch=lambda name, inp: fiche))
+
+    blocs_events = [e for e in evenements if e["type"] == "blocs"]
+    assert len(blocs_events) == 1
+    assert blocs_events[0]["blocs"] == [{"kind": "fiche", "data": fiche}]
+
+
+def test_run_assistant_loop_does_not_collect_a_fiche_entreprise_error():
+    tool_use_1 = _FakeBlock("tool_use", id="tu_1", name="fiche_entreprise", input={"ticker": "INCONNU"})
+    first_final = _FakeMessage(content=[tool_use_1], stop_reason="tool_use", usage=_FakeUsage(50, 5))
+    second_final = _FakeMessage(
+        content=[_FakeBlock("text", text="Reponse.")], stop_reason="end_turn", usage=_FakeUsage(10, 10))
+    client = _FakeClient([_FakeStream([], first_final), _FakeStream(["Reponse."], second_final)])
+
+    def fake_dispatch(name, tool_input):
+        return {"erreur": "ticker introuvable : 'INCONNU'", "suggestions": []}
+
+    evenements = list(assistant.run_assistant_loop("Q", [], client=client, tool_dispatch=fake_dispatch))
+
+    assert [e for e in evenements if e["type"] == "blocs"] == []
+
+
+def test_run_assistant_loop_collects_a_comparatif_block():
+    tool_use_1 = _FakeBlock(
+        "tool_use", id="tu_1", name="comparer_entreprises", input={"ticker1": "MC.PA", "ticker2": "KER.PA"})
+    first_final = _FakeMessage(content=[tool_use_1], stop_reason="tool_use", usage=_FakeUsage(50, 5))
+    second_final = _FakeMessage(
+        content=[_FakeBlock("text", text="Reponse.")], stop_reason="end_turn", usage=_FakeUsage(10, 10))
+    client = _FakeClient([_FakeStream([], first_final), _FakeStream(["Reponse."], second_final)])
+    comparatif = {
+        "entreprise_1": {"ticker": "MC.PA", "score": 72.0},
+        "entreprise_2": {"ticker": "KER.PA", "score": 58.0},
+    }
+
+    evenements = list(assistant.run_assistant_loop(
+        "Q", [], client=client, tool_dispatch=lambda name, inp: comparatif))
+
+    blocs_events = [e for e in evenements if e["type"] == "blocs"]
+    assert len(blocs_events) == 1
+    assert blocs_events[0]["blocs"] == [{"kind": "comparatif", "data": comparatif}]
+
+
+def test_run_assistant_loop_does_not_collect_a_comparatif_with_an_unknown_ticker():
+    """comparer_entreprises ne renvoie jamais d'erreur au niveau racine (voir
+    tools.comparer_entreprises) -- l'erreur est nichee dans entreprise_1 ou
+    entreprise_2 quand un des deux tickers n'existe pas."""
+    tool_use_1 = _FakeBlock(
+        "tool_use", id="tu_1", name="comparer_entreprises", input={"ticker1": "MC.PA", "ticker2": "INCONNU"})
+    first_final = _FakeMessage(content=[tool_use_1], stop_reason="tool_use", usage=_FakeUsage(50, 5))
+    second_final = _FakeMessage(
+        content=[_FakeBlock("text", text="Reponse.")], stop_reason="end_turn", usage=_FakeUsage(10, 10))
+    client = _FakeClient([_FakeStream([], first_final), _FakeStream(["Reponse."], second_final)])
+    comparatif = {
+        "entreprise_1": {"ticker": "MC.PA", "score": 72.0},
+        "entreprise_2": {"erreur": "ticker introuvable : 'INCONNU'", "suggestions": []},
+    }
+
+    evenements = list(assistant.run_assistant_loop(
+        "Q", [], client=client, tool_dispatch=lambda name, inp: comparatif))
+
+    assert [e for e in evenements if e["type"] == "blocs"] == []
+
+
+def test_run_assistant_loop_collects_a_classement_block():
+    tool_use_1 = _FakeBlock("tool_use", id="tu_1", name="classement", input={"indice": "CAC40", "n": 5})
+    first_final = _FakeMessage(content=[tool_use_1], stop_reason="tool_use", usage=_FakeUsage(50, 5))
+    second_final = _FakeMessage(
+        content=[_FakeBlock("text", text="Reponse.")], stop_reason="end_turn", usage=_FakeUsage(10, 10))
+    client = _FakeClient([_FakeStream([], first_final), _FakeStream(["Reponse."], second_final)])
+    classement = {"classement": [{"ticker": "MC.PA", "score": 72.0}]}
+
+    evenements = list(assistant.run_assistant_loop(
+        "Q", [], client=client, tool_dispatch=lambda name, inp: classement))
+
+    blocs_events = [e for e in evenements if e["type"] == "blocs"]
+    assert len(blocs_events) == 1
+    assert blocs_events[0]["blocs"] == [{
+        "kind": "classement",
+        "data": {**classement, "indice": "CAC40", "secteur": None},
+    }]
+
+
+def test_run_assistant_loop_does_not_collect_an_empty_classement():
+    tool_use_1 = _FakeBlock("tool_use", id="tu_1", name="classement", input={"indice": "CAC40"})
+    first_final = _FakeMessage(content=[tool_use_1], stop_reason="tool_use", usage=_FakeUsage(50, 5))
+    second_final = _FakeMessage(
+        content=[_FakeBlock("text", text="Reponse.")], stop_reason="end_turn", usage=_FakeUsage(10, 10))
+    client = _FakeClient([_FakeStream([], first_final), _FakeStream(["Reponse."], second_final)])
+
+    evenements = list(assistant.run_assistant_loop(
+        "Q", [], client=client, tool_dispatch=lambda name, inp: {"classement": []}))
+
+    assert [e for e in evenements if e["type"] == "blocs"] == []
+
+
+def test_run_assistant_loop_deduplicates_blocs_by_key_across_calls():
+    """Claude peut rappeler fiche_entreprise sur le meme ticker dans la meme
+    reponse (ex. une fois seul, une fois pour verifier avant un comparatif)
+    -- un seul bloc doit en ressortir."""
+    tool_use_1 = _FakeBlock("tool_use", id="tu_1", name="fiche_entreprise", input={"ticker": "MC.PA"})
+    tool_use_2 = _FakeBlock("tool_use", id="tu_2", name="fiche_entreprise", input={"ticker": "MC.PA"})
+    first_final = _FakeMessage(content=[tool_use_1, tool_use_2], stop_reason="tool_use", usage=_FakeUsage(50, 5))
+    second_final = _FakeMessage(
+        content=[_FakeBlock("text", text="Reponse.")], stop_reason="end_turn", usage=_FakeUsage(10, 10))
+    client = _FakeClient([_FakeStream([], first_final), _FakeStream(["Reponse."], second_final)])
+    fiche = {"ticker": "MC.PA", "score": 72.0}
+
+    evenements = list(assistant.run_assistant_loop(
+        "Q", [], client=client, tool_dispatch=lambda name, inp: fiche))
+
+    blocs_events = [e for e in evenements if e["type"] == "blocs"]
+    assert len(blocs_events) == 1
+    assert len(blocs_events[0]["blocs"]) == 1
+
+
+def test_run_assistant_loop_caps_blocs_at_max_blocs():
+    tool_uses = [
+        _FakeBlock("tool_use", id=f"tu_{i}", name="fiche_entreprise", input={"ticker": f"T{i}"})
+        for i in range(assistant.MAX_BLOCS + 2)
+    ]
+    first_final = _FakeMessage(content=tool_uses, stop_reason="tool_use", usage=_FakeUsage(50, 5))
+    second_final = _FakeMessage(
+        content=[_FakeBlock("text", text="Reponse.")], stop_reason="end_turn", usage=_FakeUsage(10, 10))
+    client = _FakeClient([_FakeStream([], first_final), _FakeStream(["Reponse."], second_final)])
+
+    evenements = list(assistant.run_assistant_loop(
+        "Q", [], client=client, tool_dispatch=lambda name, inp: {"ticker": inp["ticker"], "score": 1.0}))
+
+    blocs_events = [e for e in evenements if e["type"] == "blocs"]
+    assert len(blocs_events) == 1
+    assert len(blocs_events[0]["blocs"]) == assistant.MAX_BLOCS
+
+
+def test_run_assistant_loop_emits_blocs_even_when_the_iteration_cap_is_hit():
+    tool_use_fiche = _FakeBlock("tool_use", id="tu_1", name="fiche_entreprise", input={"ticker": "X"})
+    tool_use_autre = _FakeBlock("tool_use", id="tu_2", name="aller_vers", input={"cible_type": "ticker", "cible_valeur": "X"})
+    premier_tour = _FakeMessage(content=[tool_use_fiche, tool_use_autre], stop_reason="tool_use", usage=_FakeUsage(10, 5))
+    tour_suivant = _FakeMessage(content=[tool_use_autre], stop_reason="tool_use", usage=_FakeUsage(10, 5))
+    client = _FakeClient(
+        [_FakeStream([], premier_tour)]
+        + [_FakeStream([], tour_suivant) for _ in range(assistant.MAX_TOOL_ITERATIONS - 1)]
+    )
+    fiche = {"ticker": "X", "score": 50.0}
+
+    def fake_dispatch(name, tool_input):
+        if name == "fiche_entreprise":
+            return fiche
+        return {"cible_type": "ticker", "cible_valeur": "X"}
+
+    evenements = list(assistant.run_assistant_loop("Q", [], client=client, tool_dispatch=fake_dispatch))
+
+    blocs_events = [e for e in evenements if e["type"] == "blocs"]
+    assert len(blocs_events) == 1
+    assert blocs_events[0]["blocs"] == [{"kind": "fiche", "data": fiche}]
+
+
 def test_run_assistant_loop_stops_at_the_iteration_cap(monkeypatch):
     enregistres = []
     monkeypatch.setattr(assistant.usage, "record_usage", lambda i, o, model=None: enregistres.append((i, o)))

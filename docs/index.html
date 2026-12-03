@@ -549,6 +549,50 @@
   .ai-actu-title { font-size: 13.5px; font-weight: 500; color: var(--text); line-height: 1.4; }
   .ai-actu-summary { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin-top: 3px; }
   .ai-actu-meta { font-size: 11.5px; color: var(--text-faint); margin-top: 4px; }
+
+  /* Blocs riches (fiche/comparatif/classement) : voir homeSearchBlocsHtml.
+     .alert-row/.factor-row/.bar-* sont definis ailleurs (fiche societe,
+     ecran Or) et reutilises tels quels ici pour la coherence visuelle. */
+  .ai-blocs { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+  .ai-blocs:empty { display: none; }
+  .ai-bloc { border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; background: var(--bg-2); }
+  .ai-fiche-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .ai-fiche-id { color: inherit; text-decoration: none; min-width: 0; display: block; }
+  .ai-fiche-id:hover .ai-fiche-name { color: var(--gold); }
+  .ai-fiche-name { font-weight: 600; font-size: 14.5px; }
+  .ai-fiche-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .ai-fiche-score { font-family: 'Newsreader', serif; font-size: 22px; flex-shrink: 0; }
+  .ai-fiche-interpretation { font-size: 13px; color: var(--muted); margin: 8px 0 0; line-height: var(--lh-relaxed); }
+  .ai-fiche-prices { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 16px; margin-top: 10px; }
+  .ai-fiche-price-row { display: flex; justify-content: space-between; font-size: 12.5px; gap: 8px; }
+  .ai-fiche-price-row span:first-child { color: var(--text-faint); }
+  .ai-fiche-alerts { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .ai-fiche-factors { margin-top: 6px; }
+  .ai-fiche-factors .factor-row:last-child { border-bottom: none; }
+
+  .ai-bloc-comparatif { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 640px) {
+    .ai-bloc-comparatif { grid-template-columns: 1fr 1fr; }
+    .ai-bloc-comparatif-col:first-child { border-right: 1px solid var(--border); padding-right: 14px; }
+  }
+
+  .ai-bloc-classement-title {
+    font-size: 11.5px; font-weight: 600; color: var(--muted); text-transform: uppercase;
+    letter-spacing: .03em; margin-bottom: 8px;
+  }
+  .ai-bloc-classement-list { list-style: none; margin: 0; padding: 0; }
+  .ai-bloc-classement-row + .ai-bloc-classement-row { border-top: 1px solid var(--border); }
+  .ai-bloc-classement-row a { display: flex; align-items: center; gap: 10px; padding: 8px 0; color: inherit; text-decoration: none; }
+  .ai-bloc-classement-row a:hover .ai-bloc-classement-name { color: var(--gold); }
+  .ai-bloc-classement-rank { width: 20px; flex-shrink: 0; color: var(--text-faint); font-size: 12px; text-align: right; }
+  .ai-bloc-classement-id { flex: 1; min-width: 0; }
+  .ai-bloc-classement-name {
+    display: block; font-size: 13.5px; font-weight: 500;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .ai-bloc-classement-meta { display: block; font-size: 11.5px; color: var(--muted); }
+  .ai-bloc-classement-score { font-family: 'Newsreader', serif; font-size: 15px; flex-shrink: 0; }
+
   .ai-section-title {
     font-size: 11.5px; font-weight: 600; color: var(--muted); text-transform: uppercase;
     letter-spacing: .03em; margin-top: 14px;
@@ -6081,6 +6125,103 @@ function homeSearchActusHtml(articles) {
   }).join('');
 }
 
+// Blocs riches de l'assistant (fiche/comparatif/classement) : meme donnee
+// brute que celle deja renvoyee a Claude par les outils du site
+// (fiche_entreprise/comparer_entreprises/classement, voir TOOL_DEFINITIONS
+// cote assistant_ia/tools.py), affichee telle quelle au lieu de dependre
+// du seul resume texte du modele. La couleur du score et le format du
+// cours reprennent les memes conventions que le reste du site --
+// formatPriceForIndex (fiche societe) et le vert/rouge des listes
+// d'indices (ligne ~3722/~7134) -- pour que ces cartes se lisent comme le
+// reste de Nomi, pas comme un composant a part.
+function toneCouleurScore(score) {
+  return score != null && score >= 0 ? 'var(--green-500)' : 'var(--rust)';
+}
+
+function homeSearchScoreHtml(score) {
+  if (score == null) return '—';
+  return `${score > 0 ? '+' : ''}${Math.round(score)}`;
+}
+
+// Contenu partage entre la carte "fiche" et chaque moitie de la carte
+// "comparatif" -- une seule entreprise a la fois, reutilise telle quelle
+// des deux cotes d'un comparatif (DRY).
+function homeSearchFicheInnerHtml(c) {
+  const ligneurPrix = (label, v) => v != null
+    ? `<div class="ai-fiche-price-row"><span>${escHtml(label)}</span><span>${formatPriceForIndex(v, c.index)}</span></div>`
+    : '';
+  // Memes alertColor/alertBg + .alert-row que la fiche société complète
+  // (indices.html, voir ligne ~5622) -- cohérence visuelle, pas un nouveau
+  // style de badge pour les cartes de l'assistant.
+  const alertesHtml = (c.alerts || [])
+    .filter(a => a.kind && a.kind !== 'info')
+    .map(a => `
+      <div class="alert-row" style="border-left-color:${alertColor(a.kind)}; background:${alertBg(a.kind)};">
+        <div class="alert-head"><span>${escHtml(a.title)}</span><span class="alert-date">${escHtml(a.date)}</span></div>
+        ${a.detail ? `<p class="alert-detail">${escHtml(a.detail)}</p>` : ''}
+      </div>`)
+    .join('');
+  return `
+    <div class="ai-fiche-head">
+      <a class="ai-fiche-id" href="#indices/${encodeURIComponent(c.ticker || '')}">
+        <div class="ai-fiche-name">${escHtml(c.name)}</div>
+        <div class="ai-fiche-meta">${escHtml(c.ticker)}${c.index ? ' · ' + escHtml(c.index) : ''}${c.sector ? ' · ' + escHtml(c.sector) : ''}</div>
+      </a>
+      <div class="ai-fiche-score" style="color:${toneCouleurScore(c.score)}">${homeSearchScoreHtml(c.score)}</div>
+    </div>
+    ${c.interpretation ? `<p class="ai-fiche-interpretation">${escHtml(c.interpretation)}</p>` : ''}
+    <div class="ai-fiche-prices">
+      ${ligneurPrix('Cours actuel', c.current_price)}
+      ${ligneurPrix('Valeur estimée', c.fair_value)}
+      ${ligneurPrix('Entrée', c.entry_price)}
+      ${ligneurPrix('Objectif', c.exit_price)}
+    </div>
+    ${alertesHtml ? `<div class="ai-fiche-alerts">${alertesHtml}</div>` : ''}
+    ${c.factors && c.factors.length ? `<div class="ai-fiche-factors">${renderFactorRows(c.factors)}</div>` : ''}`;
+}
+
+function homeSearchFicheCardHtml(c) {
+  return `<div class="ai-bloc ai-bloc-fiche">${homeSearchFicheInnerHtml(c)}</div>`;
+}
+
+function homeSearchComparatifCardHtml(data) {
+  return `
+    <div class="ai-bloc ai-bloc-comparatif">
+      <div class="ai-bloc-comparatif-col">${homeSearchFicheInnerHtml(data.entreprise_1)}</div>
+      <div class="ai-bloc-comparatif-col">${homeSearchFicheInnerHtml(data.entreprise_2)}</div>
+    </div>`;
+}
+
+function homeSearchClassementCardHtml(data) {
+  const titreParts = [data.indice, data.secteur].filter(Boolean).map(escHtml);
+  const titre = titreParts.length ? `Classement — ${titreParts.join(' · ')}` : 'Classement';
+  const lignes = (data.classement || []).map((c, i) => `
+    <li class="ai-bloc-classement-row">
+      <a href="#indices/${encodeURIComponent(c.ticker || '')}">
+        <span class="ai-bloc-classement-rank">${i + 1}</span>
+        <span class="ai-bloc-classement-id">
+          <span class="ai-bloc-classement-name">${escHtml(c.name)}</span>
+          <span class="ai-bloc-classement-meta">${escHtml(c.ticker)}${c.sector ? ' · ' + escHtml(c.sector) : ''}</span>
+        </span>
+        <span class="ai-bloc-classement-score" style="color:${toneCouleurScore(c.score)}">${homeSearchScoreHtml(c.score)}</span>
+      </a>
+    </li>`).join('');
+  return `
+    <div class="ai-bloc ai-bloc-classement">
+      <div class="ai-bloc-classement-title">${titre}</div>
+      <ol class="ai-bloc-classement-list">${lignes}</ol>
+    </div>`;
+}
+
+function homeSearchBlocsHtml(blocs) {
+  return (blocs || []).map(b => {
+    if (b.kind === 'fiche') return homeSearchFicheCardHtml(b.data);
+    if (b.kind === 'comparatif') return homeSearchComparatifCardHtml(b.data);
+    if (b.kind === 'classement') return homeSearchClassementCardHtml(b.data);
+    return '';
+  }).join('');
+}
+
 const ICONE_COPIER = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>';
 const ICONE_ECOUTER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z M16 9a4 4 0 0 1 0 6"/></svg>';
 
@@ -6144,6 +6285,7 @@ function createHomeAnswer(thread, question, reduceMotion) {
       <span class="ai-avatar" aria-hidden="true"></span>
       <div class="ai-msg-body">
         <div class="ai-msg-text"></div>
+        <div class="ai-blocs"></div>
         <div class="ai-actus"></div>
         <div class="ai-links"></div>
         <div class="ai-actions"></div>
@@ -6151,11 +6293,13 @@ function createHomeAnswer(thread, question, reduceMotion) {
     </div>`);
   const msg = thread.lastElementChild;
   const textEl = msg.querySelector('.ai-msg-text');
+  const blocsEl = msg.querySelector('.ai-blocs');
   const actusEl = msg.querySelector('.ai-actus');
   const linksEl = msg.querySelector('.ai-links');
   const actionsEl = msg.querySelector('.ai-actions');
   let liens = [];
   let actus = [];
+  let blocs = [];
   let pret = false;
 
   // Suit le bas de la conversation seulement si l'utilisateur n'a pas remonté.
@@ -6173,11 +6317,17 @@ function createHomeAnswer(thread, question, reduceMotion) {
     actusEl.innerHTML = homeSearchActusHtml(actus);
     actusEl.classList.add('ai-reveal-after');
   };
+  const afficherBlocs = () => {
+    blocsEl.innerHTML = homeSearchBlocsHtml(blocs);
+    blocsEl.classList.add('ai-reveal-after');
+    animateFactorBars();
+  };
   const reveal = createWordReveal(textEl, {
     reduceMotion,
     onProgress: suivre,
     onDone: () => {
       pret = true;
+      afficherBlocs();
       afficherActus();
       afficherLiens();
       if (reveal.text()) wireAnswerActions(actionsEl, () => reveal.text());
@@ -6191,6 +6341,7 @@ function createHomeAnswer(thread, question, reduceMotion) {
     remplacer(t) { textEl.classList.add('is-error'); reveal.replace(t); },
     liens(l) { liens = l || []; if (pret) afficherLiens(); },
     actus(a) { actus = a || []; if (pret) afficherActus(); },
+    blocs(b) { blocs = b || []; if (pret) afficherBlocs(); },
     terminer() { reveal.finish(); },
     fixer(t, l) { liens = l || []; reveal.fix(t); },
     annuler() { reveal.cancel(); },
@@ -6357,6 +6508,7 @@ async function askAssistant(question) {
   let texteAccumule = '';
   let liensRecus = [];
   let actusRecus = [];
+  let blocsRecus = [];
   let erreurRecue = false;
   // La bulle de réponse n'existe qu'à partir du premier événement utile :
   // pendant la réflexion, c'est l'orbe qui est affiché (plus de bulle '…').
@@ -6390,6 +6542,10 @@ async function askAssistant(question) {
     if (evenement.type === 'actus') {
       actusRecus = evenement.articles;
       if (typer) typer.actus(actusRecus);
+    }
+    if (evenement.type === 'blocs') {
+      blocsRecus = evenement.blocs;
+      if (typer) typer.blocs(blocsRecus);
     }
     if (evenement.type === 'erreur') {
       texteAccumule = `Une erreur est survenue : ${evenement.detail}`;

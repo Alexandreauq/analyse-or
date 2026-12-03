@@ -28,6 +28,10 @@ MAX_TOOL_ITERATIONS = 6
 # borne par WEB_SEARCH_MAX_USES et par le plafond usage.DAILY_BUDGET_USD deja
 # en place -- pas un risque nouveau, meme garde-fou que le bot Or.
 WEB_SEARCH_MAX_USES = 3
+# Plafond des blocs riches (fiche/comparatif/classement) affiches par
+# reponse -- meme logique que news.MAX_ARTICLES : eviter qu'une reponse qui
+# enchaine plusieurs appels d'outils transforme le fil en mur de cartes.
+MAX_BLOCS = 3
 TOOLS = tools.TOOL_DEFINITIONS + [
     {"type": "web_search_20260209", "name": "web_search", "max_uses": WEB_SEARCH_MAX_USES},
 ]
@@ -137,8 +141,11 @@ def run_assistant_loop(
     SYSTEM_PROMPT), {"type": "liens", "liens": [...]} une fois tous les
     appels proposer_lien collectes, {"type": "actus", "articles": [...]}
     une fois tous les articles actualites_entreprise/actualites_marche
-    collectes (dedoublonnes par url, plafonnes a news.MAX_ARTICLES), puis
-    {"type": "fin"}. N'accede
+    collectes (dedoublonnes par url, plafonnes a news.MAX_ARTICLES),
+    {"type": "blocs", "blocs": [{"kind": "fiche"|"comparatif"|"classement",
+    "data": ...}, ...]} une fois les resultats de fiche_entreprise/
+    comparer_entreprises/classement collectes (dedoublonnes par cle,
+    plafonnes a MAX_BLOCS), puis {"type": "fin"}. N'accede
     jamais au reseau en dehors de l'API Anthropic elle-meme (voir
     tool_dispatch, qui appelle assistant_ia.tools, qui lit les fichiers
     publics/API bots — jamais ce module directement)."""
@@ -164,6 +171,8 @@ def run_assistant_loop(
     liens_collectes: list[dict] = []
     actus_collectes: list[dict] = []
     urls_actus_vues: set[str] = set()
+    blocs_collectes: list[dict] = []
+    cles_blocs_vues: set[tuple] = set()
     # Un saut de paragraphe entre deux ITERATIONS distinctes (jamais
     # entre deux blocs texte de la meme iteration) -- sans lui, une
     # phrase emise avant un appel d'outil se colle au texte de
@@ -212,6 +221,8 @@ def run_assistant_loop(
                 yield {"type": "liens", "liens": liens_collectes}
             if actus_collectes:
                 yield {"type": "actus", "articles": actus_collectes}
+            if blocs_collectes:
+                yield {"type": "blocs", "blocs": blocs_collectes}
             if navigation:
                 yield {"type": "navigation", **navigation}
             yield {"type": "fin"}
@@ -238,6 +249,40 @@ def run_assistant_loop(
                         continue
                     urls_actus_vues.add(url)
                     actus_collectes.append(article)
+            # Blocs riches (fiche/comparatif/classement) : meme donnee brute
+            # que celle deja renvoyee a Claude comme resultat d'outil, pour
+            # un affichage visuel fidele plutot qu'un resume texte seul.
+            # Cle de dedoublonnage propre a chaque outil (un ticket, une
+            # paire de tickers triee, ou les parametres du classement) --
+            # Claude peut rappeler le meme outil plusieurs fois dans une
+            # reponse (ex. reformulation d'un filtre de classement).
+            if bloc.name == "fiche_entreprise" and "erreur" not in resultat:
+                cle = ("fiche", resultat.get("ticker"))
+                if cle not in cles_blocs_vues and len(blocs_collectes) < MAX_BLOCS:
+                    cles_blocs_vues.add(cle)
+                    blocs_collectes.append({"kind": "fiche", "data": resultat})
+            if bloc.name == "comparer_entreprises":
+                entreprise_1 = resultat.get("entreprise_1", {})
+                entreprise_2 = resultat.get("entreprise_2", {})
+                if "erreur" not in entreprise_1 and "erreur" not in entreprise_2:
+                    cle = ("comparatif", tuple(sorted([entreprise_1.get("ticker"), entreprise_2.get("ticker")])))
+                    if cle not in cles_blocs_vues and len(blocs_collectes) < MAX_BLOCS:
+                        cles_blocs_vues.add(cle)
+                        blocs_collectes.append({"kind": "comparatif", "data": resultat})
+            if bloc.name == "classement" and resultat.get("classement"):
+                indice = tool_input.get("indice")
+                secteur = tool_input.get("secteur")
+                cle = ("classement", indice, secteur, tool_input.get("n"))
+                if cle not in cles_blocs_vues and len(blocs_collectes) < MAX_BLOCS:
+                    cles_blocs_vues.add(cle)
+                    # indice/secteur rejoints a la donnee (absents de
+                    # tools.classement) pour que le frontend puisse titrer
+                    # la carte ("Top 5 -- CAC 40") sans redeviner les
+                    # parametres de l'appel.
+                    blocs_collectes.append({
+                        "kind": "classement",
+                        "data": {**resultat, "indice": indice, "secteur": secteur},
+                    })
             resultats_outils.append({
                 "type": "tool_result", "tool_use_id": bloc.id,
                 "content": str(resultat),
@@ -248,6 +293,8 @@ def run_assistant_loop(
         yield {"type": "liens", "liens": liens_collectes}
     if actus_collectes:
         yield {"type": "actus", "articles": actus_collectes}
+    if blocs_collectes:
+        yield {"type": "blocs", "blocs": blocs_collectes}
     yield {
         "type": "texte",
         "texte": "\n\nJe n'ai pas pu rassembler toute l'information necessaire en une fois — essaie de reformuler en plusieurs questions plus precises.",

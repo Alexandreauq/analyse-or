@@ -10238,10 +10238,21 @@ def test_relative_strength_percentiles_empty_input_returns_empty_dict():
 from indices_score import compute_weinstein_rs_signal
 
 
-def _price_entries(ticker, closes, start="2020-01-05"):
+def _price_entries(ticker, closes, end="2026-11-29"):
     """Entrees {date, ticker, price} au format docs/price_history.json,
-    une par semaine (dimanche), a partir de `start`."""
-    dates = pd.date_range(start=start, periods=len(closes), freq="W")
+    une par semaine (dimanche), se terminant a `end`.
+
+    NB correction revue finale de branche (constat I1) : la version
+    originale de cette fixture se terminait toujours en 2020
+    (start="2020-01-05" fixe), des annees avant le `today="2026-12-03"`
+    passe par tous les appelants de ce fichier. Une fois le garde-fou I1
+    ajoute (WEINSTEIN_RS_STALE_PRICE_DAYS -- un ticker dont la derniere
+    cloture hebdomadaire est trop vieille par rapport a `today` n'emet
+    plus de signal), cette fixture aurait rendu TOUS les tests existants
+    faux-negatifs. `end` par defaut tombe 4 jours calendaires avant
+    "2026-12-03" (sous le seuil de 5 jours), pour que les tests
+    existants continuent d'exercer une serie "fraiche"."""
+    dates = pd.date_range(end=end, periods=len(closes), freq="W")
     return [{"date": d.strftime("%Y-%m-%d"), "ticker": ticker, "price": c}
             for d, c in zip(dates, closes)]
 
@@ -10371,6 +10382,77 @@ def test_compute_weinstein_rs_signal_writes_the_json_file(tmp_path):
         written = json.load(fh)
     assert written["updated"] == "2026-12-03"
     assert [s["ticker"] for s in written["signals"]] == ["AAA.PA"]
+
+
+def test_compute_weinstein_rs_signal_skips_ticker_with_stale_price_history(tmp_path):
+    """Revue finale de branche, constat I1 (confirme sur donnees reelles :
+    les 8 marches du perimetre avaient une derniere cloture hebdomadaire
+    datant de 3 semaines avant `today`, et un signal etait tout de meme
+    emis, horodate `today`). Meme forme que AAA.PA du premier test de ce
+    fichier (bascule + percentile 1.0, seul ticker du scope) mais dont la
+    derniere cloture connue (`end`) remonte a 25 jours avant `today` --
+    bien au-dela de WEINSTEIN_RS_STALE_PRICE_DAYS -- ne doit produire
+    aucun signal, meme si tout le reste qualifierait."""
+    closes = [100.0] * 36 + [101.0, 104.0, 108.0, 113.0]
+    companies = [{"ticker": "AAA.PA", "index": "CAC40", "current_price": closes[-1]}]
+    price_history = _price_entries("AAA.PA", closes, end="2026-11-08")
+
+    result = compute_weinstein_rs_signal(
+        companies, price_history, target_markets=("CAC40",), today="2026-12-03",
+        path=str(tmp_path / "ibkr_weinstein_rs_signal.json"))
+
+    assert result["signals"] == []
+
+
+def test_compute_weinstein_rs_signal_does_not_refire_same_iso_week(tmp_path):
+    """Revue finale de branche, constat I2 (confirme sur donnees reelles :
+    une meme transition a declenche un signal 6 jours differents pour un
+    seul ticker, _weinstein_phase_transition pouvant rebasculer d'un jour
+    sur l'autre sur une semaine encore incomplete). Un ticker ayant deja
+    un signal pour une date tombant dans la MEME semaine ISO que `today`
+    (2026-12-01, mardi de la semaine ISO 49, comme `today`=2026-12-03) ne
+    doit pas re-emettre, meme s'il qualifierait sinon."""
+    import json
+    closes = [100.0] * 36 + [101.0, 104.0, 108.0, 113.0]
+    companies = [{"ticker": "AAA.PA", "index": "CAC40", "current_price": closes[-1]}]
+    price_history = _price_entries("AAA.PA", closes)
+    path = tmp_path / "ibkr_weinstein_rs_signal.json"
+    path.write_text(json.dumps({
+        "updated": "2026-12-01",
+        "signals": [{"ticker": "AAA.PA", "index": "CAC40", "entry_price": 101.0,
+                     "triggered_date": "2026-12-01", "rs_percentile": 0.9}],
+    }), encoding="utf-8")
+
+    result = compute_weinstein_rs_signal(
+        companies, price_history, target_markets=("CAC40",), today="2026-12-03",
+        path=str(path))
+
+    assert result["signals"] == []
+
+
+def test_compute_weinstein_rs_signal_refires_next_week_on_a_new_transition(tmp_path):
+    """Contrepartie du test precedent : un ticker ayant deja un signal la
+    SEMAINE ISO PRECEDENTE (2026-11-29, dimanche de la semaine ISO 48,
+    `today`=2026-12-03 est en semaine ISO 49) doit pouvoir re-emettre
+    cette semaine si une nouvelle bascule qualifie reellement -- ce n'est
+    pas un repeat de la meme semaine, donc le garde-fou I2 ne doit pas le
+    bloquer."""
+    import json
+    closes = [100.0] * 36 + [101.0, 104.0, 108.0, 113.0]
+    companies = [{"ticker": "AAA.PA", "index": "CAC40", "current_price": closes[-1]}]
+    price_history = _price_entries("AAA.PA", closes)
+    path = tmp_path / "ibkr_weinstein_rs_signal.json"
+    path.write_text(json.dumps({
+        "updated": "2026-11-29",
+        "signals": [{"ticker": "AAA.PA", "index": "CAC40", "entry_price": 95.0,
+                     "triggered_date": "2026-11-29", "rs_percentile": 0.9}],
+    }), encoding="utf-8")
+
+    result = compute_weinstein_rs_signal(
+        companies, price_history, target_markets=("CAC40",), today="2026-12-03",
+        path=str(path))
+
+    assert [s["ticker"] for s in result["signals"]] == ["AAA.PA"]
 
 
 def test_compute_weinstein_rs_signal_non_regression_fundamental_signal_untouched():

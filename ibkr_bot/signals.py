@@ -145,7 +145,38 @@ def collect_weinstein_rs_signals(
     d'aucun changement. INDICES_IN_SCOPE sert de garde redondante : le
     fichier est deja filtre a la generation (indices_score.py ne calcule
     que sur IBKR_WEINSTEIN_RS_MARKETS), mais une defense en profondeur
-    reste coherente avec le reste du projet."""
+    reste coherente avec le reste du projet.
+
+    Revue finale de branche, constat C1 : un fichier absent/corrompu
+    (load_weinstein_rs_signal renvoie {}) ou perime (`updated` != `today`,
+    ex. job indices.yml qui a tourne mais echoue avant ce point, ou qui
+    n'a pas encore ete corrige pour committer ce fichier) degraderait
+    silencieusement vers (found=[], rejets=[]) -- indistinguable d'une
+    vraie journee sans aucun signal. Imprime un avertissement explicite
+    et renvoie un rejet dedie (ticker=None, meme forme que
+    "donnees_perimees" de collect_new_signals) pour que ce cas remonte
+    dans run["signaux_rejetes"] (donc dans l'email/le statut du batch)
+    plutot que de se confondre avec un jour calme.
+
+    Revue finale de branche, constat I3 : l'entree (ici) et la sortie
+    (ibkr_bot.portfolio.exit_reason, qui relit stage_label depuis
+    docs/indices.json en direct) peuvent desormais diverger sur la phase
+    Weinstein d'un ticker -- price_history.json peut rester figer sur
+    d'anciens prix pendant que yfinance re-ajuste l'historique (split/
+    dividende) cote indices.json. Un signal dont le ticker n'est plus
+    "Achat" au moment de la collecte est rejete (raison
+    "phase_incoherente"), meme si le fichier de signal affirme la
+    bascule -- sinon le bot achete une position que le tout prochain run
+    revendrait immediatement."""
+    if not weinstein_rs_signal or weinstein_rs_signal.get("updated") != today:
+        print(
+            "Attention : signal Weinstein+RS absent, illisible ou perime "
+            f"(updated={weinstein_rs_signal.get('updated')!r}, attendu {today!r}) -- "
+            "aucune nouvelle entree Weinstein+RS ne sera proposee aujourd'hui."
+        )
+        raison = "signal_weinstein_rs_absent" if not weinstein_rs_signal else "signal_weinstein_rs_perime"
+        return [], [{"ticker": None, "raison": raison}]
+
     currencies = indices.get("index_currency", {})
     companies_by_ticker = {c["ticker"]: c for c in indices.get("companies", [])}
 
@@ -161,6 +192,9 @@ def collect_weinstein_rs_signals(
         company = companies_by_ticker.get(ticker)
         if company is None or _is_missing(company.get("current_price")):
             rejets.append({"ticker": ticker, "raison": "prix_indisponible"})
+            continue
+        if company.get("stage_label") != "Achat":
+            rejets.append({"ticker": ticker, "raison": "phase_incoherente"})
             continue
         found.append({
             "id": f"{ticker}-{today}",

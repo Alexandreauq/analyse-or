@@ -1265,7 +1265,7 @@ def test_run_batch_rejects_the_entry_on_commission_floor_at_real_undercapitaliza
         "updated": TODAY,
         "index_currency": {"CAC40": "EUR"},
         "companies": [{"ticker": "MC.PA", "index": "CAC40", "score": 55.2,
-                       "current_price": 4.0, "stage_label": None}],
+                       "current_price": 4.0, "stage_label": "Achat"}],
         "roster": ["MC.PA"],
     }
     with open(env["paths"]["indices"], "w", encoding="utf-8") as fh:
@@ -1303,7 +1303,7 @@ def test_run_batch_sizes_the_entry_by_risk_based_budget_not_a_fixed_500(env):
         "updated": TODAY,
         "index_currency": {"CAC40": "EUR"},
         "companies": [{"ticker": "MC.PA", "index": "CAC40", "score": 55.2,
-                       "current_price": 4.0, "stage_label": None}],
+                       "current_price": 4.0, "stage_label": "Achat"}],
         "roster": ["MC.PA"],
     }
     with open(env["paths"]["indices"], "w", encoding="utf-8") as fh:

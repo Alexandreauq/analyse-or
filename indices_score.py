@@ -8133,6 +8133,19 @@ def _weinstein_phase_transition(weekly_closes: pd.Series) -> bool:
 RS_LOOKBACK_WEEKS = 13
 RS_TOP_PERCENTILE = 0.70
 
+# Revue finale de branche, constat I1 (donnees reelles) : price_history.json
+# peut rester plusieurs semaines sans se rafraichir pour un ticker donne
+# (marche non couvert ce run-ci, panne yfinance persistante...) sans que
+# cela leve jamais d'exception plus haut dans le pipeline -- la cloture
+# hebdomadaire la plus recente de ce ticker peut donc etre bien plus
+# vieille que `today`. Sans garde, un tel ticker rebasculerait "Achat"
+# avec un stage_label toujours fige sur ces vieux prix et re-emettrait
+# un signal chaque jour, horodate `today` alors que rien de nouveau ne
+# s'est produit. Au-dela de ce nombre de jours calendaires entre `today`
+# et la derniere cloture hebdomadaire reellement observee, le ticker est
+# exclu de l'emission de signal (voir la boucle finale ci-dessous).
+WEINSTEIN_RS_STALE_PRICE_DAYS = 5
+
 
 def _thirteen_week_return(weekly_closes: pd.Series) -> float | None:
     """Rendement sur les RS_LOOKBACK_WEEKS dernieres semaines de cloture
@@ -8186,8 +8199,44 @@ def compute_weinstein_rs_signal(
     parmi les tickers de `target_markets` (jamais l'univers complet de
     `companies`/`price_history`, voir Decision validee n°2 du spec).
     Degrade toujours vers {"updated": today, "signals": []} ecrit tel
-    quel si l'ecriture echoue -- ne doit jamais faire echouer main()."""
+    quel si l'ecriture echoue -- ne doit jamais faire echouer main().
+
+    Revue finale de branche : deux gardes supplementaires dans la boucle
+    finale ci-dessous (constats I1 et I2, verifies sur donnees reelles) --
+    (I1) un ticker dont la derniere cloture hebdomadaire connue remonte a
+    plus de WEINSTEIN_RS_STALE_PRICE_DAYS jours calendaires avant `today`
+    est exclu, pour ne jamais horodater `today` un signal fonde sur des
+    prix perimes ; (I2) un ticker ayant deja declenche un signal pour une
+    date tombant dans la MEME semaine ISO que `today` (lu dans le fichier
+    `path` existant, AVANT qu'il ne soit reecrit plus bas) n'est pas
+    re-emis -- une bascule de phase hebdomadaire calculee sur une semaine
+    encore incomplete peut changer de valeur plusieurs jours de suite
+    (voir _weinstein_phase_transition) sans qu'il s'agisse d'une
+    nouvelle transition reelle."""
     today = today or datetime.today().strftime("%Y-%m-%d")
+    today_ts = pd.Timestamp(today)
+    current_iso_week = today_ts.isocalendar()[:2]
+
+    try:
+        with open(path, encoding="utf-8") as fh:
+            _previous_payload = json.load(fh)
+    except Exception:
+        _previous_payload = {}
+    if not isinstance(_previous_payload, dict):
+        _previous_payload = {}
+    already_fired_this_week: set[str] = set()
+    for _prev_signal in _previous_payload.get("signals", []):
+        _prev_ticker = _prev_signal.get("ticker")
+        _prev_date = _prev_signal.get("triggered_date")
+        if not _prev_ticker or not _prev_date:
+            continue
+        try:
+            _prev_iso_week = pd.Timestamp(_prev_date).isocalendar()[:2]
+        except Exception:
+            continue
+        if _prev_iso_week == current_iso_week:
+            already_fired_this_week.add(_prev_ticker)
+
     scoped_index_by_ticker = {
         c["ticker"]: c["index"] for c in companies if c.get("index") in target_markets
     }
@@ -8220,6 +8269,10 @@ def compute_weinstein_rs_signal(
 
     signals = []
     for ticker, weekly in weekly_closes_by_ticker.items():
+        if (today_ts - weekly.index[-1]).days > WEINSTEIN_RS_STALE_PRICE_DAYS:
+            continue
+        if ticker in already_fired_this_week:
+            continue
         if not _weinstein_phase_transition(weekly):
             continue
         percentile = percentiles.get(ticker)

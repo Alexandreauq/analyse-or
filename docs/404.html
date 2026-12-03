@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Page introuvable · Nomi</title>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="icon" href="/icons/favicon.ico" sizes="any">
+<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+<style>
+  :root { --bg: #0f1524; --text: #e8ecf5; --muted: #9aa6c4; --gold: #b99a68; --border: #2a3550; }
+  :root[data-theme="light"] { --bg: #fbf2de; --text: #064e3b; --muted: #7c6552; --gold: #8a6d3f; --border: #e6d3a8; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--text); font: 16px/1.55 Inter, system-ui, sans-serif;
+         display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+  main { max-width: 460px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  svg { width: 72px; height: 72px; }
+  h1 { margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 44px; line-height: 1.05; letter-spacing: -0.02em; }
+  p { margin: 0; color: var(--muted); }
+  a { display: inline-flex; align-items: center; min-height: 46px; padding: 0 24px; border-radius: 999px;
+      background: var(--gold); color: var(--bg); font-weight: 600; text-decoration: none; }
+  a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+</style>
+<script>
+  try { if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}
+</script>
+</head>
+<body>
+<main>
+  <svg viewBox="0 0 256 256" aria-hidden="true"><path fill="#b99a68" d="M163.45 43.39 A97.0 97.0 0 1 0 212.61 92.55 L185.21 104.75 A67.0 67.0 0 1 1 151.25 70.79 Z"/><circle cx="181.98" cy="74.02" r="26" fill="#2dd4bf"/></svg>
+  <h1>Page introuvable</h1>
+  <p>Cette adresse ne mène nulle part : le lien est peut-être ancien ou mal recopié.</p>
+  <a href="/">Retour à l’accueil</a>
+</main>
+</body>
+</html>

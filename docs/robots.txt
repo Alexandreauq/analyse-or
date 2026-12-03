@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /superpowers/
+
+# Adresse à remplacer quand le nom de domaine définitif sera branché.
+Sitemap: https://nomi-alpha-henna.vercel.app/sitemap.xml

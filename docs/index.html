@@ -11,15 +11,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" id="themeColorMeta" content="#0a0e1a">
 <meta name="description" content="Nomi : l'IA note chaque jour l'or et plus de 3000 entreprises mondiales, repère les points d'entrée et de sortie, et suit ton portefeuille.">
-<title>Nomi</title>
+<title>Nomi · L'IA qui note l'or et 3000 entreprises chaque jour</title>
+<!-- Adresse du site : à remplacer ici, dans robots.txt et sitemap.xml
+     quand le nom de domaine définitif sera branché. -->
+<link rel="canonical" href="https://nomi-alpha-henna.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nomi">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://nomi-alpha-henna.vercel.app/">
+<meta property="og:title" content="Nomi · L'IA qui note l'or et 3000 entreprises chaque jour">
+<meta property="og:description" content="Scores quotidiens, points d'entrée et suivi de portefeuille, expliqués par une IA.">
+<meta property="og:image" content="https://nomi-alpha-henna.vercel.app/icons/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Nomi, l'IA qui note l'or et plus de 3000 entreprises mondiales">
+<meta name="twitter:card" content="summary_large_image">
+<!-- Vercel Web Analytics : mesure d'audience sans cookie (à activer dans
+     le projet Vercel, onglet Analytics). -->
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
 <link rel="manifest" href="manifest.json">
 <!-- Logo « Orbite & signal » : anneau or (le marché), point turquoise (le
      signal détecté par l'IA). favicon.svg = coupe renforcée pour l'onglet. -->
 <link rel="icon" href="icons/favicon.ico" sizes="any">
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<!-- Polices servies par le site (docs/fonts/) : plus de Google Fonts. -->
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,500;6..72,600&family=Inter:wght@400;500;600;700&display=swap');
 
   /* Thème sombre (par défaut) et clair (data-theme="light" sur <html>,
      posé par le script de bascule) : mêmes noms de variables des deux
@@ -614,6 +635,12 @@
   .home.thinking .home-hero, .home.thinking .home-today, .home.thinking .home-tiles,
   .home.thinking .home-compose { opacity: 0; pointer-events: none; transition: opacity .3s var(--ease); }
   .home.answered .home-today, .home.answered .home-tiles, .home.answered .home-guide { display: none; }
+  /* Liens légaux en bas de l'accueil (accessibles depuis la page
+     principale, pas seulement depuis « Mon compte »). */
+  .home-legal { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; font-size: var(--text-xs); }
+  .home-legal a { color: var(--text-faint); padding: 4px 0; }
+  .home-legal a:hover { color: var(--gold); }
+  .home.thinking .home-legal, .home.answered .home-legal, .home.guide-open .home-legal { display: none; }
 
   /* Desktop au repos : tout le bloc (nom, barre, tuiles) centré dans la
      hauteur sous la barre du haut, espacements et tuiles qui grandissent
@@ -2340,7 +2367,7 @@
   <div class="home-hero">
     <svg class="brand-mark home-mark" viewBox="0 0 256 256" aria-hidden="true"><use href="#logo-mark"/></svg>
     <h1 class="home-wordmark">Nomi</h1>
-    <p class="home-tagline" id="homeTagline">L'IA note chaque jour l'or et des centaines d'entreprises mondiales, repère les points d'entrée et suit ton portefeuille.</p>
+    <p class="home-tagline" id="homeTagline">L'IA note chaque jour l'or et plus de 3&nbsp;000 entreprises mondiales, repère les points d'entrée et suit ton portefeuille.</p>
   </div>
   <div class="home-main">
     <div id="homeSearchPanel" class="home-thread ai-thread" aria-live="polite" hidden></div>
@@ -2378,6 +2405,11 @@
       <div id="homeGuide" class="home-guide" role="listbox" aria-label="Ce que je sais faire"></div>
     </div>
     <div id="homeTiles" class="home-tiles"></div>
+    <nav class="home-legal" aria-label="Informations légales">
+      <a href="legal/mentions-legales.html">Mentions légales</a>
+      <a href="legal/confidentialite.html">Confidentialité</a>
+      <a href="legal/conditions.html">Conditions d’utilisation</a>
+    </nav>
   </div>
   <div id="homeHistoryPanel" class="home-history-panel" hidden>
     <div class="home-history-head">
@@ -2615,9 +2647,7 @@ async function loadPortfolioScreen() {
     // Indices, ce fetch alimente les deux ; s'il l'a déjà fait, on
     // réutilise ce qui est déjà chargé sans re-fetcher.
     try {
-      const res = await fetch('indices.json?t=' + Date.now());
-      if (!res.ok) throw new Error('indices.json introuvable');
-      indicesData = await res.json();
+      await chargerIndicesData();
     } catch (e) {
       content.innerHTML = `<div class="empty">Données indisponibles pour l'instant.<br>${e.message}</div>`;
       return;
@@ -5717,6 +5747,22 @@ commodityDesktopQuery.addEventListener('change', () => {
 const SLIDING_PANES = ['home', 'or', 'indices', 'portefeuille'];
 let indicesLoaded = false;
 let indicesData = null;
+// Un seul téléchargement de indices.json (~7 Mo compressés) partagé par
+// l'accueil, Indices et le Portefeuille. Pas de « ?t= » : Vercel renvoie
+// un ETag, le navigateur revalide sa copie et ne retélécharge le fichier
+// que s'il a changé (304 sinon) — avant, chaque visite le rechargeait en
+// entier, parfois deux fois en parallèle.
+let indicesDataPromise = null;
+function chargerIndicesData() {
+  if (indicesData) return Promise.resolve(indicesData);
+  if (!indicesDataPromise) {
+    indicesDataPromise = fetch('indices.json', { cache: 'no-cache' })
+      .then(res => { if (!res.ok) throw new Error('indices.json introuvable'); return res.json(); })
+      .then(donnees => (indicesData = donnees))
+      .catch(e => { indicesDataPromise = null; throw e; });
+  }
+  return indicesDataPromise;
+}
 let realPortfolioData = null;
 let priceHistoryData = null;
 let dividendHistoryData = null;
@@ -5746,9 +5792,7 @@ let portfolioOrSections = [];
 async function ensureIndicesData() {
   if (indicesData) return;
   try {
-    const res = await fetch('indices.json?t=' + Date.now());
-    if (!res.ok) throw new Error('indices.json introuvable');
-    indicesData = await res.json();
+    await chargerIndicesData();
   } catch (e) {
     console.error('Impossible de charger indices.json pour la recherche', e);
   }
@@ -5798,7 +5842,9 @@ async function loadHomeToday() {
     score, companies, signals: signalSummary, botOr: botStatusData, botActions: ibkr,
     botActionsLabels: IBKR_BOT_STATUS_LABELS,
   });
-  document.getElementById('homeTagline').textContent = homeTagline(companies ? companies.length : null);
+  // Accroche fixe dans le HTML (« plus de 3 000 entreprises ») : la
+  // réécrire ici, une fois indices.json arrivé, repoussait le plus grand
+  // affichage de la page (LCP) à la fin du téléchargement.
   document.getElementById('homeTiles').innerHTML = items.map(i => `
     <a class="home-tile" href="${i.href}">
       <span class="home-tile-key">${escHtml(i.label)}</span>
@@ -6668,9 +6714,7 @@ async function loadIndices(ticker, view, tickers) {
   const content = document.getElementById('indicesContent');
   if (!indicesData) {
     try {
-      const res = await fetch('indices.json?t=' + Date.now());
-      if (!res.ok) throw new Error('indices.json introuvable');
-      indicesData = await res.json();
+      await chargerIndicesData();
     } catch (e) {
       content.innerHTML = `<div class="empty">Données indisponibles pour l'instant.<br>${e.message}</div>`;
       return;

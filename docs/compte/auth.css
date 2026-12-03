@@ -121,6 +121,9 @@
 }
 .compte-actions { margin: var(--space-3) 0 0; text-align: right; }
 .compte-bascule { margin: var(--space-4) 0 0; color: var(--muted); font-size: var(--text-sm); text-align: center; }
+.compte-mentions { margin: var(--space-3) 0 0; color: var(--text-faint); font-size: var(--text-xs); line-height: var(--lh-normal); text-align: center; }
+.compte-lien-legal { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+.compte-lien-legal:hover { color: var(--gold); }
 
 .compte-separateur {
   display: flex; align-items: center; gap: var(--space-3); margin: var(--space-4) 0;

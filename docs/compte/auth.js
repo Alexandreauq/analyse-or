@@ -283,10 +283,18 @@
         'Ouvre le lien qu’il contient pour activer les alertes et l’assistant IA.');
     });
     form.insertBefore(blocPiege, form.firstChild);
+    const lienLegal = (texte, href) => el('a', { href, target: '_blank', rel: 'noopener', class: 'compte-lien-legal', text: texte });
     afficher('Créer un compte', [
       boutonGoogle(),
       separateur(),
       form,
+      el('p', { class: 'compte-mentions' }, [
+        'En créant un compte, avec ton e-mail ou avec Google, tu acceptes les ',
+        lienLegal('conditions d’utilisation', 'legal/conditions.html'),
+        ' et la ',
+        lienLegal('politique de confidentialité', 'legal/confidentialite.html'),
+        '.',
+      ]),
       el('p', { class: 'compte-bascule' }, ['Déjà un compte ? ', lienMode('Se connecter', 'connexion')]),
     ]);
   }

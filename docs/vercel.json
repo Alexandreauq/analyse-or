@@ -2,6 +2,18 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "routes": [
     {
+      "src": "/(.*)",
+      "headers": {
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "X-Frame-Options": "SAMEORIGIN",
+        "Permissions-Policy": "camera=(), geolocation=(), payment=(), microphone=(self)"
+      },
+      "continue": true
+    },
+    { "src": "/superpowers/.*", "status": 404, "dest": "/404.html" },
+    { "src": "/.*\\.test\\.js", "status": 404, "dest": "/404.html" },
+    {
       "src": "/api/compte/(.*)",
       "dest": "https://nomi.goldbot.fr:8447/$1",
       "transforms": [
@@ -14,7 +26,8 @@
         }
       ]
     },
-    { "handle": "filesystem" }
+    { "handle": "filesystem" },
+    { "src": "/.*", "status": 404, "dest": "/404.html" }
   ],
   "crons": [
     { "path": "/api/cron/indices-legacy", "schedule": "17 5 * * *" },

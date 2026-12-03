@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Adresse à remplacer quand le nom de domaine définitif sera branché.
+     Les vues du site (#indices, #portefeuille…) sont des ancres de la même
+     page : seule l'adresse principale et les pages légales sont listées. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://nomi-alpha-henna.vercel.app/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>
+  <url><loc>https://nomi-alpha-henna.vercel.app/legal/mentions-legales.html</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
+  <url><loc>https://nomi-alpha-henna.vercel.app/legal/confidentialite.html</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
+  <url><loc>https://nomi-alpha-henna.vercel.app/legal/conditions.html</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
+</urlset>

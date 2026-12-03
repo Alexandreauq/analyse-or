@@ -193,5 +193,10 @@
     "date": "2026-12-01",
     "composite": -17.9,
     "cftc_percentile": 1.9230769230769231
+  },
+  {
+    "date": "2026-12-03",
+    "composite": -28.2,
+    "cftc_percentile": 1.9230769230769231
   }
 ]

@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-02",
+  "date": "2026-12-03",
   "commodity": "gaz",
   "label": "Gaz naturel",
-  "composite_score": 31.1,
-  "interpretation": "Favorable — en attente d'un déclencheur technique",
+  "composite_score": 6.3,
+  "interpretation": "Neutre — pas d'action",
   "cftc_percentile": 0.641025641025641,
   "factors": [
     {
@@ -14,21 +14,21 @@
     },
     {
       "name": "Saisonnalité (Henry Hub)",
-      "score": -2.5789473684210584,
+      "score": -10,
       "weight": 0.3333333333333333,
-      "raw_value": "3.30 $/MMBtu (moyenne saisonnière du mois : 3.43 $/MMBtu)"
+      "raw_value": "3.14 $/MMBtu (moyenne saisonnière du mois : 3.82 $/MMBtu)"
     },
     {
       "name": "Dynamique récente",
       "score": 10.0,
       "weight": 0.26666666666666666,
-      "raw_value": "+18.6% vs MM200"
+      "raw_value": "+17.4% vs MM200"
     },
     {
       "name": "Dollar (DXY)",
       "score": -10,
       "weight": 0.13333333333333333,
-      "raw_value": "104.71 (il y a 2 mois : 101.93)"
+      "raw_value": "105.09 (il y a 2 mois : 102.17)"
     },
     {
       "name": "Stocks EIA",
@@ -38,9 +38,9 @@
     }
   ],
   "technical": {
-    "note": "Cours au-dessus de la MM200 (+18.6%) — tendance haussière",
-    "spot": 3.5269999504089355,
-    "ma200": 2.972869998216629,
+    "note": "Cours au-dessus de la MM200 (+17.4%) — tendance haussière",
+    "spot": 3.493000030517578,
+    "ma200": 2.975404999256134,
     "unite": "$ / MMBtu"
   },
   "calendar": [
@@ -88,28 +88,10 @@
   "alerts": [],
   "news": [
     {
-      "title": "Les contrats à terme sur le gaz naturel américain reculent en raison des prévisions annonçant la persistance d - Boursorama",
-      "date": "2026-11-30",
-      "link": "https://news.google.com/rss/articles/CBMirgJBVV95cUxNMU5qc0FhYXJsd0ktVDJOSS1PMmJ2a1ZXNVh0NVp1cUxrNTJUMWZvcVo4RVRmeGc3cUQ3Y2FDN0hSanROSnVzdExXcXVjaUduWl8xQjV0TEZuYjg3bWJoMEVyZzFPWlV2Z091Z29aNllFTE55UmFnTmJUTFk1V2NtY0FiTko4WjlrWVpDYTdWT0E1UjJaemJfa3VSLVp4X2h2LS1WV0JXbmFLSlpjZFEwZTVGYmJKVFJGa0pQV2UwR3VKQUhDbzBlczBrbkYtWEZPcW1RWXhXc083T2hjcmVyMmo1ZHBhX3ZucVJqU2hxOHZReDN5NmxwSGdmb1FjSUpxZnNEeFY5TXJUTEhoS3g3N2tMTzYyZnJEZTJ6aTQtSmtyZGFDT294Wm1hU21Rd9IBswJBVV95cUxNaFd6SmtKREE1cnhxT09wTkZEbzBiVURkaHZmT2RzYXFRS0JKYkRac01lbWRWdUh6TjdKTjk0clcxT3VGblh3Q282V0dIU1ljYmRLMExtZ3AzTEtKdWhOY2l4S0NsbTFfZlhHNFJsX0NtMzZwRDF5R1dhUGtqWjRHRXpVTzkyeVR0MkFuV0w2NlBSSHNxYUJpY2J0RU1RcHBWMVpuTG5rSmhoT2xMUkFIY3diZ3dMeXlkX0ZHMmp6dTVUdGRBMlhZUTBfblI5WGFpRDF5VmNjYnJjaW53akx6VzJDdWNxVmdCUFlkM25wMnd2dGw4QXptdXFjYWVNVkJTY21KeERJbkN6a0ZWb0Vva1QwS05iZzgwSTRQZGhkWEQyem5Qc1IwMHZOT2R1eXhKWEc0?oc=5",
-      "source": "Boursorama",
-      "summary": "",
-      "sentiment": 0,
-      "importance": "mineure"
-    },
-    {
-      "title": "Prix du gaz : le gaz naturel recule de 2,5 % face à la douceur - XTB.com",
-      "date": "2026-11-30",
-      "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxNNTlDUXNiem9TVUlWZFJzZ1VnSE5qZ0VmdkxValBpTnVIT1Qtbnl3SEdaZ0pNUkNVM21sX3hySmIzd2FJdEF4MDA0NzUtd05TVzhsYmN5QVExTlFsREdFYWtLWlZUdWh6N01LRk9jTG5JYk4yczFFZ040WU95UHNrNHV1U3pkeVE?oc=5",
-      "source": "XTB.com",
-      "summary": "",
-      "sentiment": 0,
-      "importance": "mineure"
-    },
-    {
-      "title": "Targa Kinetik : 13,3 milliards pour capter le gaz du Permien - business-times.fr",
-      "date": "2026-12-01",
-      "link": "https://news.google.com/rss/articles/CBMib0FVX3lxTE5UYkFpMHRUTUUtUEs5T29DZU1NQ1dDbTNDUWJ6b01ZNkpDQ2hxYWVGN2VNTmxnRFZvYXdoTTBJNFVSeFZQb1hXQkJSTXBVYWpSc1F5blg4Qll6MzZtQWhFS0FVZXU0NnpaLV8yZmZFbw?oc=5",
-      "source": "business-times.fr",
+      "title": "Les prix du gaz risquent de grimper: non seulement les réserves sont \"dangereusement basses\" mais elles se vident au rythme le plus rapide depuis dix ans - BFM",
+      "date": "2026-12-02",
+      "link": "https://news.google.com/rss/articles/CBMixAJBVV95cUxNTDZSVVNnMHlqd0Znam1DNnFFSEZ3azRIb0IzdVpEazFXYTFCNjl5TnFsU0MzQnFVZ0xVZTA3eXluS2JieVhsNkFfSGtWbmtXZXdrWHJNZVBnd0tzbGFmR3ZLc3pUeEVOZHoyQTE1U01mVjhIQkNadjA2NmlESjFyNjM0dFZaaDliRlpvZG0wc3hMRXlPZGNCZG1zWUVYXy12WnNpaUVVR2ZDaWZEcWxCYnhiaEhYUFVDcXpsYW9mN2Z0QXZUOUVRMFlBaU9oY2YycHd1LWF4R3V5NWpHVXpPNlNSbVdDOFZXRmZzVVJ2bnpieURtaldLb1Q4dzBrWDNxMEhzLVJrX3RJbmJ3RzFHRV8wOWh6STE4M2pBb0JwZXVoT2pGeGpwaWpoaFpxMWlqeERrd3l2REc5WGNiaExEcmRTbUg?oc=5",
+      "source": "BFM",
       "summary": "",
       "sentiment": 0,
       "importance": "mineure"
@@ -124,28 +106,36 @@
       "importance": "mineure"
     },
     {
-      "title": "Ce qui change en France au 1er décembre 2026 : hausse du Smic, augmentation du gaz, nouvelles heures creuses… Ce qu'il faut retenir - Europe 1",
-      "date": "2026-12-01",
-      "link": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxQbHVTanhLb0hsczI1T1FrY3BNUXhtVElpNmhNLTJ5dkc2UmFkREQwX1ZoYmRETFlNbGNpMkwzZm9LSTFYa01uTUN6bUtEc2tUMDVkMXF3dGRSb1J6bnlQR2U3QkNtSGJXcTB5bG5fNmJCMHNuaXBMQmhLa0tXMXB1eHdFaUpibUdHOV9BLWxuTXBYZWZUTXhJSzg2ZVk4UE0wMnM0Q19pUENubnFtSnpWXzVfbUozTV95ektPRDhSZTJEUlZLQzJTRERzcVNmdlhieDZEcUxURk04clplNWMwOGdxVkZUdm50Nm1XNTBUMWVXYWdBUDNn?oc=5",
-      "source": "Europe 1",
+      "title": "Les contrats à terme sur le gaz naturel américain reculent en raison des prévisions annonçant la persistance d - Boursorama",
+      "date": "2026-11-30",
+      "link": "https://news.google.com/rss/articles/CBMirgJBVV95cUxNMU5qc0FhYXJsd0ktVDJOSS1PMmJ2a1ZXNVh0NVp1cUxrNTJUMWZvcVo4RVRmeGc3cUQ3Y2FDN0hSanROSnVzdExXcXVjaUduWl8xQjV0TEZuYjg3bWJoMEVyZzFPWlV2Z091Z29aNllFTE55UmFnTmJUTFk1V2NtY0FiTko4WjlrWVpDYTdWT0E1UjJaemJfa3VSLVp4X2h2LS1WV0JXbmFLSlpjZFEwZTVGYmJKVFJGa0pQV2UwR3VKQUhDbzBlczBrbkYtWEZPcW1RWXhXc083T2hjcmVyMmo1ZHBhX3ZucVJqU2hxOHZReDN5NmxwSGdmb1FjSUpxZnNEeFY5TXJUTEhoS3g3N2tMTzYyZnJEZTJ6aTQtSmtyZGFDT294Wm1hU21Rd9IBswJBVV95cUxNaFd6SmtKREE1cnhxT09wTkZEbzBiVURkaHZmT2RzYXFRS0JKYkRac01lbWRWdUh6TjdKTjk0clcxT3VGblh3Q282V0dIU1ljYmRLMExtZ3AzTEtKdWhOY2l4S0NsbTFfZlhHNFJsX0NtMzZwRDF5R1dhUGtqWjRHRXpVTzkyeVR0MkFuV0w2NlBSSHNxYUJpY2J0RU1RcHBWMVpuTG5rSmhoT2xMUkFIY3diZ3dMeXlkX0ZHMmp6dTVUdGRBMlhZUTBfblI5WGFpRDF5VmNjYnJjaW53akx6VzJDdWNxVmdCUFlkM25wMnd2dGw4QXptdXFjYWVNVkJTY21KeERJbkN6a0ZWb0Vva1QwS05iZzgwSTRQZGhkWEQyem5Qc1IwMHZOT2R1eXhKWEc0?oc=5",
+      "source": "Boursorama",
+      "summary": "",
+      "sentiment": 0,
+      "importance": "mineure"
+    },
+    {
+      "title": "Décembre 2026 : augmentation de 5,8% TTC du prix repère du gaz - énergie-info",
+      "date": "2026-11-10",
+      "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQMTFVdGFfYXFFeEdJajcxeFNjUVF0amFaYWZ6VzZEVk5DNy0xOEJPbGpjYzBDN1FuUlNMYWF5UldiUnBlMUwzeTRfeFNlNWVIU1dydnVldGJkVy15aVlhWWpOYnBrTkVwc1BSUW1RczY3Q3BxYkc1Q0FpN2MwYS1TVlNqTmEwWm45VzRZSDIzcEM?oc=5",
+      "source": "énergie-info",
+      "summary": "",
+      "sentiment": 0,
+      "importance": "mineure"
+    },
+    {
+      "title": "Prix du gaz en France - Connaissance des Énergies",
+      "date": "2026-09-11",
+      "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxNU1BaN0ppb2x6VlZTNGVyWG5ucTJWR3VmWWNqUDRReVdLTG43RFowVU9qam5pb2FQVWJrS2p5eWdXaURXVjFXeEFDZUxsWmlSZHBJcEhaNDdGdWh0eTE4WUVZRTlseEdKNkliQ3hhb0tmZjVZQ3pZQm4xWnVuQy1YY1VRQWFTaDhDWWduVm5XOXUxWW13N0dFNGFGQjJsZw?oc=5",
+      "source": "Connaissance des Énergies",
       "summary": "",
       "sentiment": 0,
       "importance": "mineure"
     }
   ],
-  "analysis_html": "<h3>Contexte récent</h3><p>Le gaz naturel américain (Henry Hub) s'établit à <strong>3,30 $/MMBtu</strong>, légèrement sous sa moyenne saisonnière du mois (3,43 $/MMBtu, soit un écart d'environ -4 %). Les dernières séances sont marquées par un repli lié aux prévisions météorologiques de douceur. Malgré ce recul, le prix reste nettement au-dessus de sa tendance de long terme, à <strong>+15,5 % par rapport à sa moyenne mobile 200 jours</strong>.</p><h3>Facteurs déterminants</h3><ul><li><strong>Positionnement CFTC (score +9,9, poids 27 %)</strong> : la position nette des investisseurs non commerciaux est fortement vendeuse (<strong>-240 300 contrats</strong>) et se situe au <strong>1er percentile sur 3 ans</strong>, un niveau extrême. Ce facteur est interprété de manière contrariante. Un positionnement vendeur aussi concentré accroît le potentiel de rachats de positions courtes si les fondamentaux ou la météo venaient à surprendre, d'où une contribution nettement positive au score.</li><li><strong>Dynamique récente (score +10,0, poids 27 %)</strong> : avec un prix supérieur de 15,5 % à sa MM200, la tendance de fond reste haussière. Le facteur atteint son maximum et constitue, avec le positionnement, l'un des deux principaux soutiens du score.</li><li><strong>Dollar (score -10,0, poids 13 %)</strong> : le DXY est passé de 102,10 à <strong>104,21</strong> en deux mois (environ +2 %). Un dollar plus fort pèse généralement sur les matières premières libellées en dollars. Ce facteur est au plus bas de son échelle, mais son poids limité en réduit l'impact.</li><li><strong>Saisonnalité (score -2,6, poids 33 %)</strong> : c'est le facteur le plus pondéré, mais son signal reste modérément négatif. Le prix évolue légèrement sous sa norme saisonnière, sans écart marqué, ce qui limite son influence effective sur le score.</li><li><strong>Stocks EIA (indisponible, poids 0 %)</strong> : faute de clé API configurée, les données de stockage ne sont pas intégrées. Il s'agit d'une lacune notable pour le gaz naturel, dont le prix est très sensible aux niveaux de stocks en période de soutirage hivernal.</li></ul><p>Au total, les contributions positives du positionnement et de la dynamique l'emportent sur le frein du dollar et sur le léger signal saisonnier négatif. L'équilibre d'ensemble est donc favorable.</p><h3>Actualités à retenir</h3><p>Aucune actualité classée notable ou majeure n'est recensée sur la période. Toutes les informations disponibles sont jugées <strong>mineures</strong>. Quelques éléments de contexte méritent toutefois d'être relevés :</p><ul><li>Le recul des contrats à terme américains (environ -2,5 %), attribué à la <strong>douceur des températures</strong>, est cohérent avec un prix légèrement inférieur à sa moyenne saisonnière. Il explique en partie le signal saisonnier négatif.</li><li>L'investissement de <strong>13,3 milliards</strong> de Targa et Kinetik pour capter le gaz du Permien relève de l'offre à moyen et long terme. Il n'a pas d'effet direct sur les facteurs du score actuel.</li><li>La hausse de <strong>5,8 %</strong> du prix repère de vente de gaz en France en décembre concerne le marché de détail français. Elle n'est pas directement liée à l'évolution du Henry Hub.</li></ul><h3>Synthèse</h3><p>Le score composite du gaz naturel ressort globalement positif. Il est porté principalement par un <strong>positionnement spéculatif vendeur à un niveau extrême</strong>, lu comme un signal contrariant, et par une <strong>dynamique de moyen terme toujours haussière</strong>. Ces soutiens sont partiellement compensés par la <strong>vigueur récente du dollar</strong> et par un prix légèrement sous sa norme saisonnière, dans un contexte de météo douce qui pèse sur le court terme. Les actualités récentes, toutes mineures, ne modifient pas sensiblement ce tableau. L'absence des données de stocks EIA constitue une limite importante de l'analyse, ce facteur étant habituellement déterminant pour le gaz naturel en saison hivernale.</p>",
+  "analysis_html": "<h3>Contexte récent</h3><p>Le gaz naturel américain (Henry Hub) cote <strong>3,14 $/MMBtu</strong>, sous sa moyenne saisonnière du mois (<strong>3,82 $/MMBtu</strong>). Il reste toutefois nettement au-dessus de sa tendance de long terme (<strong>+17,4 % par rapport à la moyenne mobile 200 jours</strong>). Le marché combine donc une dynamique haussière de fond et un niveau de prix inférieur à la norme saisonnière, sur fond de dollar en appréciation.</p><h3>Facteurs déterminants</h3><p>Pondéré, le score composite ressort à environ <strong>+0,8</strong>, soit une lecture <strong>quasi neutre</strong>. Deux facteurs favorables et deux défavorables se compensent presque.</p><ul><li><strong>Saisonnalité (poids 33 %, score -10,0, contribution d'environ -3,3)</strong> : c'est le facteur le plus lourd. Le prix spot est inférieur d'environ 18 % à la moyenne habituelle du mois. Cet écart traduit une faiblesse relative par rapport au comportement saisonnier typique et pèse au maximum sur le score.</li><li><strong>Dynamique récente (poids 27 %, score +10,0, contribution d'environ +2,7)</strong> : l'écart de +17,4 % au-dessus de la MM200 signale une tendance haussière installée. Ce facteur compense presque entièrement l'effet négatif de la saisonnalité.</li><li><strong>Positionnement CFTC (poids 27 %, score +9,9, contribution d'environ +2,7)</strong> : la position nette des spéculateurs est fortement vendeuse (<strong>-240 300 contrats</strong>), au <strong>1er percentile sur 3 ans</strong>. Ce niveau extrême est interprété de façon contrariante : un positionnement aussi déséquilibré augmente le potentiel de rachats de positions courtes, d'où un score nettement positif.</li><li><strong>Dollar DXY (poids 13 %, score -10,0, contribution d'environ -1,3)</strong> : l'indice est passé de 102,17 à <strong>105,09</strong> en deux mois. Un dollar plus fort est généralement défavorable aux matières premières libellées en dollars, d'où une contribution négative, mais limitée par son poids.</li><li><strong>Stocks EIA (poids 0 %)</strong> : la donnée est indisponible faute de clé API configurée. Le score ne reflète donc pas l'état des stocks américains, un élément pourtant central pour le gaz naturel. C'est une limite notable de la lecture actuelle.</li></ul><h3>Actualités à retenir</h3><p>Toutes les actualités récentes sont classées <strong>mineures</strong>. Aucune ne constitue un événement notable ou majeur susceptible de modifier sensiblement le score.</p><ul><li>L'article de <strong>BFM</strong> évoque des réserves « dangereusement basses » qui se videraient au rythme le plus rapide depuis dix ans. Le thème est haussier, mais il n'est pas précisé s'il s'agit des stocks européens ou américains. Faute de donnée EIA intégrée, il ne peut pas être rapproché du facteur stocks du score.</li><li>La dépêche <strong>Boursorama</strong> sur le recul des contrats à terme américains, lié à des prévisions de persistance de certaines conditions, est cohérente avec un prix inférieur à sa moyenne saisonnière. Elle rejoint donc la lecture négative du facteur saisonnalité.</li><li>Les informations sur la hausse de <strong>5,8 % TTC du prix repère de vente du gaz en France</strong> en décembre (Service Public, énergie-info), ainsi que l'article de Connaissance des Énergies, concernent le marché de détail français. Elles n'ont pas de lien direct avec le Henry Hub ni avec les facteurs du score.</li></ul><h3>Synthèse</h3><p>Le score composite du gaz naturel est <strong>proche de la neutralité (environ +0,8)</strong>. D'un côté, une dynamique de prix haussière et un positionnement spéculatif vendeur à un niveau extrême, lu de façon contrariante. De l'autre, un prix inférieur à sa norme saisonnière et un dollar en hausse. Les actualités, toutes mineures, ne modifient pas cet équilibre. Elles signalent au plus des thèmes de tension sur les réserves et de faiblesse ponctuelle des contrats américains. L'absence de la donnée sur les stocks EIA limite la portée de cette lecture pour une matière première où ce facteur est habituellement déterminant.</p>",
   "news_classifications": {
-    "https://news.google.com/rss/articles/CBMirgJBVV95cUxNMU5qc0FhYXJsd0ktVDJOSS1PMmJ2a1ZXNVh0NVp1cUxrNTJUMWZvcVo4RVRmeGc3cUQ3Y2FDN0hSanROSnVzdExXcXVjaUduWl8xQjV0TEZuYjg3bWJoMEVyZzFPWlV2Z091Z29aNllFTE55UmFnTmJUTFk1V2NtY0FiTko4WjlrWVpDYTdWT0E1UjJaemJfa3VSLVp4X2h2LS1WV0JXbmFLSlpjZFEwZTVGYmJKVFJGa0pQV2UwR3VKQUhDbzBlczBrbkYtWEZPcW1RWXhXc083T2hjcmVyMmo1ZHBhX3ZucVJqU2hxOHZReDN5NmxwSGdmb1FjSUpxZnNEeFY5TXJUTEhoS3g3N2tMTzYyZnJEZTJ6aTQtSmtyZGFDT294Wm1hU21Rd9IBswJBVV95cUxNaFd6SmtKREE1cnhxT09wTkZEbzBiVURkaHZmT2RzYXFRS0JKYkRac01lbWRWdUh6TjdKTjk0clcxT3VGblh3Q282V0dIU1ljYmRLMExtZ3AzTEtKdWhOY2l4S0NsbTFfZlhHNFJsX0NtMzZwRDF5R1dhUGtqWjRHRXpVTzkyeVR0MkFuV0w2NlBSSHNxYUJpY2J0RU1RcHBWMVpuTG5rSmhoT2xMUkFIY3diZ3dMeXlkX0ZHMmp6dTVUdGRBMlhZUTBfblI5WGFpRDF5VmNjYnJjaW53akx6VzJDdWNxVmdCUFlkM25wMnd2dGw4QXptdXFjYWVNVkJTY21KeERJbkN6a0ZWb0Vva1QwS05iZzgwSTRQZGhkWEQyem5Qc1IwMHZOT2R1eXhKWEc0?oc=5": {
-      "summary": "",
-      "sentiment": 0,
-      "importance": "mineure"
-    },
-    "https://news.google.com/rss/articles/CBMihwFBVV95cUxNNTlDUXNiem9TVUlWZFJzZ1VnSE5qZ0VmdkxValBpTnVIT1Qtbnl3SEdaZ0pNUkNVM21sX3hySmIzd2FJdEF4MDA0NzUtd05TVzhsYmN5QVExTlFsREdFYWtLWlZUdWh6N01LRk9jTG5JYk4yczFFZ040WU95UHNrNHV1U3pkeVE?oc=5": {
-      "summary": "",
-      "sentiment": 0,
-      "importance": "mineure"
-    },
-    "https://news.google.com/rss/articles/CBMib0FVX3lxTE5UYkFpMHRUTUUtUEs5T29DZU1NQ1dDbTNDUWJ6b01ZNkpDQ2hxYWVGN2VNTmxnRFZvYXdoTTBJNFVSeFZQb1hXQkJSTXBVYWpSc1F5blg4Qll6MzZtQWhFS0FVZXU0NnpaLV8yZmZFbw?oc=5": {
+    "https://news.google.com/rss/articles/CBMixAJBVV95cUxNTDZSVVNnMHlqd0Znam1DNnFFSEZ3azRIb0IzdVpEazFXYTFCNjl5TnFsU0MzQnFVZ0xVZTA3eXluS2JieVhsNkFfSGtWbmtXZXdrWHJNZVBnd0tzbGFmR3ZLc3pUeEVOZHoyQTE1U01mVjhIQkNadjA2NmlESjFyNjM0dFZaaDliRlpvZG0wc3hMRXlPZGNCZG1zWUVYXy12WnNpaUVVR2ZDaWZEcWxCYnhiaEhYUFVDcXpsYW9mN2Z0QXZUOUVRMFlBaU9oY2YycHd1LWF4R3V5NWpHVXpPNlNSbVdDOFZXRmZzVVJ2bnpieURtaldLb1Q4dzBrWDNxMEhzLVJrX3RJbmJ3RzFHRV8wOWh6STE4M2pBb0JwZXVoT2pGeGpwaWpoaFpxMWlqeERrd3l2REc5WGNiaExEcmRTbUg?oc=5": {
       "summary": "",
       "sentiment": 0,
       "importance": "mineure"
@@ -155,7 +145,17 @@
       "sentiment": 0,
       "importance": "mineure"
     },
-    "https://news.google.com/rss/articles/CBMi9wFBVV95cUxQbHVTanhLb0hsczI1T1FrY3BNUXhtVElpNmhNLTJ5dkc2UmFkREQwX1ZoYmRETFlNbGNpMkwzZm9LSTFYa01uTUN6bUtEc2tUMDVkMXF3dGRSb1J6bnlQR2U3QkNtSGJXcTB5bG5fNmJCMHNuaXBMQmhLa0tXMXB1eHdFaUpibUdHOV9BLWxuTXBYZWZUTXhJSzg2ZVk4UE0wMnM0Q19pUENubnFtSnpWXzVfbUozTV95ektPRDhSZTJEUlZLQzJTRERzcVNmdlhieDZEcUxURk04clplNWMwOGdxVkZUdm50Nm1XNTBUMWVXYWdBUDNn?oc=5": {
+    "https://news.google.com/rss/articles/CBMirgJBVV95cUxNMU5qc0FhYXJsd0ktVDJOSS1PMmJ2a1ZXNVh0NVp1cUxrNTJUMWZvcVo4RVRmeGc3cUQ3Y2FDN0hSanROSnVzdExXcXVjaUduWl8xQjV0TEZuYjg3bWJoMEVyZzFPWlV2Z091Z29aNllFTE55UmFnTmJUTFk1V2NtY0FiTko4WjlrWVpDYTdWT0E1UjJaemJfa3VSLVp4X2h2LS1WV0JXbmFLSlpjZFEwZTVGYmJKVFJGa0pQV2UwR3VKQUhDbzBlczBrbkYtWEZPcW1RWXhXc083T2hjcmVyMmo1ZHBhX3ZucVJqU2hxOHZReDN5NmxwSGdmb1FjSUpxZnNEeFY5TXJUTEhoS3g3N2tMTzYyZnJEZTJ6aTQtSmtyZGFDT294Wm1hU21Rd9IBswJBVV95cUxNaFd6SmtKREE1cnhxT09wTkZEbzBiVURkaHZmT2RzYXFRS0JKYkRac01lbWRWdUh6TjdKTjk0clcxT3VGblh3Q282V0dIU1ljYmRLMExtZ3AzTEtKdWhOY2l4S0NsbTFfZlhHNFJsX0NtMzZwRDF5R1dhUGtqWjRHRXpVTzkyeVR0MkFuV0w2NlBSSHNxYUJpY2J0RU1RcHBWMVpuTG5rSmhoT2xMUkFIY3diZ3dMeXlkX0ZHMmp6dTVUdGRBMlhZUTBfblI5WGFpRDF5VmNjYnJjaW53akx6VzJDdWNxVmdCUFlkM25wMnd2dGw4QXptdXFjYWVNVkJTY21KeERJbkN6a0ZWb0Vva1QwS05iZzgwSTRQZGhkWEQyem5Qc1IwMHZOT2R1eXhKWEc0?oc=5": {
+      "summary": "",
+      "sentiment": 0,
+      "importance": "mineure"
+    },
+    "https://news.google.com/rss/articles/CBMikAFBVV95cUxQMTFVdGFfYXFFeEdJajcxeFNjUVF0amFaYWZ6VzZEVk5DNy0xOEJPbGpjYzBDN1FuUlNMYWF5UldiUnBlMUwzeTRfeFNlNWVIU1dydnVldGJkVy15aVlhWWpOYnBrTkVwc1BSUW1RczY3Q3BxYkc1Q0FpN2MwYS1TVlNqTmEwWm45VzRZSDIzcEM?oc=5": {
+      "summary": "",
+      "sentiment": 0,
+      "importance": "mineure"
+    },
+    "https://news.google.com/rss/articles/CBMingFBVV95cUxNU1BaN0ppb2x6VlZTNGVyWG5ucTJWR3VmWWNqUDRReVdLTG43RFowVU9qam5pb2FQVWJrS2p5eWdXaURXVjFXeEFDZUxsWmlSZHBJcEhaNDdGdWh0eTE4WUVZRTlseEdKNkliQ3hhb0tmZjVZQ3pZQm4xWnVuQy1YY1VRQWFTaDhDWWduVm5XOXUxWW13N0dFNGFGQjJsZw?oc=5": {
       "summary": "",
       "sentiment": 0,
       "importance": "mineure"

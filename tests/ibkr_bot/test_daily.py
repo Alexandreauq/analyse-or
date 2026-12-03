@@ -101,11 +101,21 @@ INDICES = {
     "index_currency": {"CAC40": "EUR", "DAX": "EUR", "NASDAQ": "USD",
                        "DOW": "USD", "FTSE": "GBP", "SMI": "CHF",
                        "IBEX35": "EUR", "FTSEMIB": "EUR"},
+    # stage_label="Achat" (Tache 5, 2026-12-03) : docs/indices.json porte
+    # toujours ce champ en production (indices_score.py le pose a
+    # "Neutre" par defaut, "Achat" en phase 2) -- le fixer ici a "Achat"
+    # reproduit une position qui reste en phase d'achat, pour ne pas
+    # declencher une sortie fin_de_phase_achat non voulue dans les tests
+    # ecrits avant ce correctif.
     "companies": [
-        {"ticker": "MC.PA", "index": "CAC40", "score": 55.2, "current_price": 90.0},
-        {"ticker": "ADBE", "index": "NASDAQ", "score": 40.0, "current_price": 400.0},
-        {"ticker": "SAP.DE", "index": "DAX", "score": 10.0, "current_price": 100.0},
-        {"ticker": "III.L", "index": "FTSE", "score": 30.0, "current_price": 2.95},
+        {"ticker": "MC.PA", "index": "CAC40", "score": 55.2, "current_price": 90.0,
+         "stage_label": "Achat"},
+        {"ticker": "ADBE", "index": "NASDAQ", "score": 40.0, "current_price": 400.0,
+         "stage_label": "Achat"},
+        {"ticker": "SAP.DE", "index": "DAX", "score": 10.0, "current_price": 100.0,
+         "stage_label": "Achat"},
+        {"ticker": "III.L", "index": "FTSE", "score": 30.0, "current_price": 2.95,
+         "stage_label": "Achat"},
     ],
     # Roster statique (audit final 2026-10-02, critique n°1) : par defaut
     # identique aux tickers de "companies" pour preserver le comportement
@@ -1061,7 +1071,8 @@ def _ajouter_societes_au_roster(env, tickers, current_price=10.0):
     with open(env["paths"]["indices"], encoding="utf-8") as fh:
         indices = json.load(fh)
     indices["companies"] = indices["companies"] + [
-        {"ticker": t, "index": "CAC40", "score": 0.0, "current_price": current_price}
+        {"ticker": t, "index": "CAC40", "score": 0.0, "current_price": current_price,
+         "stage_label": "Achat"}
         for t in tickers
     ]
     indices["roster"] = indices.get("roster", []) + list(tickers)
@@ -1831,7 +1842,8 @@ def test_a_malformed_position_does_not_crash_the_whole_batch(env):
     _positions_locales(env, [POSITION_MC, cassee])
 
     indices_augmentes = {**INDICES, "companies": INDICES["companies"] + [
-        {"ticker": "CASSE.PA", "index": "CAC40", "score": 20.0, "current_price": 250.0}]}
+        {"ticker": "CASSE.PA", "index": "CAC40", "score": 20.0, "current_price": 250.0,
+         "stage_label": "Achat"}]}
     with open(env["paths"]["indices"], "w", encoding="utf-8") as fh:
         json.dump(indices_augmentes, fh)
 

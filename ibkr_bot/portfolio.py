@@ -289,7 +289,7 @@ def exit_reason(position: dict, company: dict | None, today: str,
     condition n'est remplie.
 
     ORDRE DE PRIORITE STRICT, premiere condition remplie gagne (spec
-    3.6) : ticker_retire_indice -> stop_loss -> objectif_atteint ->
+    3.6) : ticker_retire_indice -> stop_loss -> fin_de_phase_achat ->
     delai_max.
 
     Une position dont le ticker a disparu des donnees du jour, ou dont
@@ -322,8 +322,8 @@ def exit_reason(position: dict, company: dict | None, today: str,
 
     if current_price <= prix_reference * (1 + STOP_LOSS_PCT / 100):
         return "stop_loss"
-    if current_price >= position["target_exit_price"]:
-        return "objectif_atteint"
+    if company.get("stage_label") != "Achat":
+        return "fin_de_phase_achat"
     today_date = datetime.strptime(today, "%Y-%m-%d").date()
     if today_date >= datetime.strptime(position["date_limite"], "%Y-%m-%d").date():
         return "delai_max"

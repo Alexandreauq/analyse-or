@@ -10466,23 +10466,46 @@ def test_compute_weinstein_rs_signal_does_not_refire_same_iso_week(tmp_path):
     sur l'autre sur une semaine encore incomplete). Un ticker ayant deja
     un signal pour une date tombant dans la MEME semaine ISO que `today`
     (2026-12-01, mardi de la semaine ISO 49, comme `today`=2026-12-03) ne
-    doit pas re-emettre, meme s'il qualifierait sinon."""
+    doit pas re-emettre, meme s'il qualifierait sinon.
+
+    Revue finale de branche, regression constat I2-bis : la premiere
+    version de ce garde-fou supprimait le signal de la semaine (suppression
+    correcte d'un re-declenchement) mais n'ecrivait ensuite QUE les signaux
+    nouvellement calcules -- ce ticker, suppresse de `signals` par le
+    garde-fou, disparaissait donc entierement du fichier reecrit, alors
+    qu'il etait toujours valide (meme semaine ISO). En production,
+    indices.yml tourne deux fois par jour avant le timer du bot (14:45
+    UTC) -- le 2e run du jour effacait silencieusement le signal emis par
+    le 1er, et plus aucune entree Weinstein+RS n'etait jamais vue par le
+    bot. Le signal supprime doit donc etre reporte tel quel (meme
+    triggered_date d'origine, donc inoffensif pour
+    collect_weinstein_rs_signals qui ne filtre que sur
+    triggered_date == today) dans le fichier reecrit."""
     import json
     closes = [100.0] * 36 + [101.0, 104.0, 108.0, 113.0]
     companies = [{"ticker": "AAA.PA", "index": "CAC40", "current_price": closes[-1]}]
     price_history = _price_entries("AAA.PA", closes)
     path = tmp_path / "ibkr_weinstein_rs_signal.json"
+    previous_signal = {"ticker": "AAA.PA", "index": "CAC40", "entry_price": 101.0,
+                        "triggered_date": "2026-12-01", "rs_percentile": 0.9}
     path.write_text(json.dumps({
         "updated": "2026-12-01",
-        "signals": [{"ticker": "AAA.PA", "index": "CAC40", "entry_price": 101.0,
-                     "triggered_date": "2026-12-01", "rs_percentile": 0.9}],
+        "signals": [previous_signal],
     }), encoding="utf-8")
 
     result = compute_weinstein_rs_signal(
         companies, price_history, target_markets=("CAC40",), today="2026-12-03",
         path=str(path))
 
-    assert result["signals"] == []
+    # Pas de nouveau re-declenchement aujourd'hui : la seule entree presente
+    # doit rester celle d'origine (triggered_date 2026-12-01, pas 2026-12-03,
+    # pas une bascule neuve), reportee telle quelle.
+    assert result["signals"] == [previous_signal]
+
+    with open(path, encoding="utf-8") as fh:
+        written = json.load(fh)
+    assert written["signals"] == [previous_signal]
+    assert written["updated"] == "2026-12-03"
 
 
 def test_compute_weinstein_rs_signal_refires_next_week_on_a_new_transition(tmp_path):

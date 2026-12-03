@@ -8212,7 +8212,20 @@ def compute_weinstein_rs_signal(
     re-emis -- une bascule de phase hebdomadaire calculee sur une semaine
     encore incomplete peut changer de valeur plusieurs jours de suite
     (voir _weinstein_phase_transition) sans qu'il s'agisse d'une
-    nouvelle transition reelle."""
+    nouvelle transition reelle.
+
+    Correctif regression I2-bis (revue finale de branche) : un signal
+    ainsi suppresse par (I2) est tout de meme reporte tel quel (meme
+    `triggered_date` d'origine) dans le fichier reecrit plus bas, au lieu
+    d'etre simplement perdu -- sinon, comme indices.yml execute ce calcul
+    deux fois par jour avant le timer quotidien du bot, le 2e run du jour
+    effacait silencieusement le signal emis par le 1er avant que le bot
+    n'ait eu l'occasion de le lire, et plus aucune entree Weinstein+RS
+    n'etait jamais vue en production. Le report est sans risque pour
+    collect_weinstein_rs_signals (ibkr_bot/signals.py), qui ne retient un
+    signal pour une entree que si `triggered_date == today` exactement --
+    un signal reporte avec une date plus ancienne cette semaine ne
+    declenche donc jamais une 2e entree."""
     today = today or datetime.today().strftime("%Y-%m-%d")
     today_ts = pd.Timestamp(today)
     current_iso_week = today_ts.isocalendar()[:2]
@@ -8225,6 +8238,7 @@ def compute_weinstein_rs_signal(
     if not isinstance(_previous_payload, dict):
         _previous_payload = {}
     already_fired_this_week: set[str] = set()
+    carried_forward_signals: list[dict] = []
     for _prev_signal in _previous_payload.get("signals", []):
         _prev_ticker = _prev_signal.get("ticker")
         _prev_date = _prev_signal.get("triggered_date")
@@ -8236,6 +8250,7 @@ def compute_weinstein_rs_signal(
             continue
         if _prev_iso_week == current_iso_week:
             already_fired_this_week.add(_prev_ticker)
+            carried_forward_signals.append(_prev_signal)
 
     scoped_index_by_ticker = {
         c["ticker"]: c["index"] for c in companies if c.get("index") in target_markets
@@ -8289,7 +8304,18 @@ def compute_weinstein_rs_signal(
             "rs_percentile": round(percentile, 4),
         })
 
-    payload = {"updated": today, "signals": signals}
+    # (I2-bis) Un ticker suppresse ci-dessus par le garde-fou I2 (deja
+    # declenche cette semaine ISO) ne doit pas pour autant disparaitre du
+    # fichier reecrit plus bas -- sa `triggered_date` d'origine (plus
+    # ancienne cette semaine) le rend inoffensif pour
+    # collect_weinstein_rs_signals (qui ne filtre que
+    # triggered_date == today), donc le reporter tel quel ne cause jamais
+    # de double entree ; ne pas le reporter, en revanche, l'effacait du
+    # fichier au prochain run (indices.yml tourne deux fois par jour avant
+    # le timer du bot) et empechait le bot de jamais voir le signal.
+    signals_by_ticker = {s["ticker"]: s for s in carried_forward_signals}
+    signals_by_ticker.update({s["ticker"]: s for s in signals})
+    payload = {"updated": today, "signals": list(signals_by_ticker.values())}
     try:
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8") as fh:

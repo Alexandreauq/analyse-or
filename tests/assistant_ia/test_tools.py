@@ -72,6 +72,24 @@ def test_classement_filters_by_index_and_sorts_by_score_desc():
     assert tickers == ["MC.PA", "KER.PA"]  # 72 puis 45, SAN.PA (30) exclu par n=2
 
 
+def test_classement_filters_by_the_three_markets_added_2026_11_14():
+    """Le filtre indice="RUSSELL2000" (ou TSX60/ASX200) doit fonctionner --
+    pas seulement etre accepte par le schema (voir le test d'enum plus
+    bas), mais reellement filtrer : l'outil classement lui-meme n'a
+    jamais ete limite a une liste de marches, seul l'enum du schema
+    empechait Claude de les demander avant ce correctif."""
+    fixture = {
+        "companies": INDICES_FIXTURE["companies"] + [
+            {"ticker": "SONO", "name": "Sonos Inc", "index": "RUSSELL2000", "sector": "Technology",
+             "score": 94.8, "interpretation": "Tres solide", "stage_label": "Achat", "factors": {}, "alerts": []},
+        ]
+    }
+    resultat = tools.dispatch_tool(
+        "classement", {"indice": "RUSSELL2000", "n": 10}, indices_source=lambda **k: fixture)
+
+    assert [c["ticker"] for c in resultat["classement"]] == ["SONO"]
+
+
 def test_classement_filters_by_sector():
     resultat = tools.dispatch_tool(
         "classement", {"secteur": "Healthcare", "n": 10}, indices_source=_indices_source)
@@ -222,6 +240,7 @@ def test_classement_schema_lists_the_exact_index_values_as_an_enum():
     assert schema["properties"]["indice"]["enum"] == [
         "CAC40", "DAX", "DOW", "FTSE", "FTSEMIB",
         "EUROSTOXX50", "HANGSENG", "IBEX35", "NASDAQ", "NIKKEI225", "SBF120", "AEXALL", "SP500", "SMI",
+        "TSX60", "ASX200", "RUSSELL2000",
     ]
 
 

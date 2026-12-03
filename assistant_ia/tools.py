@@ -51,6 +51,10 @@ TOOL_DEFINITIONS = [
                     "enum": [
                         "CAC40", "DAX", "DOW", "FTSE", "FTSEMIB",
                         "EUROSTOXX50", "HANGSENG", "IBEX35", "NASDAQ", "NIKKEI225", "SBF120", "AEXALL", "SP500", "SMI",
+                        # TSX60/ASX200/RUSSELL2000 ajoutes le 2026-11-14 (indices_score.py) --
+                        # cet enum n'avait jamais ete mis a jour, rendant ces 3 marches
+                        # inaccessibles a l'outil classement (trouve le 2026-12-03).
+                        "TSX60", "ASX200", "RUSSELL2000",
                     ],
                 },
                 "secteur": {

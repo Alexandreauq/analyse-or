@@ -82,8 +82,8 @@ gardent un score brut non recalibre, sur une echelle differente des \
 autres entreprises. Quand une question nomme un pays ou une zone (ex: \
 "les banques francaises"), ajoute TOUJOURS le parametre indice \
 correspondant de classement en plus du secteur (France -> CAC40, \
-Allemagne -> DAX, USA -> SP500/NASDAQ/DOW) — le secteur seul couvre le \
-monde entier.
+Allemagne -> DAX, USA -> SP500/NASDAQ/DOW, Canada -> TSX60, \
+Australie -> ASX200) — le secteur seul couvre le monde entier.
 
 Pour toute suggestion de navigation ou tout choix a proposer en cas \
 d'ambiguite entre plusieurs entreprises, utilise l'outil proposer_lien \

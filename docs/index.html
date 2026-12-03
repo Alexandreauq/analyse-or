@@ -8959,25 +8959,41 @@ async function renderCompanyAnalysis(company) {
     `;
     return;
   }
+  // Perimee/absente : on ne lance plus l'appel IA tout seul -- un clic sur
+  // "Analyse financiere complete" declenchait un vrai appel payant (web
+  // search + Claude) sans confirmation, juste en arrivant sur la page
+  // (incident du 2026-12-03 : generation lancee par un clic de navigation,
+  // crainte de consommer des credits sans l'avoir demande). Il faut
+  // maintenant un second clic explicite sur le bouton ci-dessous.
   document.getElementById('indicesContent').innerHTML = `
     ${enTete}
-    <div class="ai-analysis ai-analysis-loading">Génération de l'analyse en cours…</div>
+    ${company.financial_analysis_html
+      ? `<div class="ai-analysis">${company.financial_analysis_html}</div><p class="hero-sub">Cette analyse date d'un trimestre dépassé.</p>`
+      : '<p class="hero-sub">Aucune analyse générée pour le moment.</p>'}
+    <button class="toggle-btn" id="genererAnalyseBtn" type="button">Générer une analyse financière à jour</button>
+    <div id="analyseStatusWrap"></div>
   `;
-  const contenuWrap = document.querySelector('#indicesContent .ai-analysis');  // ce nœud précis, capturé maintenant
-  try {
-    const reponse = await fetch(`https://goldbot.fr:8445/financial-analysis/${encodeURIComponent(company.ticker)}`);
-    const resultat = await reponse.json();
-    if (!contenuWrap.isConnected) return;  // ce nœud n'est plus dans le document : le visiteur a changé de page
-    contenuWrap.classList.remove('ai-analysis-loading');
-    contenuWrap.innerHTML = resultat.disponible
-      ? resultat.html
-      : (company.financial_analysis_html || '<p>Analyse non disponible pour le moment.</p>');
-  } catch (erreur) {
-    if (contenuWrap.isConnected) {
-      contenuWrap.classList.remove('ai-analysis-loading');
-      contenuWrap.innerHTML = company.financial_analysis_html || '<p>Analyse non disponible pour le moment.</p>';
+  const bouton = document.getElementById('genererAnalyseBtn');
+  const statusWrap = document.getElementById('analyseStatusWrap');
+  bouton.addEventListener('click', async () => {
+    if (bouton.disabled) return;
+    bouton.disabled = true;
+    statusWrap.innerHTML = '<div class="ai-analysis ai-analysis-loading">Génération de l\'analyse en cours…</div>';
+    try {
+      const reponse = await fetch(`https://goldbot.fr:8445/financial-analysis/${encodeURIComponent(company.ticker)}`);
+      const resultat = await reponse.json();
+      if (!statusWrap.isConnected) return;  // ce nœud n'est plus dans le document : le visiteur a changé de page
+      statusWrap.innerHTML = resultat.disponible
+        ? `<div class="ai-analysis">${resultat.html}</div>`
+        : '<div class="ai-analysis"><p>Analyse non disponible pour le moment.</p></div>';
+      bouton.remove();
+    } catch (erreur) {
+      if (statusWrap.isConnected) {
+        statusWrap.innerHTML = '<p class="hero-sub">Erreur : impossible de générer l\'analyse pour le moment. Réessaie.</p>';
+      }
+      bouton.disabled = false;
     }
-  }
+  });
 }
 
 function parseRoute() {

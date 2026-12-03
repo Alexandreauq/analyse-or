@@ -93,13 +93,18 @@ function botsItem(botOr, botActions, labels) {
 }
 
 // Toujours 4 éléments, dans l'ordre or, top, signaux, bots.
+// "Suivi des signaux" est une vitrine pour convaincre un VISITEUR (preuve
+// de performance réelle) -- un membre déjà connecté n'en a plus besoin,
+// voir aussi le lien équivalent masqué sur la page Indices et la page
+// #indices/suivi elle-même (demande utilisateur du 2026-12-03).
 function buildHomeToday(input) {
-  return [
+  const items = [
     orItem(input.score),
     topItem(input.companies),
     signauxItem(input.signals),
     botsItem(input.botOr, input.botActions, input.botActionsLabels),
   ];
+  return input.estMembre ? items.filter(i => i.key !== 'signaux') : items;
 }
 
 // Version courte d'un élément pour la carte « Aujourd'hui » mobile.

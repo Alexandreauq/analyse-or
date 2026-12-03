@@ -48,6 +48,13 @@ function test_buildHomeToday_donnees_manquantes_sans_NaN() {
   assert.strictEqual(sansStats[2].value, '—');
 }
 
+function test_buildHomeToday_masque_signaux_pour_un_membre_connecte() {
+  const items = buildHomeToday({ ...SAMPLE, estMembre: true });
+  assert.deepStrictEqual(items.map(i => i.key), ['or', 'top', 'bots']);
+  const sansMembre = buildHomeToday({ ...SAMPLE, estMembre: false });
+  assert.ok(sansMembre.some(i => i.key === 'signaux'));
+}
+
 function test_homeTagline_avec_et_sans_nombre() {
   assert.strictEqual(homeTagline(1299),
     `L'IA note chaque jour l'or et ${(1299).toLocaleString('fr-FR')} entreprises mondiales, repère les points d'entrée et suit ton portefeuille.`);
@@ -68,6 +75,7 @@ test_formatSigned_signe_moins_typographique_et_virgule();
 test_computeSignalSummary_perimetre_du_bot_seulement();
 test_buildHomeToday_valeurs_du_jour();
 test_buildHomeToday_donnees_manquantes_sans_NaN();
+test_buildHomeToday_masque_signaux_pour_un_membre_connecte();
 test_homeTagline_avec_et_sans_nombre();
 test_homeTodayShort_libelles_carte_mobile();
 console.log('OK');

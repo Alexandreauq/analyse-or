@@ -5976,9 +5976,10 @@ async function loadHomeToday() {
     signalSummary = computeSignalSummary(signals.positions,
       p => positionCurrentReturnPct(p, byTicker), positionCurrentIndexReturnPct, SIGNAL_TRACKING_OUT_OF_SCOPE_INDICES);
   }
+  const estMembre = !!(window.Compte && window.Compte.estConnecte && window.Compte.estConnecte());
   const items = buildHomeToday({
     score, companies, signals: signalSummary, botOr: botStatusData, botActions: ibkr,
-    botActionsLabels: IBKR_BOT_STATUS_LABELS,
+    botActionsLabels: IBKR_BOT_STATUS_LABELS, estMembre,
   });
   // Accroche fixe dans le HTML (« plus de 3 000 entreprises ») : la
   // réécrire ici, une fois indices.json arrivé, repoussait le plus grand
@@ -7231,6 +7232,14 @@ async function loadIndices(ticker, view, tickers) {
   // de la page (plusieurs indices/sections à parcourir).
   document.getElementById('indices').classList.toggle('suivi-signaux-active', view === 'suivi');
 
+  // Vitrine pour convaincre un visiteur -- un membre deja connecte qui
+  // arriverait ici (lien favori, bouton retour) est renvoye vers la liste
+  // normale, meme logique que la tuile d'accueil et le lien masques plus
+  // haut (demande utilisateur du 2026-12-03).
+  if (view === 'suivi' && window.Compte && window.Compte.estConnecte && window.Compte.estConnecte()) {
+    location.hash = '#indices';
+    return;
+  }
   if (view === 'suivi') {
     indicesListViewActive = false;
     loadSignalTracking();
@@ -8179,9 +8188,13 @@ function renderIndicesList(companies) {
       <div class="index-card-body" id="indexBody-${key}"></div>
     </div>`).join('');
 
+  // Vitrine pour convaincre un visiteur -- masquée pour un membre deja
+  // connecte, voir aussi la tuile d'accueil et la page #indices/suivi
+  // elle-meme (demande utilisateur du 2026-12-03).
+  const estMembreIndices = !!(window.Compte && window.Compte.estConnecte && window.Compte.estConnecte());
   document.getElementById('indicesContent').innerHTML = `
     ${healthHtml}
-    <a href="#indices/suivi" class="signal-tracking-link">Suivi des signaux — performance réelle des conseils →</a>
+    ${estMembreIndices ? '' : '<a href="#indices/suivi" class="signal-tracking-link">Suivi des signaux — performance réelle des conseils →</a>'}
     <div class="indices-layout">
       <aside class="indices-filters">${filterAccordionHtml({
         toggle: 'filterToggle', body: 'filterBody', search: 'filterSearch', sort: 'filterSort',

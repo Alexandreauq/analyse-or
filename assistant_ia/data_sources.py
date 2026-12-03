@@ -135,6 +135,23 @@ def fetch_finnhub_company_news(
         http_get=http_get, now_fn=now_fn, cache=cache, sleep_fn=sleep_fn)
 
 
+GDELT_MIN_INTERVAL_SECONDS = 5.0
+# Horodatage (now_fn()) du dernier appel GDELT reellement envoye sur le
+# reseau par CE process -- partage entre toutes les requetes /ask tant que
+# assistant-ia-api tourne (meme principe que _news_cache). PROACTIF plutot
+# que reactif : le retry de _appel_actualites() (revue 2026-10-25) n'agit
+# qu'APRES avoir deja essuye un refus, ce qui ne suffit plus des qu'une
+# meme conversation enchaine 2-3 appels GDELT (une entreprise comparee a
+# une autre + le contexte marche) a quelques centaines de ms d'intervalle
+# -- bien en-deca de la fenetre de 5s documentee par GDELT. Constate le
+# 2026-12-03 : l'assistant ne trouve "jamais" d'actus pour une entreprise
+# non americaine (la seule source possible pour elles est GDELT, Finnhub
+# ne couvrant que les tickers US -- voir _est_symbole_americain cote
+# news.py), cas justement le plus probable de declencher plusieurs appels
+# GDELT rapproches dans une meme reponse.
+_dernier_appel_gdelt = 0.0
+
+
 def fetch_gdelt_articles(
     requete: str, debut: datetime, ttl_seconds: int, cache_key: str,
     *, fin: datetime | None = None, http_get=requests.get, now_fn=time.time,
@@ -143,6 +160,9 @@ def fetch_gdelt_articles(
     """Articles GDELT (`{"articles": [...]}`) ou {"erreur": str}. Source sans
     cle. GDELT limite a une requete toutes les 5 secondes : un refus arrive
     en texte brut, non JSON, donc renvoye comme erreur et non mis en cache.
+    Avant tout appel reseau (jamais avant un hit de cache), attend que
+    GDELT_MIN_INTERVAL_SECONDS se soit ecoule depuis le dernier appel de
+    ce process -- voir _dernier_appel_gdelt ci-dessus.
 
     `fin` (optionnel, borne haute) : ajoute `enddatetime` a la requete GDELT
     quand il est fourni -- sans lui, GDELT renvoie les articles les plus
@@ -151,6 +171,16 @@ def fetch_gdelt_articles(
     necessaire pour une recherche point-in-temps (voir analyste_backtest.py),
     jamais utilise par les appelants de fraicheur existants (assistant_ia/
     news.py), qui ne le passent pas et conservent le comportement actuel."""
+    global _dernier_appel_gdelt
+    if cache is None:
+        cache = _news_cache
+    entree = cache.get(cache_key)
+    deja_en_cache = entree is not None and (now_fn() - entree[0]) < ttl_seconds
+    if not deja_en_cache:
+        attente = GDELT_MIN_INTERVAL_SECONDS - (now_fn() - _dernier_appel_gdelt)
+        if attente > 0:
+            sleep_fn(attente)
+        _dernier_appel_gdelt = now_fn()
     params = {
         "query": requete, "mode": "artlist", "format": "json", "maxrecords": 25,
         "sort": "datetimedesc", "startdatetime": debut.strftime("%Y%m%d%H%M%S"),

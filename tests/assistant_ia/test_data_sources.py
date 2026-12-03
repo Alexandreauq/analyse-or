@@ -6,6 +6,17 @@ import pytest
 import assistant_ia.data_sources as data_sources
 
 
+@pytest.fixture(autouse=True)
+def _reinitialise_throttle_gdelt():
+    """_dernier_appel_gdelt (module-level, voir fetch_gdelt_articles) doit
+    jamais fuiter d'un test a l'autre -- sans ca, l'ordre d'execution des
+    tests de ce fichier changerait si le throttle proactif declenche un
+    sleep_fn inattendu."""
+    data_sources._dernier_appel_gdelt = 0.0
+    yield
+    data_sources._dernier_appel_gdelt = 0.0
+
+
 class _FakeResponse:
     def __init__(self, status_code=200, json_data=None):
         self.status_code = status_code
@@ -212,6 +223,62 @@ def test_fetch_gdelt_retries_once_after_a_transient_refusal_then_succeeds():
     assert resultat == {"articles": ["ok"]}
 
 
+def test_fetch_gdelt_throttles_proactively_between_two_calls():
+    """FIX (2026-12-03) : le retry reactif (revue 2026-10-25, test
+    ci-dessus) ne suffit pas quand une meme conversation enchaine 2-3
+    appels GDELT a quelques centaines de ms d'intervalle (une entreprise
+    comparee a une autre + le contexte marche) -- chaque appel doit
+    attendre son propre tour avant meme de partir sur le reseau."""
+    appels = []
+
+    def fake_get(url, params=None, headers=None, timeout=None):
+        appels.append(1)
+        return _FakeResponse(json_data={"articles": []})
+
+    dodo = []
+    debut = datetime(2026, 10, 1, tzinfo=timezone.utc)
+    data_sources.fetch_gdelt_articles(
+        "q1", debut, 3600, "cle1", http_get=fake_get, now_fn=lambda: 1000.0, cache={}, sleep_fn=dodo.append)
+    data_sources.fetch_gdelt_articles(
+        "q2", debut, 3600, "cle2", http_get=fake_get, now_fn=lambda: 1001.0, cache={}, sleep_fn=dodo.append)
+
+    assert len(appels) == 2
+    assert dodo == [4.0]  # 5s d'ecart minimum - 1s deja ecoulee depuis le 1er appel
+
+
+def test_fetch_gdelt_does_not_throttle_when_enough_time_already_elapsed():
+    def fake_get(url, params=None, headers=None, timeout=None):
+        return _FakeResponse(json_data={"articles": []})
+
+    dodo = []
+    debut = datetime(2026, 10, 1, tzinfo=timezone.utc)
+    data_sources.fetch_gdelt_articles(
+        "q1", debut, 3600, "cle1", http_get=fake_get, now_fn=lambda: 1000.0, cache={}, sleep_fn=dodo.append)
+    data_sources.fetch_gdelt_articles(
+        "q2", debut, 3600, "cle2", http_get=fake_get, now_fn=lambda: 1010.0, cache={}, sleep_fn=dodo.append)
+
+    assert dodo == []
+
+
+def test_fetch_gdelt_cache_hit_never_triggers_the_throttle():
+    appels = []
+
+    def fake_get(url, params=None, headers=None, timeout=None):
+        appels.append(1)
+        return _FakeResponse(json_data={"articles": ["x"]})
+
+    dodo = []
+    cache = {}
+    debut = datetime(2026, 10, 1, tzinfo=timezone.utc)
+    data_sources.fetch_gdelt_articles(
+        "q", debut, 3600, "k", http_get=fake_get, now_fn=lambda: 1000.0, cache=cache, sleep_fn=dodo.append)
+    data_sources.fetch_gdelt_articles(
+        "q", debut, 3600, "k", http_get=fake_get, now_fn=lambda: 1000.5, cache=cache, sleep_fn=dodo.append)
+
+    assert len(appels) == 1  # 2e appel reutilise le cache, aucun vrai appel reseau
+    assert dodo == []
+
+
 def test_fetch_news_error_never_leaks_the_finnhub_token(monkeypatch):
     monkeypatch.setenv("FINNHUB_API_TOKEN", "secret-finnhub")
 
@@ -238,7 +305,7 @@ def test_fetch_gdelt_articles_sends_enddatetime_when_fin_is_provided():
     fin = datetime(2026, 1, 15)
     data_sources.fetch_gdelt_articles(
         "test", debut, 60, "cle-test", fin=fin,
-        http_get=http_get_factice, now_fn=lambda: 0.0, cache={})
+        http_get=http_get_factice, now_fn=lambda: 0.0, cache={}, sleep_fn=lambda s: None)
 
     assert appels[0]["enddatetime"] == "20260115000000"
 
@@ -254,6 +321,6 @@ def test_fetch_gdelt_articles_omits_enddatetime_when_fin_is_absent():
 
     data_sources.fetch_gdelt_articles(
         "test", datetime(2026, 1, 1), 60, "cle-test-2",
-        http_get=http_get_factice, now_fn=lambda: 0.0, cache={})
+        http_get=http_get_factice, now_fn=lambda: 0.0, cache={}, sleep_fn=lambda s: None)
 
     assert "enddatetime" not in appels[0]

@@ -281,7 +281,8 @@ def test_actualites_entreprise_point_in_temps_never_touches_the_shared_news_cach
         appels_http.append(params)
         return _Reponse()
 
-    gdelt_reel_factice = functools.partial(data_sources.fetch_gdelt_articles, http_get=http_get_factice)
+    gdelt_reel_factice = functools.partial(
+        data_sources.fetch_gdelt_articles, http_get=http_get_factice, sleep_fn=lambda s: None)
     avant = dict(data_sources._news_cache)
 
     for jour in (15, 16):

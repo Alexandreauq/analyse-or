@@ -1542,7 +1542,13 @@
   .company-row-left { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
   .company-name { font-weight: 500; font-size: var(--text-md); color: var(--text); }
   .company-ticker { color: var(--muted); font-size: var(--text-xs); }
-  .company-score { font-family: 'Newsreader', serif; font-weight: 600; font-size: var(--text-xl); flex-shrink: 0; margin-left: 12px; }
+  /* Largeur figee (pas juste flex-shrink:0, qui laisse le texte a sa
+     largeur naturelle) : sans ca, l'etoile juste avant (.fav-slot) se
+     decale selon que le score fait "+91" (3 car.) ou "+94.8" (5 car.) --
+     peu visible sur un indice a 40 entreprises, tres visible sur une
+     liste de 1950 (Russell 2000) ou l'oeil remarque le jitter ligne
+     apres ligne. text-align:right garde le texte colle a l'etoile. */
+  .company-score { font-family: 'Newsreader', serif; font-weight: 600; font-size: var(--text-xl); flex-shrink: 0; margin-left: 12px; min-width: 4.5ch; text-align: right; }
 
   /* Sous-groupes par indice suivi, carte ETF uniquement (voir
      etfGroupedRowsHtml) -- jamais utilisé pour les autres cartes

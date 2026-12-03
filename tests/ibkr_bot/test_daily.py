@@ -1265,6 +1265,11 @@ def test_run_batch_rejects_the_entry_on_commission_floor_at_real_undercapitaliza
          "target_exit_price": 6.0}]}
     with open(env["paths"]["tracking"], "w", encoding="utf-8") as fh:
         json.dump(tracking, fh)
+    weinstein_rs_signal = {"updated": TODAY, "signals": [
+        {"ticker": "MC.PA", "index": "CAC40", "entry_price": 3.8,
+         "triggered_date": TODAY, "rs_percentile": 0.552}]}
+    with open(env["paths"]["weinstein_rs_signal"], "w", encoding="utf-8") as fh:
+        json.dump(weinstein_rs_signal, fh)
     gw = FakeGateway(base_cash=20.0)
 
     run = daily.run_batch(TODAY, gw=gw, sleep_fn=lambda s: None,
@@ -1298,6 +1303,11 @@ def test_run_batch_sizes_the_entry_by_risk_based_budget_not_a_fixed_500(env):
          "target_exit_price": 6.0}]}
     with open(env["paths"]["tracking"], "w", encoding="utf-8") as fh:
         json.dump(tracking, fh)
+    weinstein_rs_signal = {"updated": TODAY, "signals": [
+        {"ticker": "MC.PA", "index": "CAC40", "entry_price": 3.8,
+         "triggered_date": TODAY, "rs_percentile": 0.552}]}
+    with open(env["paths"]["weinstein_rs_signal"], "w", encoding="utf-8") as fh:
+        json.dump(weinstein_rs_signal, fh)
     gw = FakeGateway(base_cash=6000.0)
 
     run = daily.run_batch(TODAY, gw=gw, sleep_fn=lambda s: None,
@@ -1342,6 +1352,8 @@ def test_run_batch_blocks_entries_after_a_large_equity_drop_since_the_previous_r
     ecrire_etat(env, dry_run=False)
     with open(env["paths"]["tracking"], "w", encoding="utf-8") as fh:
         json.dump({"positions": []}, fh)
+    with open(env["paths"]["weinstein_rs_signal"], "w", encoding="utf-8") as fh:
+        json.dump({"updated": TODAY, "signals": []}, fh)
     gw1 = FakeGateway(base_cash=1000.0)
     run1 = daily.run_batch(TODAY, gw=gw1, sleep_fn=lambda s: None,
                            account_id="U1", paths=env["paths"])
@@ -1349,6 +1361,8 @@ def test_run_batch_blocks_entries_after_a_large_equity_drop_since_the_previous_r
 
     with open(env["paths"]["tracking"], "w", encoding="utf-8") as fh:
         json.dump(TRACKING, fh)
+    with open(env["paths"]["weinstein_rs_signal"], "w", encoding="utf-8") as fh:
+        json.dump(WEINSTEIN_RS_SIGNAL, fh)
     gw2 = FakeGateway(base_cash=850.0)
     run2 = daily.run_batch(TODAY, gw=gw2, sleep_fn=lambda s: None,
                            account_id="U1", paths=env["paths"])

@@ -7297,6 +7297,18 @@ const INDEX_DISPLAY_NAMES = {
   DOW: 'Dow Jones',
 };
 
+// Ordre d'affichage des cartes-indice (demande utilisateur du 2026-12-03) :
+// CAC40 en premier, puis par importance de marché -- indépendant de
+// l'ordre d'apparition dans indices.json, qui ne reflète que l'ordre de
+// calcul côté backend, pas un choix d'affichage. Une clé absente d'ici
+// (nouveau marché futur) se retrouve en fin de liste, par ordre
+// alphabétique, plutôt que de disparaître -- voir son usage sur indexKeys.
+const INDEX_DISPLAY_ORDER = [
+  'CAC40', 'SP500', 'NASDAQ', 'DOW', 'DAX', 'FTSE', 'NIKKEI225', 'HANGSENG',
+  'EUROSTOXX50', 'SMI', 'IBEX35', 'FTSEMIB', 'AEXALL', 'SBF120',
+  'TSX60', 'ASX200', 'RUSSELL2000', 'ETF',
+];
+
 // Ticker yfinance de chaque indice benchmark (miroir d'INDEX_YFINANCE_TICKERS
 // côté indices_score.py) — utilisé pour le sélecteur de benchmark de la
 // courbe de performance du portefeuille (voir portfolioAnalysisHtml).
@@ -8139,7 +8151,14 @@ function renderIndicesList(companies) {
     const cles = [c.index || 'Autre', ...(c.also_indices || [])];
     cles.forEach(key => { (groups[key] = groups[key] || []).push(c); });
   });
-  const indexKeys = Object.keys(groups);
+  const indexKeys = Object.keys(groups).sort((a, b) => {
+    const ia = INDEX_DISPLAY_ORDER.indexOf(a);
+    const ib = INDEX_DISPLAY_ORDER.indexOf(b);
+    if (ia === -1 && ib === -1) return a.localeCompare(b);
+    if (ia === -1) return 1;
+    if (ib === -1) return -1;
+    return ia - ib;
+  });
   const indexNames = { ...INDEX_DISPLAY_NAMES, ...(indicesData.index_names || {}) };
   // Secteurs réellement présents dans les données (pas une liste figée en
   // dur) — triés en français, valeurs manquantes (company.sector absent

@@ -9,18 +9,46 @@
 //   Compte.ouvrirMonCompte(onglet?)  'profil' | 'suivis' | 'alertes' | 'historique' | 'donnees'
 (function () {
   const C = (window.Compte = window.Compte || {});
+  // Icônes des onglets (tracés fixes, jamais de données) : sur mobile, la
+  // barre affiche icône + libellé court sur une seule ligne (compte.css).
+  const ICONES = {
+    profil: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+    suivis: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',
+    alertes: '<path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/>',
+    historique: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 9.5h7M8.5 12.5h4"/>',
+    donnees: '<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6"/><path d="M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/>',
+    admin: '<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  };
+  // [clé, libellé complet, libellé court (mobile)]
   const ONGLETS_BASE = [
-    ['profil', 'Profil'],
-    ['suivis', 'Mes suivis'],
-    ['alertes', 'Alertes'],
-    ['historique', 'Historique IA'],
-    ['donnees', 'Mes données'],
+    ['profil', 'Profil', 'Profil'],
+    ['suivis', 'Mes suivis', 'Suivis'],
+    ['alertes', 'Alertes', 'Alertes'],
+    ['historique', 'Historique IA', 'IA'],
+    ['donnees', 'Mes données', 'Données'],
   ];
 
   function ongletsPour(membre) {
     return membre && membre.role === 'admin'
-      ? [...ONGLETS_BASE, ['admin', 'Administration']]
+      ? [...ONGLETS_BASE, ['admin', 'Administration', 'Admin']]
       : ONGLETS_BASE;
+  }
+
+  function boutonOnglet([cle, libelle, court]) {
+    const icone = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    icone.setAttribute('class', 'moncompte-onglet-icone');
+    icone.setAttribute('viewBox', '0 0 24 24');
+    icone.setAttribute('aria-hidden', 'true');
+    icone.setAttribute('focusable', 'false');
+    icone.innerHTML = ICONES[cle] || '';
+    return el('button', {
+      type: 'button', role: 'tab', class: 'moncompte-onglet', 'data-onglet': cle,
+      onclick: () => afficherOnglet(cle),
+    }, [
+      icone,
+      el('span', { class: 'moncompte-onglet-long', text: libelle }),
+      el('span', { class: 'moncompte-onglet-court', text: court }),
+    ]);
   }
   let sourceIndices = async () => null;
   let panneau = null;   // {voile, boite, corps, onglets, demonter, retourFocus}
@@ -397,10 +425,7 @@
     if (!panneau) {
       const idTitre = 'moncompteTitre';
       const membreActuel = C.membre && C.membre();
-      const onglets = ongletsPour(membreActuel).map(([cle, libelle]) => el('button', {
-        type: 'button', role: 'tab', class: 'moncompte-onglet', 'data-onglet': cle, text: libelle,
-        onclick: () => afficherOnglet(cle),
-      }));
+      const onglets = ongletsPour(membreActuel).map(boutonOnglet);
       const corps = el('div', { class: 'moncompte-corps', role: 'tabpanel' });
       const boite = el('div', { class: 'moncompte', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': idTitre }, [
         el('div', { class: 'compte-entete' }, [

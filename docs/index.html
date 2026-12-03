@@ -1965,8 +1965,13 @@
      white-space:nowrap) ait la place de tenir en entier sans scrollbar
      horizontal même après avoir cédé de la largeur à la colonne de gauche. */
   @media (min-width: 1024px) {
-    .app:has(.signal-tracking-layout) { max-width: 1600px; }
-    .signal-tracking-layout { display: grid; grid-template-columns: 380px 1fr; gap: 40px; }
+    /* Élargi (1600 -> 1760) et colonne de gauche resserrée pour que les
+       8 colonnes tiennent sans barre de défilement horizontale ; les noms
+       d'entreprise longs passent sur deux lignes (.signal-entreprise). */
+    .app:has(.signal-tracking-layout) { max-width: 1760px; }
+    .signal-tracking-layout { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 32px; }
+    .signal-table td.signal-entreprise { white-space: normal; min-width: 11rem; max-width: 16rem; line-height: 1.35; }
+    .signal-table td.signal-entreprise .hero-sub { white-space: nowrap; }
     /* En-tête "Indices" retiré ici : il répétait le lien retour et prenait
        la hauteur de la zone utile. */
     #indices.suivi-signaux-active header { display: none; }
@@ -1974,8 +1979,25 @@
     #indices.suivi-signaux-active .app { padding-top: calc(var(--topbar-h) + 14px); }
     #indices.suivi-signaux-active .signal-tracking-info h1 { font-size: 30px; line-height: 1.1; margin: 0 0 6px; }
     .signal-table { font-size: 14px; }
-    .signal-table th, .signal-table td { padding: 10px 12px; }
+    .signal-table th, .signal-table td { padding: 10px; }
     .signal-table thead th { position: sticky; top: 0; background: var(--bg); }
+  }
+  /* Petits écrans d'ordinateur : colonne de gauche plus étroite, tableau
+     plus compact, en-têtes sur deux lignes — toujours sans défilement
+     horizontal. */
+  @media (min-width: 1024px) and (max-width: 1439px) {
+    .signal-tracking-layout { grid-template-columns: minmax(0, clamp(260px, 22vw, 340px)) minmax(0, 1fr); gap: 24px; }
+    .signal-table { font-size: 13px; }
+    .signal-table th, .signal-table td { padding: 8px; }
+    .signal-table th { white-space: normal; vertical-align: bottom; }
+    .signal-table td.signal-entreprise { min-width: 9rem; max-width: 12rem; }
+  }
+  @media (min-width: 1024px) and (max-width: 1199px) {
+    .signal-tracking-layout { grid-template-columns: minmax(0, 240px) minmax(0, 1fr); }
+    .signal-table th, .signal-table td { padding: 8px 6px; }
+    .signal-table td:nth-child(6) { white-space: normal; }
+    .signal-table td.signal-entreprise { min-width: 8rem; }
+    .indices-filters.signal-filters { grid-template-columns: minmax(0, 1fr); }
   }
 
   /* Liste des indices (CAC 40 aujourd'hui, DAX/Nasdaq à terme) : chacun
@@ -7995,7 +8017,7 @@ function renderSignalRowsAndCards() {
       : formatPriceForIndex(p.close_price, p.index);
     return `
     <tr>
-      <td>${p.name} <span class="hero-sub">${p.ticker}</span></td>
+      <td class="signal-entreprise">${p.name} <span class="hero-sub">${p.ticker}</span></td>
       <td>${p.entry_date}</td>
       <td>${formatPriceForIndex(p.entry_price, p.index)}</td>
       <td>${p.status === 'open' ? '<span class="signal-status-open">En cours</span>' : p.close_date}</td>

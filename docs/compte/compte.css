@@ -40,6 +40,9 @@
 .moncompte-onglet:hover { color: var(--text); }
 .moncompte-onglet[aria-selected="true"] { color: var(--gold); border-bottom-color: var(--gold); }
 .moncompte-onglet:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+/* Ordinateur : libellé complet seul ; l'icône et le libellé court ne
+   servent qu'à la barre mobile ci-dessous. */
+.moncompte-onglet-icone, .moncompte-onglet-court { display: none; }
 .moncompte-corps { flex: 1; min-height: 0; }
 
 .moncompte-infos { display: grid; grid-template-columns: auto 1fr; gap: var(--space-2) var(--space-4); margin: 0 0 var(--space-5); font-size: var(--text-sm); }
@@ -83,6 +86,23 @@
 
 @media (max-width: 600px) {
   .moncompte { max-width: none; border-left: 0; }
+  /* Barre à icônes : tous les onglets visibles sur une ligne, en colonnes
+     égales (5, ou 6 avec l'administration), sans défilement horizontal. */
+  .moncompte-onglets {
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+    gap: 0; overflow: visible; background: none;
+    margin-left: calc(-1 * var(--space-2)); margin-right: calc(-1 * var(--space-2));
+  }
+  .moncompte-onglet {
+    min-height: 60px; padding: var(--space-2) 2px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  }
+  .moncompte-onglet-long { display: none; }
+  .moncompte-onglet-court { display: block; font-size: 11px; font-weight: 600; line-height: 1.2; }
+  .moncompte-onglet-icone {
+    display: block; width: 22px; height: 22px;
+    fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+  }
   .moncompte-admin-tuiles { grid-template-columns: 1fr; }
   .moncompte-admin-tableau { display: block; overflow-x: auto; white-space: nowrap; }
 }

@@ -10080,3 +10080,35 @@ def test_main_writes_the_checkpoint_periodically_during_the_loop(monkeypatch, tm
         ["AAA", "BBB", "CCC", "DDD"],
         ["AAA", "BBB", "CCC", "DDD", "EEE"],
     ]
+
+
+from indices_score import _thirteen_week_return, _relative_strength_percentiles
+
+
+def test_thirteen_week_return_computes_pct_change_over_13_weeks():
+    # 14 valeurs hebdomadaires : index -14 (la plus ancienne, 100.0) vs
+    # index -1 (la plus recente, 130.0) -> +30%.
+    closes = _weekly_series([100.0] + [100.0] * 12 + [130.0])
+    assert _thirteen_week_return(closes) == pytest.approx(0.30)
+
+
+def test_thirteen_week_return_none_when_history_shorter_than_14_weeks():
+    closes = _weekly_series([100.0] * 13)
+    assert _thirteen_week_return(closes) is None
+
+
+def test_thirteen_week_return_none_when_the_base_value_is_zero():
+    closes = _weekly_series([0.0] + [100.0] * 13)
+    assert _thirteen_week_return(closes) is None
+
+
+def test_relative_strength_percentiles_ranks_highest_return_at_one():
+    returns = {"AAA": 0.05, "BBB": 0.30, "CCC": -0.10}
+    percentiles = _relative_strength_percentiles(returns)
+    assert percentiles["BBB"] == pytest.approx(1.0)
+    assert percentiles["CCC"] == pytest.approx(1 / 3)
+    assert percentiles["AAA"] == pytest.approx(2 / 3)
+
+
+def test_relative_strength_percentiles_empty_input_returns_empty_dict():
+    assert _relative_strength_percentiles({}) == {}

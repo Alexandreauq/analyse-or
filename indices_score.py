@@ -8130,6 +8130,37 @@ def _weinstein_phase_transition(weekly_closes: pd.Series) -> bool:
     return current["stage_label"] == "Achat" and previous["stage_label"] != "Achat"
 
 
+RS_LOOKBACK_WEEKS = 13
+RS_TOP_PERCENTILE = 0.70
+
+
+def _thirteen_week_return(weekly_closes: pd.Series) -> float | None:
+    """Rendement sur les RS_LOOKBACK_WEEKS dernieres semaines de cloture
+    hebdomadaire. None si l'historique est trop court ou si la valeur de
+    base est absente/nulle -- jamais de division par zero ni d'exception."""
+    if len(weekly_closes) < RS_LOOKBACK_WEEKS + 1:
+        return None
+    base = float(weekly_closes.iloc[-(RS_LOOKBACK_WEEKS + 1)])
+    if _is_missing(base) or base == 0:
+        return None
+    current = float(weekly_closes.iloc[-1])
+    if _is_missing(current):
+        return None
+    return current / base - 1
+
+
+def _relative_strength_percentiles(returns_by_ticker: dict[str, float]) -> dict[str, float]:
+    """Percentile cross-sectionnel (0.0-1.0) du rendement 13 semaines de
+    chaque ticker PARMI les tickers fournis seulement -- l'appelant
+    (compute_weinstein_rs_signal) ne doit passer que les tickers de
+    target_markets, jamais l'univers complet (voir Decision validee n°2
+    du spec)."""
+    if not returns_by_ticker:
+        return {}
+    series = pd.Series(returns_by_ticker)
+    return series.rank(pct=True).to_dict()
+
+
 def estimate_entry_exit_prices(
     fair_value: float | None, ma200: float | None,
     beta: float | None, ecart_pct_ma200: float | None,

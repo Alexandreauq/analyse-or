@@ -142,10 +142,12 @@ def run_assistant_loop(
     appels proposer_lien collectes, {"type": "actus", "articles": [...]}
     une fois tous les articles actualites_entreprise/actualites_marche
     collectes (dedoublonnes par url, plafonnes a news.MAX_ARTICLES),
-    {"type": "blocs", "blocs": [{"kind": "fiche"|"comparatif"|"classement",
-    "data": ...}, ...]} une fois les resultats de fiche_entreprise/
-    comparer_entreprises/classement collectes (dedoublonnes par cle,
-    plafonnes a MAX_BLOCS), puis {"type": "fin"}. N'accede
+    {"type": "blocs", "blocs": [{"kind": "fiche"|"comparatif"|"classement"|
+    "bot_statut"|"bot_positions"|"portefeuille_resume", "data": ...}, ...]}
+    une fois les resultats de fiche_entreprise/comparer_entreprises/
+    classement/statut_bot/positions_bot/resume_portefeuille collectes
+    (dedoublonnes par cle, plafonnes a MAX_BLOCS, tous types confondus),
+    puis {"type": "fin"}. N'accede
     jamais au reseau en dehors de l'API Anthropic elle-meme (voir
     tool_dispatch, qui appelle assistant_ia.tools, qui lit les fichiers
     publics/API bots — jamais ce module directement)."""
@@ -283,6 +285,36 @@ def run_assistant_loop(
                         "kind": "classement",
                         "data": {**resultat, "indice": indice, "secteur": secteur},
                     })
+            # Bots/portefeuille : meme mecanisme, memes 3 blocs par reponse
+            # (MAX_BLOCS partage avec fiche/comparatif/classement, pas un
+            # plafond separe). "nom" rejoint a la donnee pour statut_bot/
+            # positions_bot (absent du retour de l'outil lui-meme) --
+            # necessaire au frontend pour savoir quel bot afficher et quelle
+            # forme de position attendre (symbol/USD pour "or", ticker/EUR
+            # pour "actions", voir tools.py::statut_bot/positions_bot et
+            # gold_bot/api.py vs ibkr_bot/api.py::dashboard).
+            if bloc.name == "statut_bot" and "erreur" not in resultat:
+                nom = tool_input.get("nom")
+                cle = ("bot_statut", nom)
+                if cle not in cles_blocs_vues and len(blocs_collectes) < MAX_BLOCS:
+                    cles_blocs_vues.add(cle)
+                    blocs_collectes.append({"kind": "bot_statut", "data": {**resultat, "nom": nom}})
+            if bloc.name == "positions_bot" and "erreur" not in resultat:
+                nom = tool_input.get("nom")
+                cle = ("bot_positions", nom)
+                if cle not in cles_blocs_vues and len(blocs_collectes) < MAX_BLOCS:
+                    cles_blocs_vues.add(cle)
+                    blocs_collectes.append({"kind": "bot_positions", "data": {**resultat, "nom": nom}})
+            # resume_portefeuille ne renvoie jamais d'erreur (fusion
+            # tolerante, voir tools.py) -- un seul resume possible par
+            # reponse, cle constante. Affiche meme si vide ("portefeuille
+            # vide" est une vraie reponse verifiee, pas un echec -- contraste
+            # deliberement avec classement, qui lui est tu si vide).
+            if bloc.name == "resume_portefeuille":
+                cle = ("portefeuille_resume",)
+                if cle not in cles_blocs_vues and len(blocs_collectes) < MAX_BLOCS:
+                    cles_blocs_vues.add(cle)
+                    blocs_collectes.append({"kind": "portefeuille_resume", "data": resultat})
             resultats_outils.append({
                 "type": "tool_result", "tool_use_id": bloc.id,
                 "content": str(resultat),

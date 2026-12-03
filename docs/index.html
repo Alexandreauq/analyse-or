@@ -592,6 +592,10 @@
   }
   .ai-bloc-classement-meta { display: block; font-size: 11.5px; color: var(--muted); }
   .ai-bloc-classement-score { font-family: 'Newsreader', serif; font-size: 15px; flex-shrink: 0; }
+  /* .empty (ibkrBotPositionsHtml, et le repli "Aucune position" ci-dessus)
+     est calibré pour un grand vide plein écran (padding 60px) -- trop
+     lourd dans une carte compacte du fil de l'assistant. */
+  .ai-bloc .empty { padding: 4px 0; text-align: left; }
 
   .ai-section-title {
     font-size: 11.5px; font-weight: 600; color: var(--muted); text-transform: uppercase;
@@ -6213,11 +6217,69 @@ function homeSearchClassementCardHtml(data) {
     </div>`;
 }
 
+// Blocs bot/portefeuille : meme principe, donnees de statut_bot/
+// positions_bot/resume_portefeuille. Forme des positions differente selon
+// l'origine (gold_bot/api.py::dashboard renvoie `symbol`/USD, ibkr_bot/
+// api.py::dashboard renvoie `ticker`/EUR, voir goldPositionHtml et
+// ibkrBotPositionsHtml, deja ecrits pour les ecrans Or/FTMO et Portefeuille
+// -- reutilises tels quels, aucun nouveau composant de position.
+const NOM_BOT_LABEL = { or: 'Bot Or', actions: 'Bot Actions' };
+
+function homeSearchBotStatutCardHtml(data) {
+  const label = NOM_BOT_LABEL[data.nom] || escHtml(data.nom || 'Bot');
+  const maj = data.balance_fetched_at ? `Mis à jour ${escHtml(formatGoldDateTime(data.balance_fetched_at))}` : '';
+  return `
+    <div class="ai-bloc ai-bloc-bot-statut">
+      <div class="ai-fiche-head">
+        <span class="ai-fiche-name">${label}</span>
+        ${data.balance != null ? `<span class="ai-fiche-score">${formatPrice(data.balance)}</span>` : ''}
+      </div>
+      ${maj ? `<div class="ai-fiche-meta">${maj}</div>` : ''}
+    </div>`;
+}
+
+// "or" : positions au format gold_bot (symbol/USD) -- goldPositionHtml.
+// "actions" : positions au format ibkr_bot (ticker/EUR) -- ibkrBotPositionsHtml,
+// qui gere deja lui-meme la liste vide ("Aucune position ouverte.").
+function homeSearchBotPositionsCardHtml(data) {
+  const label = NOM_BOT_LABEL[data.nom] || escHtml(data.nom || 'Bot');
+  const positions = data.positions || [];
+  const listeHtml = data.nom === 'or'
+    ? (positions.length ? positions.map(p => goldPositionHtml(p, formatPriceUsd)).join('') : '<div class="empty">Aucune position ouverte.</div>')
+    : ibkrBotPositionsHtml(positions);
+  return `
+    <div class="ai-bloc ai-bloc-bot-positions">
+      <div class="ai-bloc-classement-title">${label} — positions ouvertes</div>
+      ${listeHtml}
+    </div>`;
+}
+
+// Melange positions manuelles (forme ticker) + positions des deux bots
+// (une partie forme symbol pour "or", le reste forme ticker) -- on
+// separe par la presence de `symbol`, seul champ qui distingue les deux
+// formes de maniere fiable (voir tools.py::resume_portefeuille).
+function homeSearchPortefeuilleResumeCardHtml(data) {
+  const positions = data.positions || [];
+  const or = positions.filter(p => p.symbol != null);
+  const autres = positions.filter(p => p.symbol == null);
+  const total = data.nombre_total ?? positions.length;
+  const orHtml = or.map(p => goldPositionHtml(p, formatPriceUsd)).join('');
+  return `
+    <div class="ai-bloc ai-bloc-bot-positions">
+      <div class="ai-bloc-classement-title">Portefeuille — ${total} position${total > 1 ? 's' : ''}</div>
+      ${orHtml}
+      ${ibkrBotPositionsHtml(autres)}
+    </div>`;
+}
+
 function homeSearchBlocsHtml(blocs) {
   return (blocs || []).map(b => {
     if (b.kind === 'fiche') return homeSearchFicheCardHtml(b.data);
     if (b.kind === 'comparatif') return homeSearchComparatifCardHtml(b.data);
     if (b.kind === 'classement') return homeSearchClassementCardHtml(b.data);
+    if (b.kind === 'bot_statut') return homeSearchBotStatutCardHtml(b.data);
+    if (b.kind === 'bot_positions') return homeSearchBotPositionsCardHtml(b.data);
+    if (b.kind === 'portefeuille_resume') return homeSearchPortefeuilleResumeCardHtml(b.data);
     return '';
   }).join('');
 }

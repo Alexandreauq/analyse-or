@@ -439,6 +439,115 @@ def test_run_assistant_loop_emits_blocs_even_when_the_iteration_cap_is_hit():
     assert blocs_events[0]["blocs"] == [{"kind": "fiche", "data": fiche}]
 
 
+def test_run_assistant_loop_collects_a_bot_statut_block():
+    tool_use_1 = _FakeBlock("tool_use", id="tu_1", name="statut_bot", input={"nom": "or"})
+    first_final = _FakeMessage(content=[tool_use_1], stop_reason="tool_use", usage=_FakeUsage(50, 5))
+    second_final = _FakeMessage(
+        content=[_FakeBlock("text", text="Reponse.")], stop_reason="end_turn", usage=_FakeUsage(10, 10))
+    client = _FakeClient([_FakeStream([], first_final), _FakeStream(["Reponse."], second_final)])
+    statut = {"balance": 1000.0, "balance_fetched_at": "2026-12-03T10:00:00Z"}
+
+    evenements = list(assistant.run_assistant_loop(
+        "Q", [], client=client, tool_dispatch=lambda name, inp: statut))
+
+    blocs_events = [e for e in evenements if e["type"] == "blocs"]
+    assert len(blocs_events) == 1
+    assert blocs_events[0]["blocs"] == [{"kind": "bot_statut", "data": {**statut, "nom": "or"}}]
+
+
+def test_run_assistant_loop_does_not_collect_a_statut_bot_error():
+    tool_use_1 = _FakeBlock("tool_use", id="tu_1", name="statut_bot", input={"nom": "actions"})
+    first_final = _FakeMessage(content=[tool_use_1], stop_reason="tool_use", usage=_FakeUsage(50, 5))
+    second_final = _FakeMessage(
+        content=[_FakeBlock("text", text="Reponse.")], stop_reason="end_turn", usage=_FakeUsage(10, 10))
+    client = _FakeClient([_FakeStream([], first_final), _FakeStream(["Reponse."], second_final)])
+
+    evenements = list(assistant.run_assistant_loop(
+        "Q", [], client=client,
+        tool_dispatch=lambda name, inp: {"erreur": "impossible de contacter le bot actions"}))
+
+    assert [e for e in evenements if e["type"] == "blocs"] == []
+
+
+def test_run_assistant_loop_collects_a_bot_positions_block():
+    tool_use_1 = _FakeBlock("tool_use", id="tu_1", name="positions_bot", input={"nom": "actions"})
+    first_final = _FakeMessage(content=[tool_use_1], stop_reason="tool_use", usage=_FakeUsage(50, 5))
+    second_final = _FakeMessage(
+        content=[_FakeBlock("text", text="Reponse.")], stop_reason="end_turn", usage=_FakeUsage(10, 10))
+    client = _FakeClient([_FakeStream([], first_final), _FakeStream(["Reponse."], second_final)])
+    positions = {"positions": [{"ticker": "MC.PA", "name": "LVMH", "quantite": 2}]}
+
+    evenements = list(assistant.run_assistant_loop(
+        "Q", [], client=client, tool_dispatch=lambda name, inp: positions))
+
+    blocs_events = [e for e in evenements if e["type"] == "blocs"]
+    assert len(blocs_events) == 1
+    assert blocs_events[0]["blocs"] == [{"kind": "bot_positions", "data": {**positions, "nom": "actions"}}]
+
+
+def test_run_assistant_loop_collects_an_empty_portefeuille_resume_block():
+    """Contrairement au classement vide (tu), un portefeuille vide reste une
+    vraie reponse verifiee -- la carte doit rester affichee pour confirmer
+    qu'on a bien regarde plutot que rien dit."""
+    tool_use_1 = _FakeBlock("tool_use", id="tu_1", name="resume_portefeuille", input={})
+    first_final = _FakeMessage(content=[tool_use_1], stop_reason="tool_use", usage=_FakeUsage(50, 5))
+    second_final = _FakeMessage(
+        content=[_FakeBlock("text", text="Reponse.")], stop_reason="end_turn", usage=_FakeUsage(10, 10))
+    client = _FakeClient([_FakeStream([], first_final), _FakeStream(["Reponse."], second_final)])
+    resume = {"positions": [], "nombre_total": 0}
+
+    evenements = list(assistant.run_assistant_loop(
+        "Q", [], client=client, tool_dispatch=lambda name, inp: resume))
+
+    blocs_events = [e for e in evenements if e["type"] == "blocs"]
+    assert len(blocs_events) == 1
+    assert blocs_events[0]["blocs"] == [{"kind": "portefeuille_resume", "data": resume}]
+
+
+def test_run_assistant_loop_deduplicates_bot_blocs_by_nom():
+    tool_use_1 = _FakeBlock("tool_use", id="tu_1", name="statut_bot", input={"nom": "or"})
+    tool_use_2 = _FakeBlock("tool_use", id="tu_2", name="statut_bot", input={"nom": "or"})
+    first_final = _FakeMessage(content=[tool_use_1, tool_use_2], stop_reason="tool_use", usage=_FakeUsage(50, 5))
+    second_final = _FakeMessage(
+        content=[_FakeBlock("text", text="Reponse.")], stop_reason="end_turn", usage=_FakeUsage(10, 10))
+    client = _FakeClient([_FakeStream([], first_final), _FakeStream(["Reponse."], second_final)])
+
+    evenements = list(assistant.run_assistant_loop(
+        "Q", [], client=client, tool_dispatch=lambda name, inp: {"balance": 500.0}))
+
+    blocs_events = [e for e in evenements if e["type"] == "blocs"]
+    assert len(blocs_events) == 1
+    assert len(blocs_events[0]["blocs"]) == 1
+
+
+def test_run_assistant_loop_shares_max_blocs_across_all_kinds():
+    """MAX_BLOCS est un plafond PARTAGE, pas un plafond par type -- une
+    reponse qui enchaine fiche + statut_bot + positions_bot ne doit pas
+    depasser MAX_BLOCS blocs au total."""
+    tool_use_fiche = _FakeBlock("tool_use", id="tu_1", name="fiche_entreprise", input={"ticker": "X"})
+    tool_use_statut = _FakeBlock("tool_use", id="tu_2", name="statut_bot", input={"nom": "or"})
+    tool_use_positions = _FakeBlock("tool_use", id="tu_3", name="positions_bot", input={"nom": "actions"})
+    first_final = _FakeMessage(
+        content=[tool_use_fiche, tool_use_statut, tool_use_positions], stop_reason="tool_use", usage=_FakeUsage(50, 5))
+    second_final = _FakeMessage(
+        content=[_FakeBlock("text", text="Reponse.")], stop_reason="end_turn", usage=_FakeUsage(10, 10))
+    client = _FakeClient([_FakeStream([], first_final), _FakeStream(["Reponse."], second_final)])
+
+    def fake_dispatch(name, tool_input):
+        if name == "fiche_entreprise":
+            return {"ticker": "X", "score": 10.0}
+        if name == "statut_bot":
+            return {"balance": 500.0}
+        return {"positions": []}
+
+    assert assistant.MAX_BLOCS == 3
+    evenements = list(assistant.run_assistant_loop("Q", [], client=client, tool_dispatch=fake_dispatch))
+
+    blocs_events = [e for e in evenements if e["type"] == "blocs"]
+    assert len(blocs_events) == 1
+    assert len(blocs_events[0]["blocs"]) == 3
+
+
 def test_run_assistant_loop_stops_at_the_iteration_cap(monkeypatch):
     enregistres = []
     monkeypatch.setattr(assistant.usage, "record_usage", lambda i, o, model=None: enregistres.append((i, o)))

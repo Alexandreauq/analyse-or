@@ -8161,6 +8161,91 @@ def _relative_strength_percentiles(returns_by_ticker: dict[str, float]) -> dict[
     return series.rank(pct=True).to_dict()
 
 
+# Dupliquee depuis ibkr_bot.signals.INDICES_IN_SCOPE plutot qu'importee :
+# importer ibkr_bot depuis indices_score creerait une dependance inverse
+# site->bot (voir Decision validee n°2 du spec) -- a relire si une
+# meilleure option apparait.
+IBKR_WEINSTEIN_RS_MARKETS = ("CAC40", "DAX", "NASDAQ", "DOW", "FTSE", "SMI", "IBEX35", "FTSEMIB")
+
+WEINSTEIN_RS_SIGNAL_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "docs", "ibkr_weinstein_rs_signal.json")
+
+
+def compute_weinstein_rs_signal(
+    companies: list[dict], price_history: list[dict],
+    target_markets: tuple[str, ...] = IBKR_WEINSTEIN_RS_MARKETS,
+    today: str | None = None, path: str = WEINSTEIN_RS_SIGNAL_PATH,
+) -> dict:
+    """Signal Weinstein+force relative pour ibkr_bot (spec
+    2026-12-03-ibkr-bot-weinstein-rs-signal-design.md), entierement separe
+    du signal fondamental public ("entree", compute_company_alerts) --
+    n'ecrit jamais dans signal_tracking.json ni dans l'alerts[] d'un
+    company. Signal = bascule de phase vers Achat CETTE semaine (voir
+    _weinstein_phase_transition) ET percentile de force relative 13
+    semaines >= RS_TOP_PERCENTILE, le percentile n'etant calcule que
+    parmi les tickers de `target_markets` (jamais l'univers complet de
+    `companies`/`price_history`, voir Decision validee n°2 du spec).
+    Degrade toujours vers {"updated": today, "signals": []} ecrit tel
+    quel si l'ecriture echoue -- ne doit jamais faire echouer main()."""
+    today = today or datetime.today().strftime("%Y-%m-%d")
+    scoped_index_by_ticker = {
+        c["ticker"]: c["index"] for c in companies if c.get("index") in target_markets
+    }
+
+    entries_by_ticker: dict[str, list[dict]] = {}
+    for entry in price_history:
+        ticker = entry.get("ticker")
+        if ticker in scoped_index_by_ticker:
+            entries_by_ticker.setdefault(ticker, []).append(entry)
+
+    weekly_closes_by_ticker: dict[str, pd.Series] = {}
+    for ticker, entries in entries_by_ticker.items():
+        df = pd.DataFrame(entries)
+        df["date"] = pd.to_datetime(df["date"])
+        series = df.set_index("date")["price"].sort_index()
+        weekly = series.resample("W").last().dropna()
+        if len(weekly) >= WEINSTEIN_MIN_WEEKS:
+            weekly_closes_by_ticker[ticker] = weekly
+
+    returns_by_ticker: dict[str, float] = {}
+    for ticker, weekly in weekly_closes_by_ticker.items():
+        ret = _thirteen_week_return(weekly)
+        if ret is not None:
+            returns_by_ticker[ticker] = ret
+    percentiles = _relative_strength_percentiles(returns_by_ticker)
+
+    current_price_by_ticker = {
+        c["ticker"]: c.get("current_price") for c in companies if c.get("ticker")
+    }
+
+    signals = []
+    for ticker, weekly in weekly_closes_by_ticker.items():
+        if not _weinstein_phase_transition(weekly):
+            continue
+        percentile = percentiles.get(ticker)
+        if percentile is None or percentile < RS_TOP_PERCENTILE:
+            continue
+        current_price = current_price_by_ticker.get(ticker)
+        if _is_missing(current_price):
+            continue
+        signals.append({
+            "ticker": ticker,
+            "index": scoped_index_by_ticker[ticker],
+            "entry_price": current_price,
+            "triggered_date": today,
+            "rs_percentile": round(percentile, 4),
+        })
+
+    payload = {"updated": today, "signals": signals}
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(payload, fh, ensure_ascii=False, indent=2, allow_nan=False)
+    except Exception as e:
+        print(f"Erreur ecriture du signal Weinstein+RS : {e}")
+    return payload
+
+
 def estimate_entry_exit_prices(
     fair_value: float | None, ma200: float | None,
     beta: float | None, ecart_pct_ma200: float | None,
@@ -9466,6 +9551,14 @@ def main(target_markets: set[str] | None = None) -> None:
         price_history_entries.extend(c.pop("_price_history_daily", []))
     price_history_entries.extend(index_price_history)
     update_price_history(price_history_entries)
+
+    # Signal Weinstein+RS pour ibkr_bot (spec 2026-12-03) : lu depuis
+    # load_price_history() juste ecrit ci-dessus, PAS depuis
+    # price_history_entries -- voir la section "Deviations" du plan
+    # d'implementation pour pourquoi (price_history_entries est
+    # incomplet pour les marches non rafraichis ce run-ci lors d'un
+    # decoupage en creneaux target_markets).
+    compute_weinstein_rs_signal(companies, load_price_history())
 
     volume_history_entries = []
     for c in companies:

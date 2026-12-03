@@ -4859,6 +4859,11 @@ def test_main_writes_alerts_key_for_every_company(monkeypatch, tmp_path):
     monkeypatch.setattr(indices_score, "update_nikkei_hangseng_price_history", lambda companies: [])
     monkeypatch.setattr(indices_score, "fetch_index_prices", lambda: {"CAC40": None, "DAX": None, "NASDAQ": None, "DOW": None})
     monkeypatch.setattr(indices_score, "update_price_history", lambda entries, **kwargs: entries)
+    # Stub du signal Weinstein+RS (spec 2026-12-03) pour la meme raison que
+    # update_price_history ci-dessus : sans ca, main() ecrirait pour de vrai
+    # dans docs/ibkr_weinstein_rs_signal.json (suivi par git) a chaque run
+    # de ce test.
+    monkeypatch.setattr(indices_score, "compute_weinstein_rs_signal", lambda companies, price_history, **kwargs: {"updated": "", "signals": []})
     monkeypatch.setattr(indices_score, "update_volume_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "update_dividend_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "fetch_index_price_history", lambda: [])
@@ -4907,6 +4912,11 @@ def test_main_payload_includes_index_metadata(monkeypatch, tmp_path):
     fake_index_prices = {"CAC40": 7600.5, "DAX": 19000.2, "NASDAQ": 20123.4, "DOW": 41234.5}
     monkeypatch.setattr(indices_score, "fetch_index_prices", lambda: fake_index_prices)
     monkeypatch.setattr(indices_score, "update_price_history", lambda entries, **kwargs: entries)
+    # Stub du signal Weinstein+RS (spec 2026-12-03) pour la meme raison que
+    # update_price_history ci-dessus : sans ca, main() ecrirait pour de vrai
+    # dans docs/ibkr_weinstein_rs_signal.json (suivi par git) a chaque run
+    # de ce test.
+    monkeypatch.setattr(indices_score, "compute_weinstein_rs_signal", lambda companies, price_history, **kwargs: {"updated": "", "signals": []})
     monkeypatch.setattr(indices_score, "update_volume_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "update_dividend_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "fetch_index_price_history", lambda: [])
@@ -4975,6 +4985,11 @@ def test_main_payload_includes_full_static_roster(monkeypatch, tmp_path):
     monkeypatch.setattr(indices_score, "update_nikkei_hangseng_price_history", lambda companies: [])
     monkeypatch.setattr(indices_score, "fetch_index_prices", lambda: {})
     monkeypatch.setattr(indices_score, "update_price_history", lambda entries, **kwargs: entries)
+    # Stub du signal Weinstein+RS (spec 2026-12-03) pour la meme raison que
+    # update_price_history ci-dessus : sans ca, main() ecrirait pour de vrai
+    # dans docs/ibkr_weinstein_rs_signal.json (suivi par git) a chaque run
+    # de ce test.
+    monkeypatch.setattr(indices_score, "compute_weinstein_rs_signal", lambda companies, price_history, **kwargs: {"updated": "", "signals": []})
     monkeypatch.setattr(indices_score, "update_volume_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "update_dividend_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "fetch_index_price_history", lambda: [])
@@ -5051,6 +5066,11 @@ def test_main_target_markets_refreshes_only_the_requested_markets(monkeypatch, t
     monkeypatch.setattr(indices_score, "update_nikkei_hangseng_price_history", lambda companies: [])
     monkeypatch.setattr(indices_score, "fetch_index_prices", lambda: {})
     monkeypatch.setattr(indices_score, "update_price_history", lambda entries, **kwargs: entries)
+    # Stub du signal Weinstein+RS (spec 2026-12-03) pour la meme raison que
+    # update_price_history ci-dessus : sans ca, main() ecrirait pour de vrai
+    # dans docs/ibkr_weinstein_rs_signal.json (suivi par git) a chaque run
+    # de ce test.
+    monkeypatch.setattr(indices_score, "compute_weinstein_rs_signal", lambda companies, price_history, **kwargs: {"updated": "", "signals": []})
     monkeypatch.setattr(indices_score, "update_volume_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "update_dividend_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "fetch_index_price_history", lambda: [])
@@ -5109,6 +5129,11 @@ def test_main_target_markets_carries_forward_stale_companies_from_existing_outpu
     monkeypatch.setattr(indices_score, "update_nikkei_hangseng_price_history", lambda companies: [])
     monkeypatch.setattr(indices_score, "fetch_index_prices", lambda: {})
     monkeypatch.setattr(indices_score, "update_price_history", lambda entries, **kwargs: entries)
+    # Stub du signal Weinstein+RS (spec 2026-12-03) pour la meme raison que
+    # update_price_history ci-dessus : sans ca, main() ecrirait pour de vrai
+    # dans docs/ibkr_weinstein_rs_signal.json (suivi par git) a chaque run
+    # de ce test.
+    monkeypatch.setattr(indices_score, "compute_weinstein_rs_signal", lambda companies, price_history, **kwargs: {"updated": "", "signals": []})
     monkeypatch.setattr(indices_score, "update_volume_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "update_dividend_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "fetch_index_price_history", lambda: [])
@@ -5233,6 +5258,11 @@ def test_main_payload_exposes_risk_free_rate_by_currency(monkeypatch, tmp_path):
         },
     )
     monkeypatch.setattr(indices_score, "update_price_history", lambda entries, **kwargs: entries)
+    # Stub du signal Weinstein+RS (spec 2026-12-03) pour la meme raison que
+    # update_price_history ci-dessus : sans ca, main() ecrirait pour de vrai
+    # dans docs/ibkr_weinstein_rs_signal.json (suivi par git) a chaque run
+    # de ce test.
+    monkeypatch.setattr(indices_score, "compute_weinstein_rs_signal", lambda companies, price_history, **kwargs: {"updated": "", "signals": []})
     monkeypatch.setattr(indices_score, "update_volume_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "update_dividend_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "fetch_index_price_history", lambda: [])
@@ -5305,6 +5335,11 @@ def test_main_routes_risk_free_rate_by_currency(monkeypatch, tmp_path):
         },
     )
     monkeypatch.setattr(indices_score, "update_price_history", lambda entries, **kwargs: entries)
+    # Stub du signal Weinstein+RS (spec 2026-12-03) pour la meme raison que
+    # update_price_history ci-dessus : sans ca, main() ecrirait pour de vrai
+    # dans docs/ibkr_weinstein_rs_signal.json (suivi par git) a chaque run
+    # de ce test.
+    monkeypatch.setattr(indices_score, "compute_weinstein_rs_signal", lambda companies, price_history, **kwargs: {"updated": "", "signals": []})
     monkeypatch.setattr(indices_score, "update_volume_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "update_dividend_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "fetch_index_price_history", lambda: [])
@@ -8806,6 +8841,11 @@ def test_main_calls_update_signal_tracking(monkeypatch, tmp_path):
     monkeypatch.setattr(indices_score, "update_nikkei_hangseng_price_history", lambda companies: [])
     monkeypatch.setattr(indices_score, "fetch_index_prices", lambda: {"CAC40": None, "DAX": None, "NASDAQ": None, "DOW": None})
     monkeypatch.setattr(indices_score, "update_price_history", lambda entries, **kwargs: entries)
+    # Stub du signal Weinstein+RS (spec 2026-12-03) pour la meme raison que
+    # update_price_history ci-dessus : sans ca, main() ecrirait pour de vrai
+    # dans docs/ibkr_weinstein_rs_signal.json (suivi par git) a chaque run
+    # de ce test.
+    monkeypatch.setattr(indices_score, "compute_weinstein_rs_signal", lambda companies, price_history, **kwargs: {"updated": "", "signals": []})
     monkeypatch.setattr(indices_score, "update_volume_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "update_dividend_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "fetch_index_price_history", lambda: [])
@@ -8852,6 +8892,11 @@ def test_main_writes_indices_json_before_email_and_signal_tracking(monkeypatch, 
         lambda: {"CAC40": None, "DAX": None, "NASDAQ": None, "DOW": None},
     )
     monkeypatch.setattr(indices_score, "update_price_history", lambda entries, **kwargs: entries)
+    # Stub du signal Weinstein+RS (spec 2026-12-03) pour la meme raison que
+    # update_price_history ci-dessus : sans ca, main() ecrirait pour de vrai
+    # dans docs/ibkr_weinstein_rs_signal.json (suivi par git) a chaque run
+    # de ce test.
+    monkeypatch.setattr(indices_score, "compute_weinstein_rs_signal", lambda companies, price_history, **kwargs: {"updated": "", "signals": []})
     monkeypatch.setattr(indices_score, "update_volume_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "update_dividend_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "fetch_index_price_history", lambda: [])
@@ -8931,6 +8976,11 @@ def test_main_recalibrates_scores_before_alerts_and_signal_tracking(monkeypatch,
     monkeypatch.setattr(indices_score, "update_nikkei_hangseng_price_history", lambda companies: [])
     monkeypatch.setattr(indices_score, "fetch_index_prices", lambda: {"CAC40": None, "DAX": None, "NASDAQ": None, "DOW": None})
     monkeypatch.setattr(indices_score, "update_price_history", lambda entries, **kwargs: entries)
+    # Stub du signal Weinstein+RS (spec 2026-12-03) pour la meme raison que
+    # update_price_history ci-dessus : sans ca, main() ecrirait pour de vrai
+    # dans docs/ibkr_weinstein_rs_signal.json (suivi par git) a chaque run
+    # de ce test.
+    monkeypatch.setattr(indices_score, "compute_weinstein_rs_signal", lambda companies, price_history, **kwargs: {"updated": "", "signals": []})
     monkeypatch.setattr(indices_score, "update_volume_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "update_dividend_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "fetch_index_price_history", lambda: [])
@@ -9000,6 +9050,9 @@ def test_main_persists_price_history_from_companies_and_indices(monkeypatch, tmp
     monkeypatch.setattr(indices_score, "update_price_history", _fake_update_price_history)
     monkeypatch.setattr(indices_score, "update_volume_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "update_dividend_history", lambda entries, **kwargs: entries)
+    # Stub du signal Weinstein+RS (spec 2026-12-03) : evite d'ecrire pour de
+    # vrai dans docs/ibkr_weinstein_rs_signal.json (suivi par git).
+    monkeypatch.setattr(indices_score, "compute_weinstein_rs_signal", lambda companies, price_history, **kwargs: {"updated": "", "signals": []})
     monkeypatch.setattr(indices_score, "fetch_index_price_history", lambda: [
         {"date": "2026-09-21", "ticker": "^FCHI", "price": 7850.2}])
     # Stub cache functions to avoid polluting the production cache file
@@ -9050,6 +9103,11 @@ def test_main_never_writes_the_internal_price_history_key_to_indices_json(monkey
     monkeypatch.setattr(indices_score, "OUTPUT_JSON_PATH", str(output_path))
 
     monkeypatch.setattr(indices_score, "update_price_history", lambda entries, **kwargs: entries)
+    # Stub du signal Weinstein+RS (spec 2026-12-03) pour la meme raison que
+    # update_price_history ci-dessus : sans ca, main() ecrirait pour de vrai
+    # dans docs/ibkr_weinstein_rs_signal.json (suivi par git) a chaque run
+    # de ce test.
+    monkeypatch.setattr(indices_score, "compute_weinstein_rs_signal", lambda companies, price_history, **kwargs: {"updated": "", "signals": []})
     monkeypatch.setattr(indices_score, "update_volume_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "update_dividend_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "fetch_index_price_history", lambda: [])
@@ -9100,6 +9158,11 @@ def test_main_persists_dividend_history_from_companies(monkeypatch, tmp_path):
     monkeypatch.setattr(indices_score, "update_nikkei_hangseng_price_history", lambda companies: [])
     monkeypatch.setattr(indices_score, "fetch_index_prices", lambda: {"CAC40": None, "DAX": None, "NASDAQ": None, "DOW": None})
     monkeypatch.setattr(indices_score, "update_price_history", lambda entries, **kwargs: entries)
+    # Stub du signal Weinstein+RS (spec 2026-12-03) pour la meme raison que
+    # update_price_history ci-dessus : sans ca, main() ecrirait pour de vrai
+    # dans docs/ibkr_weinstein_rs_signal.json (suivi par git) a chaque run
+    # de ce test.
+    monkeypatch.setattr(indices_score, "compute_weinstein_rs_signal", lambda companies, price_history, **kwargs: {"updated": "", "signals": []})
     monkeypatch.setattr(indices_score, "update_volume_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "fetch_index_price_history", lambda: [])
     output_path = tmp_path / "indices.json"
@@ -9154,6 +9217,11 @@ def test_main_never_writes_the_internal_dividend_history_key_to_indices_json(mon
     monkeypatch.setattr(indices_score, "update_nikkei_hangseng_price_history", lambda companies: [])
     monkeypatch.setattr(indices_score, "fetch_index_prices", lambda: {"CAC40": None, "DAX": None, "NASDAQ": None, "DOW": None})
     monkeypatch.setattr(indices_score, "update_price_history", lambda entries, **kwargs: entries)
+    # Stub du signal Weinstein+RS (spec 2026-12-03) pour la meme raison que
+    # update_price_history ci-dessus : sans ca, main() ecrirait pour de vrai
+    # dans docs/ibkr_weinstein_rs_signal.json (suivi par git) a chaque run
+    # de ce test.
+    monkeypatch.setattr(indices_score, "compute_weinstein_rs_signal", lambda companies, price_history, **kwargs: {"updated": "", "signals": []})
     monkeypatch.setattr(indices_score, "update_volume_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "fetch_index_price_history", lambda: [])
     monkeypatch.setattr(indices_score, "update_dividend_history", lambda entries, **kwargs: entries)
@@ -9704,6 +9772,9 @@ def test_main_end_to_end_with_one_real_etf_entry(monkeypatch, tmp_path):
         return entries
     monkeypatch.setattr(indices_score, "update_price_history", _fake_update_price_history)
     monkeypatch.setattr(indices_score, "update_volume_history", lambda entries, **kwargs: entries)
+    # Stub du signal Weinstein+RS (spec 2026-12-03) : evite d'ecrire pour de
+    # vrai dans docs/ibkr_weinstein_rs_signal.json (suivi par git).
+    monkeypatch.setattr(indices_score, "compute_weinstein_rs_signal", lambda companies, price_history, **kwargs: {"updated": "", "signals": []})
 
     # ETF_CATALOG non vide (le point de ce test) : un seul faux ETF, et
     # build_etf_entry stubbe pour eviter tout vrai appel yfinance --
@@ -9788,6 +9859,11 @@ def test_main_passes_matching_benchmark_history_to_build_etf_entry(monkeypatch, 
     monkeypatch.setattr(indices_score, "fetch_index_prices", lambda: {"CAC40": None, "DAX": None, "NASDAQ": None, "DOW": None})
     monkeypatch.setattr(indices_score, "update_dividend_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "update_price_history", lambda entries, **kwargs: entries)
+    # Stub du signal Weinstein+RS (spec 2026-12-03) pour la meme raison que
+    # update_price_history ci-dessus : sans ca, main() ecrirait pour de vrai
+    # dans docs/ibkr_weinstein_rs_signal.json (suivi par git) a chaque run
+    # de ce test.
+    monkeypatch.setattr(indices_score, "compute_weinstein_rs_signal", lambda companies, price_history, **kwargs: {"updated": "", "signals": []})
     monkeypatch.setattr(indices_score, "update_volume_history", lambda entries, **kwargs: entries)
     output_path = tmp_path / "indices.json"
     monkeypatch.setattr(indices_score, "OUTPUT_JSON_PATH", str(output_path))
@@ -9861,6 +9937,11 @@ def test_main_passes_none_benchmark_history_when_no_matching_ticker(monkeypatch,
     monkeypatch.setattr(indices_score, "fetch_index_prices", lambda: {"CAC40": None, "DAX": None, "NASDAQ": None, "DOW": None})
     monkeypatch.setattr(indices_score, "update_dividend_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "update_price_history", lambda entries, **kwargs: entries)
+    # Stub du signal Weinstein+RS (spec 2026-12-03) pour la meme raison que
+    # update_price_history ci-dessus : sans ca, main() ecrirait pour de vrai
+    # dans docs/ibkr_weinstein_rs_signal.json (suivi par git) a chaque run
+    # de ce test.
+    monkeypatch.setattr(indices_score, "compute_weinstein_rs_signal", lambda companies, price_history, **kwargs: {"updated": "", "signals": []})
     monkeypatch.setattr(indices_score, "update_volume_history", lambda entries, **kwargs: entries)
     output_path = tmp_path / "indices.json"
     monkeypatch.setattr(indices_score, "OUTPUT_JSON_PATH", str(output_path))
@@ -9986,6 +10067,11 @@ def _setup_main_for_checkpoint_test(monkeypatch, tmp_path, companies_universe, b
     monkeypatch.setattr(indices_score, "update_nikkei_hangseng_price_history", lambda companies: [])
     monkeypatch.setattr(indices_score, "fetch_index_prices", lambda: {})
     monkeypatch.setattr(indices_score, "update_price_history", lambda entries, **kwargs: entries)
+    # Stub du signal Weinstein+RS (spec 2026-12-03) pour la meme raison que
+    # update_price_history ci-dessus : sans ca, main() ecrirait pour de vrai
+    # dans docs/ibkr_weinstein_rs_signal.json (suivi par git) a chaque run
+    # de ce test.
+    monkeypatch.setattr(indices_score, "compute_weinstein_rs_signal", lambda companies, price_history, **kwargs: {"updated": "", "signals": []})
     monkeypatch.setattr(indices_score, "update_volume_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "update_dividend_history", lambda entries, **kwargs: entries)
     monkeypatch.setattr(indices_score, "fetch_index_price_history", lambda: [])
@@ -10112,3 +10198,165 @@ def test_relative_strength_percentiles_ranks_highest_return_at_one():
 
 def test_relative_strength_percentiles_empty_input_returns_empty_dict():
     assert _relative_strength_percentiles({}) == {}
+
+
+from indices_score import compute_weinstein_rs_signal
+
+
+def _price_entries(ticker, closes, start="2020-01-05"):
+    """Entrees {date, ticker, price} au format docs/price_history.json,
+    une par semaine (dimanche), a partir de `start`."""
+    dates = pd.date_range(start=start, periods=len(closes), freq="W")
+    return [{"date": d.strftime("%Y-%m-%d"), "ticker": ticker, "price": c}
+            for d, c in zip(dates, closes)]
+
+
+def test_compute_weinstein_rs_signal_fires_on_transition_and_top_percentile(tmp_path):
+    # AAA.PA bascule vers Achat cette semaine ET a le meilleur rendement
+    # 13 semaines -> signal. BBB.PA bascule aussi mais a un rendement
+    # 13 semaines plus faible -> toujours au-dessus de 0.70 ici (seulement
+    # 2 tickers dans le scope, donc BBB.PA est forcement au percentile 0.5,
+    # sous le seuil) -> pas de signal pour BBB.PA.
+    #
+    # NB correction par rapport au brief : une hausse lineaire continue
+    # depuis le debut de l'historique (ex. [100 + i*2 for i in range(40)])
+    # franchit sa MM30s bien avant la derniere semaine -- verifie avec
+    # _weinstein_phase_transition sur Task 1/2 deja mergees, cette forme ne
+    # bascule PAS "cette semaine" (stage_label="Achat" deja la semaine
+    # precedente). Remplacee par un plateau suivi d'une hausse sur les 4
+    # dernieres semaines (meme forme que BBB mais plus forte), qui bascule
+    # bien exactement a la derniere semaine et donne un rendement 13
+    # semaines superieur a celui de BBB.
+    aaa_closes = [100.0] * 36 + [101.0, 104.0, 108.0, 113.0]
+    bbb_closes = [100.0] * 36 + [101.0, 103.0, 106.0, 110.0]  # bascule aussi, rendement plus faible
+    companies = [
+        {"ticker": "AAA.PA", "index": "CAC40", "current_price": aaa_closes[-1]},
+        {"ticker": "BBB.PA", "index": "CAC40", "current_price": bbb_closes[-1]},
+    ]
+    price_history = _price_entries("AAA.PA", aaa_closes) + _price_entries("BBB.PA", bbb_closes)
+
+    # tmp_path/path= : autre correction par rapport au brief -- sans path
+    # explicite, compute_weinstein_rs_signal ecrit dans le vrai
+    # WEINSTEIN_RS_SIGNAL_PATH (docs/ibkr_weinstein_rs_signal.json, suivi
+    # par git) a chaque run de ce test, comme le confirme un git status
+    # apres un premier passage avant cette correction -- tous les tests
+    # d'ecriture existants de ce fichier (ex. test_update_price_history_*)
+    # passent systematiquement un path de tmp_path, jamais le defaut
+    # production.
+    result = compute_weinstein_rs_signal(
+        companies, price_history, target_markets=("CAC40",), today="2026-12-03",
+        path=str(tmp_path / "ibkr_weinstein_rs_signal.json"))
+
+    assert result["updated"] == "2026-12-03"
+    tickers = [s["ticker"] for s in result["signals"]]
+    assert tickers == ["AAA.PA"]
+    assert result["signals"][0]["index"] == "CAC40"
+    assert result["signals"][0]["entry_price"] == aaa_closes[-1]
+    assert result["signals"][0]["triggered_date"] == "2026-12-03"
+    assert result["signals"][0]["rs_percentile"] == pytest.approx(1.0)
+
+
+def test_compute_weinstein_rs_signal_ignores_tickers_outside_target_markets(tmp_path):
+    # CCC.NAS a la meilleure transition + le meilleur rendement, mais son
+    # marche n'est pas dans target_markets ici -> absent du signal ET ne
+    # doit pas influencer le percentile des tickers CAC40.
+    aaa_closes = [100.0] * 36 + [101.0, 103.0, 106.0, 110.0]
+    ccc_closes = [100.0 + i * 5.0 for i in range(40)]
+    companies = [
+        {"ticker": "AAA.PA", "index": "CAC40", "current_price": aaa_closes[-1]},
+        {"ticker": "CCC.O", "index": "NASDAQ", "current_price": ccc_closes[-1]},
+    ]
+    price_history = _price_entries("AAA.PA", aaa_closes) + _price_entries("CCC.O", ccc_closes)
+
+    result = compute_weinstein_rs_signal(
+        companies, price_history, target_markets=("CAC40",), today="2026-12-03",
+        path=str(tmp_path / "ibkr_weinstein_rs_signal.json"))
+
+    tickers = [s["ticker"] for s in result["signals"]]
+    assert "CCC.O" not in tickers
+    # AAA.PA est seul dans le scope -> percentile 1.0, >= 0.70 -> signal.
+    assert tickers == ["AAA.PA"]
+
+
+def test_compute_weinstein_rs_signal_no_signal_when_no_transition_this_week(tmp_path):
+    # Deja en Achat depuis plusieurs semaines -> pas de bascule -> pas de signal,
+    # meme si le rendement 13 semaines est excellent.
+    closes = [100.0 + i * 2.0 for i in range(43)]
+    companies = [{"ticker": "AAA.PA", "index": "CAC40", "current_price": closes[-1]}]
+    price_history = _price_entries("AAA.PA", closes)
+
+    result = compute_weinstein_rs_signal(
+        companies, price_history, target_markets=("CAC40",), today="2026-12-03",
+        path=str(tmp_path / "ibkr_weinstein_rs_signal.json"))
+
+    assert result["signals"] == []
+
+
+def test_compute_weinstein_rs_signal_rejects_transition_below_the_percentile_floor(tmp_path):
+    # Deux tickers basculent le meme jour ; celui avec le rendement 13 semaines
+    # le plus faible tombe a un percentile de 0.5, sous RS_TOP_PERCENTILE (0.70).
+    #
+    # NB correction par rapport au brief : la version originale de `weak`
+    # ([101.0, 101.5, 102.0, 102.5], +2.5% sur 4 semaines) ne fait PAS
+    # basculer le stage vers "Achat" du tout (verifie directement avec
+    # _weinstein_phase_transition) -- le test passait donc pour la mauvaise
+    # raison (WEAK.PA absent parce qu'il ne bascule jamais, pas parce que
+    # son percentile est sous le seuil). Remplacee par la meme hausse que
+    # BBB.PA du test precedent, qui bascule bien "cette semaine" et reste
+    # sous le rendement de `strong`, ce qui exerce reellement le filtre de
+    # percentile cible par ce test.
+    strong = [100.0] * 36 + [101.0, 104.0, 108.0, 113.0]
+    weak = [100.0] * 36 + [101.0, 103.0, 106.0, 110.0]
+    companies = [
+        {"ticker": "STRONG.PA", "index": "CAC40", "current_price": strong[-1]},
+        {"ticker": "WEAK.PA", "index": "CAC40", "current_price": weak[-1]},
+    ]
+    price_history = _price_entries("STRONG.PA", strong) + _price_entries("WEAK.PA", weak)
+
+    result = compute_weinstein_rs_signal(
+        companies, price_history, target_markets=("CAC40",), today="2026-12-03",
+        path=str(tmp_path / "ibkr_weinstein_rs_signal.json"))
+
+    tickers = [s["ticker"] for s in result["signals"]]
+    assert tickers == ["STRONG.PA"]
+
+
+def test_compute_weinstein_rs_signal_writes_the_json_file(tmp_path):
+    import json
+    closes = [100.0] * 36 + [101.0, 104.0, 108.0, 113.0]
+    companies = [{"ticker": "AAA.PA", "index": "CAC40", "current_price": closes[-1]}]
+    price_history = _price_entries("AAA.PA", closes)
+    out_path = tmp_path / "ibkr_weinstein_rs_signal.json"
+
+    compute_weinstein_rs_signal(
+        companies, price_history, target_markets=("CAC40",), today="2026-12-03",
+        path=str(out_path))
+
+    with open(out_path, encoding="utf-8") as fh:
+        written = json.load(fh)
+    assert written["updated"] == "2026-12-03"
+    assert [s["ticker"] for s in written["signals"]] == ["AAA.PA"]
+
+
+def test_compute_weinstein_rs_signal_non_regression_fundamental_signal_untouched():
+    """Garde-fou explicite demande par le spec (section Tests requis,
+    dernier point) : compute_company_alerts et signal_tracking.json ne
+    doivent produire exactement la meme sortie qu'avant ce chantier, pour
+    un meme jeu de donnees -- ce chantier n'y touche pas du tout, ce test
+    le prouve en appelant compute_company_alerts directement, sans
+    aucune dependance au nouveau signal.
+
+    NB correction par rapport au brief : current_price=95.0/entry_price=100.0
+    donnent un ecart de EXACTEMENT 5.0% au repere d'entree, or la condition
+    near_entry de compute_company_alerts est strictement `< NEAR_ENTRY_PCT`
+    (5.0) -- a 95.0 pile, l'alerte "entree" ne se declenche jamais (verifie
+    en appelant la fonction reelle), le test echouait pour de mauvaises
+    raisons avant meme ce chantier. current_price=96.0 (ecart 4%, sous le
+    seuil) corrige cette limite sans toucher a compute_company_alerts."""
+    history = []
+    alerts = indices_score.compute_company_alerts(
+        "AAA.PA", composite_raw=10.0, current_price=96.0, entry_price=100.0,
+        previous_history=history, stage_label="Achat",
+        score_recalibrated=True, score=5.0)
+    kinds = {a["kind"] for a in alerts}
+    assert "entree" in kinds

@@ -6218,7 +6218,7 @@ function homeSearchFicheInnerHtml(c) {
     </div>
     ${c.interpretation ? `<p class="ai-fiche-interpretation">${escHtml(c.interpretation)}</p>` : ''}
     <div class="ai-fiche-prices">
-      ${ligneurPrix('Cours actuel', c.current_price)}
+      ${ligneurPrix('Cours au calcul du score', c.current_price)}
       ${ligneurPrix('Valeur estimée', c.fair_value)}
       ${ligneurPrix('Entrée', c.entry_price)}
       ${ligneurPrix('Objectif', c.exit_price)}
@@ -8803,7 +8803,7 @@ function renderCompanyDetail(company) {
 
     <div class="price-panel">
       <div class="price-row">
-        <span class="price-label">Cours actuel</span>
+        <span class="price-label">Cours au calcul du score</span>
         <span class="price-value">${formatPriceForIndex(company.current_price, company.index)}</span>
       </div>
       <div class="price-row">

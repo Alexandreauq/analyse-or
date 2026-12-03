@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T07:11:08Z",
+  "generated_at": "2026-12-03T07:11:23Z",
   "healthy": false,
-  "summary_fr": "Le robot continue d'analyser le marché de l'or en continu : 432 cycles d'évaluation aujourd'hui et 9 073 sur les 7 derniers jours. Aucune position n'a été ouverte sur les 7 derniers jours. Le dispositif de sécurité (« kill switch ») est actuellement activé : le robot est volontairement en pause et n'ouvre aucune nouvelle position tant qu'il n'est pas relevé."
+  "summary_fr": "Le robot continue d'analyser le marché de l'or : 433 cycles d'évaluation aujourd'hui et 9 074 sur les 7 derniers jours. Aucune position n'a été ouverte sur les 7 derniers jours. Le dispositif de sécurité (arrêt d'urgence) est actuellement activé : le robot est donc volontairement en pause côté trading et n'ouvre aucune nouvelle position tant qu'il reste actif."
 }

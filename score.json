@@ -14,7 +14,7 @@
       "name": "Dollar (DXY)",
       "score": -10,
       "weight": 0.15,
-      "raw_value": "105.13 (il y a 2 mois : 102.17)"
+      "raw_value": "104.86 (il y a 2 mois : 102.17)"
     },
     {
       "name": "Anticipations d'inflation",
@@ -48,9 +48,9 @@
     }
   ],
   "technical": {
-    "note": "Cours en-dessous de la MM200 (-16.2%) — tendance baissière",
-    "spot": 3672.5,
-    "ma200": 4383.224997558594
+    "note": "Cours en-dessous de la MM200 (-14.6%) — tendance baissière",
+    "spot": 3744.89990234375,
+    "ma200": 4383.5869970703125
   },
   "calendar": [
     {
@@ -104,15 +104,6 @@
   ],
   "news": [
     {
-      "title": "Dong vietnamien, cours de l’or – 3 décembre - Zonebourse Suisse",
-      "date": "2026-12-03",
-      "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxOZkg1c3dSWHcya1hUOGlDWkY4NlIyS3AzbHV3Qjk1UndZQ3hBaUE5TjJxS1pRbVdBaUg3LTBZUXBHdHlqR1pjNnA4ODd1elBsWi1VYk4zZ1VUeV9BcnR4MnVEZVJIWVM0VEE3bFFlRXpFWFhZMzJ4NjRmMXQ5T3F0RTlTQk5iZGFIcHlmY0tPSjVqRG9PYVY5NkcwNXl0V3R5UzFpbndB?oc=5",
-      "source": "Zonebourse Suisse",
-      "summary": "Cet article suggère qu'il s'agit d'une mise à jour de cours croisant la devise vietnamienne (dong) et le cours de l'or, probablement publiée par un site d'information financière suisse ; le titre seul ne permet pas de confirmer le contenu précis ni les facteurs de variation.",
-      "sentiment": 0,
-      "importance": "mineure"
-    },
-    {
       "title": "Or : le cours chute face à l'envolée du dollar, faut-il acheter ou attendre une baisse encore plus marquée - FranceTransactions.com",
       "date": "2026-11-19",
       "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPSEZKZW1LY2pyd2xoM01YR2Q1TjZQYzU1bk5sUnFoUnk5eFJHMVlYd05icnlqWHRnVmQ2NXM1allIRXQwYThaRFRlSUVxTHFJcmdMLXlHaS0wU0wxZGJ3am43SlFaUGVrLTJZeFFvR0JGdUFOdFJDa3NOeTliMF9BYzNUWnpvZEdBaXVQWTFSLU81d0FRem5SeEIwekZ0dFVIZVJv?oc=5",
@@ -122,56 +113,65 @@
       "importance": "mineure"
     },
     {
-      "title": "Cours de l’or : malgré la chute, les perspectives restent haussières - Le Revenu",
-      "date": "2026-11-30",
-      "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQREpGTEJ0X0ZReGFvMmotVENCYjNJWkg1cEl4cVdkc1VsbmszWnZITWxaemtPN1pKWDRaWkFlSHI5b1JFOFM0MGU5Q0V5WHQtbzU0Z2hCWm5LNnhudzN4RFVhenVOX3J6VnV3elo4bmVCZDQ2eHdCdmRIay1uVFBOVkh6eFhrNzNQVndTUF9SYXA3a3g1dTM3VTU0bzRtQkxoN0xJaThrSmxBYXVLTjR2ZjRPUUxZMGhTVV9iQkE2QkNrSkE?oc=5",
-      "source": "Le Revenu",
+      "title": "Les actions des sociétés minières aurifères reculent alors que les cours de l'or baissent face à un dollar amé - Boursorama",
+      "date": "2026-12-04",
+      "link": "https://news.google.com/rss/articles/CBMisgJBVV95cUxNLWtkcUtiYl9xY3dZRldfN19oeC1wbTVlUEFjdEExN0J5MmloNjFadzdFUFNWeFBEeGp6V0QyZVBPZFNrblRJcllSRXZ6UXFNUE5obThPYXJsRHBUUXVkWXppUENUb0NMeXRQODZpN3plZURIUmIwZm03RHFMbkFXTDJzbnNwR1JWNkNGdkRCMGEwbTJJZHJYRW5BVHRCVG1TWlRXM0RuREJndkZHQkNOa3RHeVpIa1FsOGlOZndTUHpQX2xxR3BuMDJXZmoyTWVuVi03UkdMcHFUR2lIb2hUY1BadV9JdFBrVzQyZlE2YW82bkFPUEtCVjFyZ05nVTFyZVdHS3h3R2ZkUzRjc055NW40OTBsTkpYeUF1Q1pKSE9acmpqZ3lZYWhtTFlIYW0tOGfSAbICQVVfeXFMTS1rZHFLYmJfcWN3WUZXXzdfaHgtcG01ZVBBY3RBMTdCeTJpaDYxWnc3RVBTVnhQRHhqeldEMmVQT2RTa25USXJZUkV2elFxTVBOaG04T2FybERwVFF1ZFl6aVBDVG9DTHl0UDg2aTd6ZWVESFJiMGZtN0RxTG5BV0wyc25zcEdSVjZDRnZEQjBhMG0ySWRyWEVuQVR0QlRtU1pUVzNEbkRCZ3ZGR0JDTmt0R3laSGtRbDhpTmZ3U1B6UF9scUdwbjAyV2ZqMk1lblYtN1JHTHBxVEdpSG9oVGNQWnVfSXRQa1c0MmZRNmFvNm5BT1BLQlYxcmdOZ1UxcmVXR0t4d0dmZFM0Y3NOeTVuNDkwbE5KWHlBdUNaSkhPWnJqamd5WWFobUxZSGFtLThn?oc=5",
+      "source": "Boursorama",
       "summary": "",
       "sentiment": 0,
       "importance": "mineure"
     },
     {
-      "title": "30/11 Le cours de l'or teste sa corrélation avec les valeurs technologiques... | De L'Or - Actualités et analyses - BullionVault FR",
-      "date": "2026-11-30",
-      "link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxNZ3ZKUWdwcWp4bFkwM1Z1MFlXdVVxSXRlU3JXSmtJWjE2a0tkdTI1M3owaGJIcEIxU0s3cmpSSlgwZkNNSkhKd1VLaE9nVU9oNHZKR0ZReGhKM0NHNElxT3J0WG9EY2x6cVdHbDNBekduMEQtX1B1WE1semlwWWVZNDJUR2t6T2swRFdfeUp5VG5MUWRZaTkyNUZ3?oc=5",
-      "source": "BullionVault FR",
+      "title": "Les cours de l’or se stabilisent - وكالة الأنباء السعودية",
+      "date": "2026-12-04",
+      "link": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE9aU3NsM1JrV0k2UWxxZTdtaFlfamRzZWM5b0hFTmRNZmpoTFRRRHpFZjJpSmhETFdRdEx2NDF2Y2NDUG1sVHNfaGxB?oc=5",
+      "source": "وكالة الأنباء السعودية",
       "summary": "",
       "sentiment": 0,
       "importance": "mineure"
     },
     {
-      "title": "Vous avez de l’or chez vous ? Il a perdu 37% en dix mois, et la chute s’accélère - Capital.fr",
-      "date": "2026-11-20",
-      "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQZ29xVk1BWkVJOWFxUEtBVkdWem1vTnlQdFVrY0VSNTlzVjVkMkF6cnlzWVR4Y04wclVuX0xKSGFLc0NvNnBRd3BPeEl0ZUg1eVBHVC1hNV9PMzM1bk51LUdvTE9qUGRtdm83REtTampvSWMtejBQd2ozUDVzdHctS0lnbGh6NEdCc1JsSnhMLUJPQ21Ba29zdmxqdGJHdUp2RHhteHh5WlJsNHNuSTlOVnR4ZXVzT0ZUaGc?oc=5",
-      "source": "Capital.fr",
+      "title": "Cours de l’or en Inde aujourd’hui : l’or recule, selon les données de FXStreet - www.tmgm.com",
+      "date": "2026-12-02",
+      "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxPQ1VlT2FQUzF3RE1iUGZRTmJ0U09aNnJ4U29DemQ1aFFWcFVjNHAySzY1QTJIanI2cjVzUkt1Ul9majBEcFNyLVZIaDJDY3JlNW1MZjRoY21fSjVIaEtGRnBvYWxubkJLa1JXS20wTkFrQzB0YlJmNmsxbWFXWjN0XzFDN0lvODh2VWlWVVZ5SzkzaUlLVEZCd2dia3VXOE84Z3A3TzIxZ1M3cW1EUl9xd2xaWWNPREgzUXA4Q2U4UHFNRHFJ?oc=5",
+      "source": "www.tmgm.com",
+      "summary": "",
+      "sentiment": 0,
+      "importance": "mineure"
+    },
+    {
+      "title": "L'or reprend de la hauteur après le rapport sur l'emploi américain - ABC Bourse",
+      "date": "2026-12-04",
+      "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPa3pnYndpdl9OWFJTUE5QN05qVEVjSjBpNGpIaW00bVJHYjV4SG1icHFXVGdfZjZLRVV6R1B0X1dTUHRTRV9VQU9DY3h5SWFxQUsxZzJwMnJiLTVHcDRsRzdXbUlRYktKRUEwTHpKZUhHbWFLS0Y4N2hvcDRJMzg5OU1jU3pqbUVyRllOVnJpUW8yOV82YW5HS2ZCVXhXYm9EUThmZDRoRkd1czQ?oc=5",
+      "source": "ABC Bourse",
       "summary": "",
       "sentiment": 0,
       "importance": "mineure"
     }
   ],
-  "analysis_html": "<h3>Contexte récent</h3><p>L'or évolue dans un environnement macro plutôt défavorable, dominé par un <strong>net raffermissement du dollar</strong> : le DXY est passé de 102,17 à 105,08 en deux mois. Les titres de presse récents décrivent une baisse du métal jaune associée à cette hausse du billet vert. Le positionnement spéculatif, déjà très allégé, et quelques soutiens structurels limitent toutefois la lecture baissière d'ensemble.</p><h3>Facteurs déterminants</h3><p><strong>Facteurs pesant à la baisse</strong></p><ul><li><strong>Dollar (DXY), score -10,0, poids 15 %</strong> : c'est le facteur le plus négatif du tableau, au plancher de l'échelle. Sa contribution pondérée (environ -1,5 point) est la plus forte de tous les facteurs. Un dollar plus fort renchérit l'or pour les détenteurs d'autres devises, ce qui pèse généralement sur la demande. Ce facteur est aussi celui que la presse récente met le plus en avant.</li><li><strong>Anticipations d'inflation, score -6,3, poids 15 %</strong> : elles reculent de 2,35 % à 2,16 % en environ 45 jours. Ce repli affaiblit l'argument de l'or comme couverture contre l'inflation. Sa contribution pondérée (environ -0,9 point) en fait le deuxième frein du score.</li><li><strong>Taux réels US 10 ans, score -1,6, poids 30 %</strong> : c'est le facteur le plus lourdement pondéré, mais il n'est que légèrement négatif. Les taux réels passent de 2,80 % à 2,88 %, soit une hausse modeste. Leur niveau reste élevé et accroît le coût d'opportunité de détenir un actif sans rendement. La faible variation récente limite cependant leur impact sur le score (environ -0,5 point).</li></ul><p><strong>Facteurs en soutien</strong></p><ul><li><strong>Positionnement CFTC, score +9,1, poids 10 %</strong> : la position nette spéculative (157 349 contrats) se situe au <strong>4e percentile sur 3 ans</strong>. Ce niveau, historiquement bas, est interprété comme un signal contrarien : une large part des positions acheteuses a déjà été liquidée, ce qui réduit le potentiel de ventes forcées supplémentaires. C'est le soutien le plus important en contribution pondérée (environ +0,9 point).</li><li><strong>Ton de la Fed, score +5,0, poids 15 %</strong> : ce facteur est jugé favorable à l'or (environ +0,75 point). Il s'agit toutefois d'une saisie manuelle, donc d'une appréciation qualitative.</li><li><strong>Achats des banques centrales (+7,0, poids 5 %)</strong> et <strong>flux ETF GLD + IAU (+3,0, poids 10 %)</strong> : ces deux soutiens sont positifs mais modestement pondérés. Ils reposent eux aussi sur des saisies manuelles.</li></ul><p>Au total, les facteurs négatifs (dollar, inflation anticipée, taux réels) l'emportent légèrement sur les facteurs positifs. Les éléments de marché observables penchent vers la baisse. Les soutiens relèvent davantage du positionnement et d'appréciations qualitatives.</p><h3>Actualités à retenir</h3><p>Aucune actualité classée <strong>notable</strong> ou <strong>majeure</strong> ne figure parmi les éléments fournis : les cinq articles sont classés <strong>mineurs</strong>. Ils convergent néanmoins sur un thème cohérent avec le score :</p><ul><li>La baisse de l'or y est explicitement reliée à l'<strong>envolée du dollar</strong> (FranceTransactions.com). Cela concorde avec le score DXY à -10,0.</li><li>Certains titres évoquent des <strong>perspectives jugées encore haussières malgré la chute</strong> (Le Revenu). Cette lecture fait écho aux soutiens structurels du score (positionnement CFTC très bas, banques centrales).</li><li>Le titre de Capital.fr fait état d'une perte de <strong>37 % en dix mois</strong>. Ce chiffre ne peut pas être vérifié à partir des données fournies et doit être considéré avec prudence.</li><li>Les autres éléments (cours croisé avec le dong vietnamien, corrélation avec les valeurs technologiques) n'apportent pas d'information directement exploitable pour expliquer l'évolution du score.</li></ul><h3>Synthèse</h3><p>Le score composite de l'or est principalement tiré vers le bas par la <strong>vigueur du dollar</strong>. Le <strong>recul des anticipations d'inflation</strong> et des <strong>taux réels toujours élevés</strong>, en légère hausse, s'y ajoutent. Ces pressions sont en partie compensées par un <strong>positionnement spéculatif historiquement très bas</strong>, qui constitue un signal contrarien. Le ton de la Fed, les achats des banques centrales et les flux ETF apportent un soutien supplémentaire, mais ces trois facteurs reposent sur des saisies manuelles. L'actualité récente, uniquement mineure, confirme surtout le rôle central du dollar dans la baisse observée.</p>",
+  "analysis_html": "<h3>Contexte récent</h3><p>L'or évolue dans un environnement macro défavorable. Le dollar s'est nettement apprécié, le DXY passant de 102,17 à 104,86 en deux mois. Les taux réels américains à 10 ans ont progressé de 2,77 % à 2,91 % en environ 45 jours. Les titres de presse récents font état d'un recul du métal sous l'effet de la vigueur du dollar, suivi d'une phase de stabilisation puis d'un rebond après la publication du rapport sur l'emploi américain.</p><h3>Facteurs déterminants</h3><p>Le score composite résulte d'un arbitrage entre des facteurs macro-financiers négatifs, aux poids élevés, et des facteurs de positionnement et de demande positifs, aux poids plus modestes. En contributions pondérées, les facteurs négatifs l'emportent sur les positifs.</p><ul><li><strong>Dollar (DXY), score -10,0, poids 15 %</strong> : c'est le principal frein du score en contribution pondérée. Le score atteint son plancher en raison de la hausse d'environ 2,6 % de l'indice en deux mois. Un dollar fort renchérit l'or pour les détenteurs d'autres devises, ce qui pèse traditionnellement sur la demande.</li><li><strong>Anticipations d'inflation, score -7,3, poids 15 %</strong> : le point mort d'inflation recule de 2,35 % à 2,13 %. Ce repli affaiblit l'argument de l'or comme couverture contre l'inflation et contribue à la hausse des taux réels.</li><li><strong>Taux réels US 10 ans, score -2,8, poids 30 %</strong> : c'est le facteur le plus pondéré, mais son score reste modérément négatif. La hausse de 14 points de base augmente le coût d'opportunité de détenir un actif sans rendement. Son poids important lui confère toutefois une contribution notable au score.</li><li><strong>Positionnement CFTC, score +9,1, poids 10 %</strong> : c'est le principal soutien. La position nette spéculative de 157 349 contrats se situe au 4e percentile sur trois ans. Ce positionnement très allégé est interprété de manière contrariante : le potentiel de ventes spéculatives supplémentaires paraît limité.</li><li><strong>Ton de la Fed, score +5,0, poids 15 %</strong> : la saisie manuelle traduit une orientation jugée plutôt favorable à l'or. Ce facteur compense partiellement les pressions venant des taux et du dollar.</li><li><strong>Achats des banques centrales (+7,0, poids 5 %) et flux ETF (+3,0, poids 10 %)</strong> : ces deux facteurs de demande physique et financière restent positifs. Leur contribution pondérée demeure toutefois limitée.</li></ul><h3>Actualités à retenir</h3><p>Aucune actualité classée notable ou majeure ne figure dans la période. Les cinq informations recensées sont mineures. Elles confirment néanmoins de manière cohérente le facteur dominant du score :</p><ul><li>Plusieurs titres associent explicitement la baisse de l'or et le recul des valeurs minières aurifères à l'envolée du dollar. Cela concorde avec le score plancher attribué au DXY.</li><li>Les mentions d'une stabilisation des cours, puis d'un rebond après le rapport sur l'emploi américain, suggèrent une sensibilité du métal aux données macro américaines et aux anticipations de politique monétaire. Ce lien rejoint le facteur Fed, actuellement positif.</li></ul><p>Ces actualités, de faible portée individuelle, ne modifient pas à elles seules la lecture du score.</p><h3>Synthèse</h3><p>Le score composite de l'or est tiré vers le bas par le trio dollar fort, taux réels en hausse et anticipations d'inflation en repli. Ces facteurs macro représentent ensemble 60 % de la pondération. Ils sont partiellement compensés par un positionnement spéculatif historiquement bas, un ton de la Fed jugé favorable et une demande soutenue des banques centrales et des ETF. La dynamique de court terme apparaît donc dominée par le dollar et les taux, tandis que les facteurs de positionnement et de demande constituent un contrepoids. Les actualités récentes, toutes mineures, confirment ce diagnostic sans y ajouter d'élément nouveau.</p>",
   "news_classifications": {
-    "https://news.google.com/rss/articles/CBMipgFBVV95cUxOZkg1c3dSWHcya1hUOGlDWkY4NlIyS3AzbHV3Qjk1UndZQ3hBaUE5TjJxS1pRbVdBaUg3LTBZUXBHdHlqR1pjNnA4ODd1elBsWi1VYk4zZ1VUeV9BcnR4MnVEZVJIWVM0VEE3bFFlRXpFWFhZMzJ4NjRmMXQ5T3F0RTlTQk5iZGFIcHlmY0tPSjVqRG9PYVY5NkcwNXl0V3R5UzFpbndB?oc=5": {
-      "summary": "Cet article suggère qu'il s'agit d'une mise à jour de cours croisant la devise vietnamienne (dong) et le cours de l'or, probablement publiée par un site d'information financière suisse ; le titre seul ne permet pas de confirmer le contenu précis ni les facteurs de variation.",
-      "sentiment": 0,
-      "importance": "mineure"
-    },
     "https://news.google.com/rss/articles/CBMiowFBVV95cUxPSEZKZW1LY2pyd2xoM01YR2Q1TjZQYzU1bk5sUnFoUnk5eFJHMVlYd05icnlqWHRnVmQ2NXM1allIRXQwYThaRFRlSUVxTHFJcmdMLXlHaS0wU0wxZGJ3am43SlFaUGVrLTJZeFFvR0JGdUFOdFJDa3NOeTliMF9BYzNUWnpvZEdBaXVQWTFSLU81d0FRem5SeEIwekZ0dFVIZVJv?oc=5": {
       "summary": "",
       "sentiment": 0,
       "importance": "mineure"
     },
-    "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQREpGTEJ0X0ZReGFvMmotVENCYjNJWkg1cEl4cVdkc1VsbmszWnZITWxaemtPN1pKWDRaWkFlSHI5b1JFOFM0MGU5Q0V5WHQtbzU0Z2hCWm5LNnhudzN4RFVhenVOX3J6VnV3elo4bmVCZDQ2eHdCdmRIay1uVFBOVkh6eFhrNzNQVndTUF9SYXA3a3g1dTM3VTU0bzRtQkxoN0xJaThrSmxBYXVLTjR2ZjRPUUxZMGhTVV9iQkE2QkNrSkE?oc=5": {
+    "https://news.google.com/rss/articles/CBMisgJBVV95cUxNLWtkcUtiYl9xY3dZRldfN19oeC1wbTVlUEFjdEExN0J5MmloNjFadzdFUFNWeFBEeGp6V0QyZVBPZFNrblRJcllSRXZ6UXFNUE5obThPYXJsRHBUUXVkWXppUENUb0NMeXRQODZpN3plZURIUmIwZm03RHFMbkFXTDJzbnNwR1JWNkNGdkRCMGEwbTJJZHJYRW5BVHRCVG1TWlRXM0RuREJndkZHQkNOa3RHeVpIa1FsOGlOZndTUHpQX2xxR3BuMDJXZmoyTWVuVi03UkdMcHFUR2lIb2hUY1BadV9JdFBrVzQyZlE2YW82bkFPUEtCVjFyZ05nVTFyZVdHS3h3R2ZkUzRjc055NW40OTBsTkpYeUF1Q1pKSE9acmpqZ3lZYWhtTFlIYW0tOGfSAbICQVVfeXFMTS1rZHFLYmJfcWN3WUZXXzdfaHgtcG01ZVBBY3RBMTdCeTJpaDYxWnc3RVBTVnhQRHhqeldEMmVQT2RTa25USXJZUkV2elFxTVBOaG04T2FybERwVFF1ZFl6aVBDVG9DTHl0UDg2aTd6ZWVESFJiMGZtN0RxTG5BV0wyc25zcEdSVjZDRnZEQjBhMG0ySWRyWEVuQVR0QlRtU1pUVzNEbkRCZ3ZGR0JDTmt0R3laSGtRbDhpTmZ3U1B6UF9scUdwbjAyV2ZqMk1lblYtN1JHTHBxVEdpSG9oVGNQWnVfSXRQa1c0MmZRNmFvNm5BT1BLQlYxcmdOZ1UxcmVXR0t4d0dmZFM0Y3NOeTVuNDkwbE5KWHlBdUNaSkhPWnJqamd5WWFobUxZSGFtLThn?oc=5": {
       "summary": "",
       "sentiment": 0,
       "importance": "mineure"
     },
-    "https://news.google.com/rss/articles/CBMimgFBVV95cUxNZ3ZKUWdwcWp4bFkwM1Z1MFlXdVVxSXRlU3JXSmtJWjE2a0tkdTI1M3owaGJIcEIxU0s3cmpSSlgwZkNNSkhKd1VLaE9nVU9oNHZKR0ZReGhKM0NHNElxT3J0WG9EY2x6cVdHbDNBekduMEQtX1B1WE1semlwWWVZNDJUR2t6T2swRFdfeUp5VG5MUWRZaTkyNUZ3?oc=5": {
+    "https://news.google.com/rss/articles/CBMiSkFVX3lxTE9aU3NsM1JrV0k2UWxxZTdtaFlfamRzZWM5b0hFTmRNZmpoTFRRRHpFZjJpSmhETFdRdEx2NDF2Y2NDUG1sVHNfaGxB?oc=5": {
       "summary": "",
       "sentiment": 0,
       "importance": "mineure"
     },
-    "https://news.google.com/rss/articles/CBMiugFBVV95cUxQZ29xVk1BWkVJOWFxUEtBVkdWem1vTnlQdFVrY0VSNTlzVjVkMkF6cnlzWVR4Y04wclVuX0xKSGFLc0NvNnBRd3BPeEl0ZUg1eVBHVC1hNV9PMzM1bk51LUdvTE9qUGRtdm83REtTampvSWMtejBQd2ozUDVzdHctS0lnbGh6NEdCc1JsSnhMLUJPQ21Ba29zdmxqdGJHdUp2RHhteHh5WlJsNHNuSTlOVnR4ZXVzT0ZUaGc?oc=5": {
+    "https://news.google.com/rss/articles/CBMixAFBVV95cUxPQ1VlT2FQUzF3RE1iUGZRTmJ0U09aNnJ4U29DemQ1aFFWcFVjNHAySzY1QTJIanI2cjVzUkt1Ul9majBEcFNyLVZIaDJDY3JlNW1MZjRoY21fSjVIaEtGRnBvYWxubkJLa1JXS20wTkFrQzB0YlJmNmsxbWFXWjN0XzFDN0lvODh2VWlWVVZ5SzkzaUlLVEZCd2dia3VXOE84Z3A3TzIxZ1M3cW1EUl9xd2xaWWNPREgzUXA4Q2U4UHFNRHFJ?oc=5": {
+      "summary": "",
+      "sentiment": 0,
+      "importance": "mineure"
+    },
+    "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPa3pnYndpdl9OWFJTUE5QN05qVEVjSjBpNGpIaW00bVJHYjV4SG1icHFXVGdfZjZLRVV6R1B0X1dTUHRTRV9VQU9DY3h5SWFxQUsxZzJwMnJiLTVHcDRsRzdXbUlRYktKRUEwTHpKZUhHbWFLS0Y4N2hvcDRJMzg5OU1jU3pqbUVyRllOVnJpUW8yOV82YW5HS2ZCVXhXYm9EUThmZDRoRkd1czQ?oc=5": {
       "summary": "",
       "sentiment": 0,
       "importance": "mineure"

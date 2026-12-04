@@ -180,7 +180,7 @@
     },
     {
       "id": "XAUUSD-2026-11-30",
-      "status": "open",
+      "status": "closed",
       "entry_date": "2026-11-30",
       "entry_price": 3665.800048828125,
       "direction": "vente",
@@ -189,12 +189,12 @@
       "confiance": "faible",
       "raison_ouverture": "Après la cassure de mi-novembre, le rebond bute sous l'ancien support 3730-3760 avec des sommets de plus en plus bas, et les taux élevés pèsent toujours sur l'or (-13% sur un an). La confiance reste faible car la vente semble épuisée vers 3425 et je n'ai pas pu vérifier la Fed, les ETF ni les banques centrales.",
       "max_close_date": "2026-12-21",
-      "close_date": null,
-      "close_price": null,
-      "close_reason": null,
-      "return_pct": null,
-      "buyhold_price_at_close": null,
-      "buyhold_return_pct": null,
+      "close_date": "2026-12-03",
+      "close_price": 3770.89990234375,
+      "close_reason": "cloture_anticipee_ia",
+      "return_pct": -0.027871292327410147,
+      "buyhold_price_at_close": 3770.89990234375,
+      "buyhold_return_pct": 0.028670372665094757,
       "journal": [
         {
           "date": "2026-12-02",
@@ -203,6 +203,25 @@
           "raison": "Le prix reste sous la résistance 3730-3760 avec des sommets descendants, et les marchés anticipent une hausse des taux de la Fed les 8-9 décembre avec un dollar fort, donc la thèse vendeuse tient malgré le rebond, avec un stop au-dessus de 3760."
         }
       ]
+    },
+    {
+      "id": "XAUUSD-2026-12-03",
+      "status": "open",
+      "entry_date": "2026-12-03",
+      "entry_price": 3770.89990234375,
+      "direction": "vente",
+      "safety_stop_price": 3997.1538964843753,
+      "safety_stop_pct": -0.05660377358490576,
+      "confiance": "faible",
+      "raison_ouverture": "Le dollar proche d'un plus haut de 20 mois, une hausse de taux de la Fed attendue les 8-9 décembre et des ventes liées aux pertes sur la tech pèsent sur l'or, dont le rebond a échoué sous 3800. La confiance reste faible car la hausse semble déjà intégrée et le dollar paraît surétendu, ce qui expose à un rebond violent.",
+      "max_close_date": "2026-12-24",
+      "close_date": null,
+      "close_price": null,
+      "close_reason": null,
+      "return_pct": null,
+      "buyhold_price_at_close": null,
+      "buyhold_return_pct": null,
+      "journal": []
     }
   ]
 }

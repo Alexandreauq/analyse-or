@@ -10,7 +10,7 @@
       "name": "Positionnement CFTC",
       "score": 9.87179487179487,
       "weight": 0.26666666666666666,
-      "raw_value": "1e percentile (3 ans) — position nette -240,300 contrats"
+      "raw_value": "1e percentile (3 ans) — position nette -250,649 contrats"
     },
     {
       "name": "Saisonnalité (Henry Hub)",
@@ -22,13 +22,13 @@
       "name": "Dynamique récente",
       "score": 10.0,
       "weight": 0.26666666666666666,
-      "raw_value": "+22.9% vs MM200"
+      "raw_value": "+19.3% vs MM200"
     },
     {
       "name": "Dollar (DXY)",
       "score": -10,
       "weight": 0.13333333333333333,
-      "raw_value": "104.87 (il y a 2 mois : 102.17)"
+      "raw_value": "104.94 (il y a 2 mois : 102.17)"
     },
     {
       "name": "Stocks EIA",
@@ -38,9 +38,9 @@
     }
   ],
   "technical": {
-    "note": "Cours au-dessus de la MM200 (+22.9%) — tendance haussière",
-    "spot": 3.6610000133514404,
-    "ma200": 2.979559998512268,
+    "note": "Cours au-dessus de la MM200 (+19.3%) — tendance haussière",
+    "spot": 3.552999973297119,
+    "ma200": 2.9790199983119963,
     "unite": "$ / MMBtu"
   },
   "calendar": [

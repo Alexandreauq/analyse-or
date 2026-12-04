@@ -2,45 +2,45 @@
   "date": "2026-12-04",
   "commodity": "argent",
   "label": "Argent",
-  "composite_score": -28.9,
+  "composite_score": -32.0,
   "interpretation": "Défavorable — pas d'entrée même sur signal technique",
   "cftc_percentile": 1.9230769230769231,
   "factors": [
     {
       "name": "Taux réels US 10 ans",
-      "score": -2.8000000000000025,
+      "score": -3.600000000000003,
       "weight": 0.3,
-      "raw_value": "2.91% (il y a ~45j : 2.77%)"
+      "raw_value": "2.95% (il y a ~45j : 2.77%)"
     },
     {
       "name": "Dollar (DXY)",
       "score": -10,
       "weight": 0.2,
-      "raw_value": "104.86 (il y a 2 mois : 102.17)"
+      "raw_value": "104.94 (il y a 2 mois : 102.17)"
     },
     {
       "name": "Positionnement CFTC",
       "score": 9.615384615384615,
       "weight": 0.15,
-      "raw_value": "2e percentile (3 ans) — position nette 15,839 contrats"
+      "raw_value": "2e percentile (3 ans) — position nette 14,527 contrats"
     },
     {
       "name": "Ratio or/argent",
-      "score": -1.9558011049723758,
+      "score": -2.2430939226519344,
       "weight": 0.25,
-      "raw_value": "82.5 — 40e percentile (3 ans)"
+      "raw_value": "82.2 — 39e percentile (3 ans)"
     },
     {
       "name": "Dynamique récente",
       "score": -10.0,
       "weight": 0.1,
-      "raw_value": "-31.2% vs MM200"
+      "raw_value": "-29.5% vs MM200"
     }
   ],
   "technical": {
-    "note": "Cours en-dessous de la MM200 (-31.2%) — tendance baissière",
-    "spot": 45.369998931884766,
-    "ma200": 65.9282647895813,
+    "note": "Cours en-dessous de la MM200 (-29.5%) — tendance baissière",
+    "spot": 46.5,
+    "ma200": 65.93391479492188,
     "unite": "$ / oz"
   },
   "calendar": [

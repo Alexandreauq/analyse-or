@@ -2,33 +2,33 @@
   "date": "2026-12-04",
   "commodity": "petrole",
   "label": "Pétrole (WTI)",
-  "composite_score": -11.5,
+  "composite_score": -11.8,
   "interpretation": "Neutre — pas d'action",
-  "cftc_percentile": 8.974358974358974,
+  "cftc_percentile": 9.615384615384617,
   "factors": [
     {
       "name": "Dollar (DXY)",
       "score": -10,
       "weight": 0.26666666666666666,
-      "raw_value": "104.85 (il y a 2 mois : 102.17)"
+      "raw_value": "104.94 (il y a 2 mois : 102.17)"
     },
     {
       "name": "Positionnement CFTC",
-      "score": 8.205128205128204,
+      "score": 8.076923076923077,
       "weight": 0.26666666666666666,
-      "raw_value": "9e percentile (3 ans) — position nette 11,914 contrats"
+      "raw_value": "10e percentile (3 ans) — position nette 11,962 contrats"
     },
     {
       "name": "Spread WTI-Brent",
       "score": 10,
       "weight": 0.19999999999999998,
-      "raw_value": "+5.74 $/baril (il y a ~2 mois : +11.91 $/baril)"
+      "raw_value": "+8.37 $/baril (il y a ~2 mois : +11.91 $/baril)"
     },
     {
       "name": "Dynamique récente",
       "score": -10.0,
       "weight": 0.26666666666666666,
-      "raw_value": "-8.4% vs MM200"
+      "raw_value": "-6.8% vs MM200"
     },
     {
       "name": "Stocks EIA",
@@ -38,9 +38,9 @@
     }
   ],
   "technical": {
-    "note": "Cours en-dessous de la MM200 (-8.4%) — tendance baissière",
-    "spot": 81.70999908447266,
-    "ma200": 89.16660011291503,
+    "note": "Cours en-dessous de la MM200 (-6.8%) — tendance baissière",
+    "spot": 83.06999969482422,
+    "ma200": 89.1734001159668,
     "unite": "$ / baril"
   },
   "calendar": [

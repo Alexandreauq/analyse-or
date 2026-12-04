@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-03",
+  "date": "2026-12-04",
   "commodity": "gaz",
   "label": "Gaz naturel",
   "composite_score": 6.3,
@@ -22,13 +22,13 @@
       "name": "Dynamique récente",
       "score": 10.0,
       "weight": 0.26666666666666666,
-      "raw_value": "+17.4% vs MM200"
+      "raw_value": "+23.1% vs MM200"
     },
     {
       "name": "Dollar (DXY)",
       "score": -10,
       "weight": 0.13333333333333333,
-      "raw_value": "105.09 (il y a 2 mois : 102.17)"
+      "raw_value": "105.13 (il y a 2 mois : 102.17)"
     },
     {
       "name": "Stocks EIA",
@@ -38,17 +38,12 @@
     }
   ],
   "technical": {
-    "note": "Cours au-dessus de la MM200 (+17.4%) — tendance haussière",
-    "spot": 3.493000030517578,
-    "ma200": 2.975404999256134,
+    "note": "Cours au-dessus de la MM200 (+23.1%) — tendance haussière",
+    "spot": 3.6679999828338623,
+    "ma200": 2.9795949983596803,
     "unite": "$ / MMBtu"
   },
   "calendar": [
-    {
-      "date": "03/12/2026",
-      "label": "Inscriptions chômage (hebdo)",
-      "kind": "Donnée"
-    },
     {
       "date": "04/12/2026",
       "label": "Emploi US (NFP + chômage)",
@@ -62,6 +57,11 @@
     {
       "date": "10/12/2026",
       "label": "CPI (Indice des prix à la consommation)",
+      "kind": "Donnée"
+    },
+    {
+      "date": "10/12/2026",
+      "label": "Inscriptions chômage (hebdo)",
       "kind": "Donnée"
     },
     {

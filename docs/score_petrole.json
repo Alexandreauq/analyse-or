@@ -1,8 +1,8 @@
 {
-  "date": "2026-12-03",
+  "date": "2026-12-04",
   "commodity": "petrole",
   "label": "Pétrole (WTI)",
-  "composite_score": 0.2,
+  "composite_score": -11.5,
   "interpretation": "Neutre — pas d'action",
   "cftc_percentile": 8.974358974358974,
   "factors": [
@@ -10,7 +10,7 @@
       "name": "Dollar (DXY)",
       "score": -10,
       "weight": 0.26666666666666666,
-      "raw_value": "105.08 (il y a 2 mois : 102.17)"
+      "raw_value": "105.13 (il y a 2 mois : 102.17)"
     },
     {
       "name": "Positionnement CFTC",
@@ -22,13 +22,13 @@
       "name": "Spread WTI-Brent",
       "score": 10,
       "weight": 0.19999999999999998,
-      "raw_value": "+5.37 $/baril (il y a ~2 mois : +11.99 $/baril)"
+      "raw_value": "+5.77 $/baril (il y a ~2 mois : +11.91 $/baril)"
     },
     {
       "name": "Dynamique récente",
-      "score": -5.614730253789235,
+      "score": -10.0,
       "weight": 0.26666666666666666,
-      "raw_value": "-2.8% vs MM200"
+      "raw_value": "-5.8% vs MM200"
     },
     {
       "name": "Stocks EIA",
@@ -38,17 +38,12 @@
     }
   ],
   "technical": {
-    "note": "Cours en-dessous de la MM200 (-2.8%) — tendance baissière",
-    "spot": 86.5999984741211,
-    "ma200": 89.1014001083374,
+    "note": "Cours en-dessous de la MM200 (-5.8%) — tendance baissière",
+    "spot": 84.04000091552734,
+    "ma200": 89.17825012207031,
     "unite": "$ / baril"
   },
   "calendar": [
-    {
-      "date": "03/12/2026",
-      "label": "Inscriptions chômage (hebdo)",
-      "kind": "Donnée"
-    },
     {
       "date": "04/12/2026",
       "label": "Emploi US (NFP + chômage)",
@@ -62,6 +57,11 @@
     {
       "date": "10/12/2026",
       "label": "CPI (Indice des prix à la consommation)",
+      "kind": "Donnée"
+    },
+    {
+      "date": "10/12/2026",
+      "label": "Inscriptions chômage (hebdo)",
       "kind": "Donnée"
     },
     {

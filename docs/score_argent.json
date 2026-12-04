@@ -1,22 +1,22 @@
 {
-  "date": "2026-12-03",
+  "date": "2026-12-04",
   "commodity": "argent",
   "label": "Argent",
-  "composite_score": -28.2,
+  "composite_score": -23.8,
   "interpretation": "Défavorable — pas d'entrée même sur signal technique",
   "cftc_percentile": 1.9230769230769231,
   "factors": [
     {
       "name": "Taux réels US 10 ans",
-      "score": -1.6000000000000014,
+      "score": -2.8000000000000025,
       "weight": 0.3,
-      "raw_value": "2.88% (il y a ~45j : 2.80%)"
+      "raw_value": "2.91% (il y a ~45j : 2.77%)"
     },
     {
       "name": "Dollar (DXY)",
       "score": -10,
       "weight": 0.2,
-      "raw_value": "105.09 (il y a 2 mois : 102.17)"
+      "raw_value": "105.12 (il y a 2 mois : 102.17)"
     },
     {
       "name": "Positionnement CFTC",
@@ -26,29 +26,24 @@
     },
     {
       "name": "Ratio or/argent",
-      "score": -3.12707182320442,
+      "score": 0.07734806629834168,
       "weight": 0.25,
-      "raw_value": "80.3 — 34e percentile (3 ans)"
+      "raw_value": "84.3 — 50e percentile (3 ans)"
     },
     {
       "name": "Dynamique récente",
       "score": -10.0,
       "weight": 0.1,
-      "raw_value": "-30.7% vs MM200"
+      "raw_value": "-33.9% vs MM200"
     }
   ],
   "technical": {
-    "note": "Cours en-dessous de la MM200 (-30.7%) — tendance baissière",
-    "spot": 45.82500076293945,
-    "ma200": 66.08873481750489,
+    "note": "Cours en-dessous de la MM200 (-33.9%) — tendance baissière",
+    "spot": 43.560001373291016,
+    "ma200": 65.91921480178833,
     "unite": "$ / oz"
   },
   "calendar": [
-    {
-      "date": "03/12/2026",
-      "label": "Inscriptions chômage (hebdo)",
-      "kind": "Donnée"
-    },
     {
       "date": "04/12/2026",
       "label": "Emploi US (NFP + chômage)",
@@ -62,6 +57,11 @@
     {
       "date": "10/12/2026",
       "label": "CPI (Indice des prix à la consommation)",
+      "kind": "Donnée"
+    },
+    {
+      "date": "10/12/2026",
+      "label": "Inscriptions chômage (hebdo)",
       "kind": "Donnée"
     },
     {

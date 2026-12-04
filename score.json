@@ -1,26 +1,26 @@
 {
-  "date": "2026-12-03",
-  "composite_score": -6.2,
+  "date": "2026-12-04",
+  "composite_score": -11.3,
   "interpretation": "Neutre — pas d'action",
   "cftc_percentile": 4.487179487179487,
   "factors": [
     {
       "name": "Taux réels US 10 ans",
-      "score": -1.6000000000000014,
+      "score": -2.8000000000000025,
       "weight": 0.3,
-      "raw_value": "2.88% (il y a ~45j : 2.80%)"
+      "raw_value": "2.91% (il y a ~45j : 2.77%)"
     },
     {
       "name": "Dollar (DXY)",
       "score": -10,
       "weight": 0.15,
-      "raw_value": "105.08 (il y a 2 mois : 102.17)"
+      "raw_value": "105.13 (il y a 2 mois : 102.17)"
     },
     {
       "name": "Anticipations d'inflation",
-      "score": -6.333333333333332,
+      "score": -7.333333333333341,
       "weight": 0.15,
-      "raw_value": "2.16% (il y a ~45j : 2.35%)"
+      "raw_value": "2.13% (il y a ~45j : 2.35%)"
     },
     {
       "name": "Ton de la Fed",
@@ -49,15 +49,10 @@
   ],
   "technical": {
     "note": "Cours en-dessous de la MM200 (-16.2%) — tendance baissière",
-    "spot": 3680.300048828125,
-    "ma200": 4389.396497802734
+    "spot": 3672.5,
+    "ma200": 4383.224997558594
   },
   "calendar": [
-    {
-      "date": "03/12/2026",
-      "label": "Inscriptions chômage (hebdo)",
-      "kind": "Donnée"
-    },
     {
       "date": "04/12/2026",
       "label": "Emploi US (NFP + chômage)",
@@ -71,6 +66,11 @@
     {
       "date": "10/12/2026",
       "label": "CPI (Indice des prix à la consommation)",
+      "kind": "Donnée"
+    },
+    {
+      "date": "10/12/2026",
+      "label": "Inscriptions chômage (hebdo)",
       "kind": "Donnée"
     },
     {
@@ -99,7 +99,7 @@
       "kind": "risque",
       "title": "Positionnement CFTC en zone extrême",
       "detail": "4e percentile (3 ans) — prudence avant toute nouvelle position.",
-      "date": "03/12/2026"
+      "date": "04/12/2026"
     }
   ],
   "news": [

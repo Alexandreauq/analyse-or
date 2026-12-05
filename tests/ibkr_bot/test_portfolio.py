@@ -843,23 +843,32 @@ def test_exit_reason_stop_loss_is_inclusive_at_exactly_minus_twenty_percent():
 
 def test_exit_reason_none_just_above_the_stop_loss():
     position = _bot_position("A.PA", prix_execution_reference=100.0)
-    assert portfolio.exit_reason(position, {"current_price": 80.01}, "2026-09-14") is None
+    assert portfolio.exit_reason(
+        position, {"current_price": 80.01, "stage_label": "Achat"}, "2026-09-14") is None
 
 
-def test_exit_reason_target_reached_is_inclusive():
+def test_exit_reason_fin_de_phase_achat_target_price_field_no_longer_used():
+    """L'ancien motif objectif_atteint (prix cible) est remplace par la
+    sortie de fin de phase Achat -- target_exit_price n'est plus lu du
+    tout par exit_reason (toujours None sur les nouveaux signaux
+    Weinstein+RS)."""
     position = _bot_position("A.PA", target_exit_price=130.0)
-    assert portfolio.exit_reason(position, {"current_price": 130.0}, "2026-09-14") == "objectif_atteint"
+    assert portfolio.exit_reason(
+        position, {"current_price": 130.0, "stage_label": "Neutre"}, "2026-09-14") == "fin_de_phase_achat"
 
 
 def test_exit_reason_delai_max_on_and_after_the_deadline():
     position = _bot_position("A.PA", date_limite="2026-09-14")
-    assert portfolio.exit_reason(position, {"current_price": 110.0}, "2026-09-14") == "delai_max"
-    assert portfolio.exit_reason(position, {"current_price": 110.0}, "2026-09-15") == "delai_max"
+    assert portfolio.exit_reason(
+        position, {"current_price": 110.0, "stage_label": "Achat"}, "2026-09-14") == "delai_max"
+    assert portfolio.exit_reason(
+        position, {"current_price": 110.0, "stage_label": "Achat"}, "2026-09-15") == "delai_max"
 
 
 def test_exit_reason_none_before_the_deadline():
     position = _bot_position("A.PA", date_limite="2026-12-14")
-    assert portfolio.exit_reason(position, {"current_price": 110.0}, "2026-09-14") is None
+    assert portfolio.exit_reason(
+        position, {"current_price": 110.0, "stage_label": "Achat"}, "2026-09-14") is None
 
 
 def test_exit_reason_stop_loss_wins_over_target_reached():
@@ -870,10 +879,11 @@ def test_exit_reason_stop_loss_wins_over_target_reached():
     assert portfolio.exit_reason(position, {"current_price": 79.0}, "2026-09-14") == "stop_loss"
 
 
-def test_exit_reason_target_reached_wins_over_delai_max():
+def test_exit_reason_fin_de_phase_achat_wins_over_delai_max_legacy_fixture():
     position = _bot_position("A.PA", prix_execution_reference=100.0,
-                             target_exit_price=130.0, date_limite="2026-09-01")
-    assert portfolio.exit_reason(position, {"current_price": 131.0}, "2026-09-14") == "objectif_atteint"
+                             date_limite="2026-09-01")
+    assert portfolio.exit_reason(
+        position, {"current_price": 131.0, "stage_label": "Neutre"}, "2026-09-14") == "fin_de_phase_achat"
 
 
 def test_exit_reason_uses_the_real_fill_price_not_the_paper_entry_price():
@@ -881,7 +891,8 @@ def test_exit_reason_uses_the_real_fill_price_not_the_paper_entry_price():
     bot. Ici le prix paper declencherait le stop, pas le prix reel."""
     position = _bot_position("A.PA", prix_execution_reference=90.0,
                              paper_entry_price=100.0, target_exit_price=130.0)
-    assert portfolio.exit_reason(position, {"current_price": 79.0}, "2026-09-14") is None
+    assert portfolio.exit_reason(
+        position, {"current_price": 79.0, "stage_label": "Achat"}, "2026-09-14") is None
 
     position_reelle_basse = _bot_position("A.PA", prix_execution_reference=100.0,
                                           paper_entry_price=90.0, target_exit_price=130.0)
@@ -898,9 +909,39 @@ def test_exit_reason_on_a_london_position_compares_in_pounds():
         prix_execution_cotation=245.0, prix_execution_reference=2.45,
         target_exit_price=3.60, date_limite="2027-03-14")
 
-    assert portfolio.exit_reason(position, {"current_price": 2.60}, "2026-09-14") is None
+    assert portfolio.exit_reason(
+        position, {"current_price": 2.60, "stage_label": "Achat"}, "2026-09-14") is None
     assert portfolio.exit_reason(position, {"current_price": 1.90}, "2026-09-14") == "stop_loss"
-    assert portfolio.exit_reason(position, {"current_price": 3.70}, "2026-09-14") == "objectif_atteint"
+    assert portfolio.exit_reason(
+        position, {"current_price": 3.70, "stage_label": "Neutre"}, "2026-09-14") == "fin_de_phase_achat"
+
+
+def test_exit_reason_fin_de_phase_achat_when_stage_label_leaves_achat():
+    position = _bot_position("A.PA", prix_execution_reference=100.0,
+                             date_limite="2030-01-01")
+    assert portfolio.exit_reason(
+        position, {"current_price": 101.0, "stage_label": "Neutre"}, "2026-12-03") == "fin_de_phase_achat"
+
+
+def test_exit_reason_none_when_still_in_achat_phase_and_no_other_motif_triggers():
+    position = _bot_position("A.PA", prix_execution_reference=100.0,
+                             date_limite="2030-01-01")
+    assert portfolio.exit_reason(
+        position, {"current_price": 101.0, "stage_label": "Achat"}, "2026-12-03") is None
+
+
+def test_exit_reason_stop_loss_wins_over_fin_de_phase_achat():
+    position = _bot_position("A.PA", prix_execution_reference=100.0,
+                             date_limite="2030-01-01")
+    assert portfolio.exit_reason(
+        position, {"current_price": 79.0, "stage_label": "Declin"}, "2026-12-03") == "stop_loss"
+
+
+def test_exit_reason_fin_de_phase_achat_wins_over_delai_max():
+    position = _bot_position("A.PA", prix_execution_reference=100.0,
+                             date_limite="2026-12-01")
+    assert portfolio.exit_reason(
+        position, {"current_price": 101.0, "stage_label": "Declin"}, "2026-12-03") == "fin_de_phase_achat"
 
 
 # --- aucune decision sur donnee absente ------------------------------
@@ -956,20 +997,20 @@ def test_exit_reason_none_when_the_position_has_no_reference_price():
 def test_positions_to_close_returns_only_eligible_positions():
     positions = [
         _bot_position("A.PA", prix_execution_reference=100.0),
-        _bot_position("B.PA", prix_execution_reference=100.0, target_exit_price=130.0),
+        _bot_position("B.PA", prix_execution_reference=100.0),
         _bot_position("C.PA", prix_execution_reference=100.0, date_limite="2026-09-01"),
     ]
     companies = {
         "A.PA": {"current_price": 79.0},
-        "B.PA": {"current_price": 131.0},
-        "C.PA": {"current_price": 110.0},
+        "B.PA": {"current_price": 131.0, "stage_label": "Neutre"},
+        "C.PA": {"current_price": 110.0, "stage_label": "Achat"},
     }
 
     result = portfolio.positions_to_close(positions, companies, "2026-09-14")
 
     assert [(r["position"]["ticker"], r["close_reason"], r["current_price"]) for r in result] == [
         ("A.PA", "stop_loss", 79.0),
-        ("B.PA", "objectif_atteint", 131.0),
+        ("B.PA", "fin_de_phase_achat", 131.0),
         ("C.PA", "delai_max", 110.0),
     ]
 
@@ -1007,17 +1048,25 @@ def test_positions_to_close_does_not_mutate_the_positions():
 
 _SCENARIOS_SORTIE = [
     # (prix_entree, objectif, prix_courant, date_limite, aujourd_hui, attendu)
+    #
+    # objectif_atteint est deliberement ABSENT de cette liste depuis la
+    # Task 5 (Weinstein+RS) : le bot reel ne lit plus target_exit_price du
+    # tout (exit_reason sort desormais sur fin_de_phase_achat, pilote par
+    # stage_label, qui n'existe pas cote paper-trading) -- cf. plan 2026-12-03,
+    # "Exit rules stop_loss (-20%) et delai_max (6 mois) sont inchangees;
+    # seul objectif_atteint est remplace." La non-regression ci-dessous ne
+    # porte donc plus que sur stop_loss et delai_max, les deux regles que
+    # les deux moteurs continuent de partager a l'identique. stage_label
+    # est fixe a "Achat" cote bot pour chaque scenario afin que
+    # fin_de_phase_achat ne vienne jamais parasiter cette comparaison.
     (100.0, 130.0, 79.0, "2027-03-09", "2026-09-14", "stop_loss"),
     (100.0, 130.0, 80.0, "2027-03-09", "2026-09-14", "stop_loss"),
     (100.0, 130.0, 80.01, "2027-03-09", "2026-09-14", None),
-    (100.0, 130.0, 131.0, "2027-03-09", "2026-09-14", "objectif_atteint"),
-    (100.0, 130.0, 130.0, "2027-03-09", "2026-09-14", "objectif_atteint"),
     (100.0, 130.0, 129.99, "2027-03-09", "2026-09-14", None),
     (100.0, 130.0, 110.0, "2026-09-14", "2026-09-14", "delai_max"),
     (100.0, 130.0, 110.0, "2026-09-13", "2026-09-14", "delai_max"),
     (100.0, 130.0, 110.0, "2026-09-15", "2026-09-14", None),
     (100.0, 50.0, 79.0, "2027-03-09", "2026-09-14", "stop_loss"),
-    (100.0, 130.0, 131.0, "2026-09-13", "2026-09-14", "objectif_atteint"),
     (100.0, 130.0, 110.0, "2027-03-09", "2026-09-14", None),
     # stop_loss et delai_max se declenchent tous les deux (objectif non
     # atteint) : stop_loss gagne, premier de l'ordre de priorite.
@@ -1032,16 +1081,19 @@ _SCENARIOS_SORTIE = [
     "entree,objectif,courant,limite,aujourdhui,attendu", _SCENARIOS_SORTIE)
 def test_exit_reason_matches_the_paper_trading_logic(
         entree, objectif, courant, limite, aujourdhui, attendu):
-    """Garantie mecanique que la logique de sortie du bot reel et celle
-    du paper-trading ne divergent pas (spec 7). A prix identiques, les
-    deux doivent produire exactement la meme decision."""
+    """Garantie mecanique que stop_loss et delai_max -- les deux regles
+    de sortie que le bot reel et le paper-trading continuent de partager
+    a l'identique apres la Task 5 -- ne divergent pas (spec 7). A prix
+    identiques, les deux doivent produire exactement la meme decision.
+    objectif_atteint est hors scope ici : le bot reel ne le produit plus
+    (voir _SCENARIOS_SORTIE ci-dessus)."""
     import indices_score
 
     bot_position = _bot_position(
         "BN.PA", prix_execution_reference=entree, target_exit_price=objectif,
         date_limite=limite)
     decision_bot = portfolio.exit_reason(
-        bot_position, {"current_price": courant}, aujourdhui)
+        bot_position, {"current_price": courant, "stage_label": "Achat"}, aujourdhui)
 
     paper_position = {
         "id": "BN.PA-2026-06-08", "ticker": "BN.PA", "name": "Danone", "index": "CAC40",

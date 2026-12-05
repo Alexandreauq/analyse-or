@@ -8112,6 +8112,219 @@ def classify_weinstein_stage(weekly_closes: pd.Series, weekly_volumes: pd.Series
     return result
 
 
+def _weinstein_phase_transition(weekly_closes: pd.Series) -> bool:
+    """True seulement la semaine ou le stage devient "Achat" (ne l'etait
+    pas la semaine precedente). Appelle deux fois classify_weinstein_stage
+    (semaine courante, puis l'historique prive de sa derniere semaine) et
+    compare deux chaines stage_label -- jamais un tableau numpy/pandas de
+    labels vectorise sur tout l'historique : voir la section "Deviations"
+    du plan d'implementation pour pourquoi cette approche evite par
+    construction le bug numpy/pandas object-dtype du backtest (il n'y a
+    ici qu'une egalite de chaines scalaires, aucune negation de tableau
+    object contenant des NaN). weekly_volumes n'influence jamais stage/
+    stage_label (voir le docstring de classify_weinstein_stage) -- une
+    Series vide suffit pour les deux appels."""
+    empty_volumes = pd.Series(dtype=float)
+    current = classify_weinstein_stage(weekly_closes, empty_volumes)
+    previous = classify_weinstein_stage(weekly_closes.iloc[:-1], empty_volumes)
+    return current["stage_label"] == "Achat" and previous["stage_label"] != "Achat"
+
+
+RS_LOOKBACK_WEEKS = 13
+RS_TOP_PERCENTILE = 0.70
+
+# Revue finale de branche, constat I1 (donnees reelles) : price_history.json
+# peut rester plusieurs semaines sans se rafraichir pour un ticker donne
+# (marche non couvert ce run-ci, panne yfinance persistante...) sans que
+# cela leve jamais d'exception plus haut dans le pipeline -- la cloture
+# hebdomadaire la plus recente de ce ticker peut donc etre bien plus
+# vieille que `today`. Sans garde, un tel ticker rebasculerait "Achat"
+# avec un stage_label toujours fige sur ces vieux prix et re-emettrait
+# un signal chaque jour, horodate `today` alors que rien de nouveau ne
+# s'est produit. Au-dela de ce nombre de jours calendaires entre `today`
+# et la derniere cloture hebdomadaire reellement observee, le ticker est
+# exclu de l'emission de signal (voir la boucle finale ci-dessous).
+WEINSTEIN_RS_STALE_PRICE_DAYS = 5
+
+
+def _thirteen_week_return(weekly_closes: pd.Series) -> float | None:
+    """Rendement sur les RS_LOOKBACK_WEEKS dernieres semaines de cloture
+    hebdomadaire. None si l'historique est trop court ou si la valeur de
+    base est absente/nulle -- jamais de division par zero ni d'exception."""
+    if len(weekly_closes) < RS_LOOKBACK_WEEKS + 1:
+        return None
+    base = float(weekly_closes.iloc[-(RS_LOOKBACK_WEEKS + 1)])
+    if _is_missing(base) or base == 0:
+        return None
+    current = float(weekly_closes.iloc[-1])
+    if _is_missing(current):
+        return None
+    return current / base - 1
+
+
+def _relative_strength_percentiles(returns_by_ticker: dict[str, float]) -> dict[str, float]:
+    """Percentile cross-sectionnel (0.0-1.0) du rendement 13 semaines de
+    chaque ticker PARMI les tickers fournis seulement -- l'appelant
+    (compute_weinstein_rs_signal) ne doit passer que les tickers de
+    target_markets, jamais l'univers complet (voir Decision validee n°2
+    du spec)."""
+    if not returns_by_ticker:
+        return {}
+    series = pd.Series(returns_by_ticker)
+    return series.rank(pct=True).to_dict()
+
+
+# Dupliquee depuis ibkr_bot.signals.INDICES_IN_SCOPE plutot qu'importee :
+# importer ibkr_bot depuis indices_score creerait une dependance inverse
+# site->bot (voir Decision validee n°2 du spec) -- a relire si une
+# meilleure option apparait.
+IBKR_WEINSTEIN_RS_MARKETS = ("CAC40", "DAX", "NASDAQ", "DOW", "FTSE", "SMI", "IBEX35", "FTSEMIB")
+
+WEINSTEIN_RS_SIGNAL_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "docs", "ibkr_weinstein_rs_signal.json")
+
+
+def compute_weinstein_rs_signal(
+    companies: list[dict], price_history: list[dict],
+    target_markets: tuple[str, ...] = IBKR_WEINSTEIN_RS_MARKETS,
+    today: str | None = None, path: str = WEINSTEIN_RS_SIGNAL_PATH,
+) -> dict:
+    """Signal Weinstein+force relative pour ibkr_bot (spec
+    2026-12-03-ibkr-bot-weinstein-rs-signal-design.md), entierement separe
+    du signal fondamental public ("entree", compute_company_alerts) --
+    n'ecrit jamais dans signal_tracking.json ni dans l'alerts[] d'un
+    company. Signal = bascule de phase vers Achat CETTE semaine (voir
+    _weinstein_phase_transition) ET percentile de force relative 13
+    semaines >= RS_TOP_PERCENTILE, le percentile n'etant calcule que
+    parmi les tickers de `target_markets` (jamais l'univers complet de
+    `companies`/`price_history`, voir Decision validee n°2 du spec).
+    Degrade toujours vers {"updated": today, "signals": []} ecrit tel
+    quel si l'ecriture echoue -- ne doit jamais faire echouer main().
+
+    Revue finale de branche : deux gardes supplementaires dans la boucle
+    finale ci-dessous (constats I1 et I2, verifies sur donnees reelles) --
+    (I1) un ticker dont la derniere cloture hebdomadaire connue remonte a
+    plus de WEINSTEIN_RS_STALE_PRICE_DAYS jours calendaires avant `today`
+    est exclu, pour ne jamais horodater `today` un signal fonde sur des
+    prix perimes ; (I2) un ticker ayant deja declenche un signal pour une
+    date tombant dans la MEME semaine ISO que `today` (lu dans le fichier
+    `path` existant, AVANT qu'il ne soit reecrit plus bas) n'est pas
+    re-emis -- une bascule de phase hebdomadaire calculee sur une semaine
+    encore incomplete peut changer de valeur plusieurs jours de suite
+    (voir _weinstein_phase_transition) sans qu'il s'agisse d'une
+    nouvelle transition reelle.
+
+    Correctif regression I2-bis (revue finale de branche) : un signal
+    ainsi suppresse par (I2) est tout de meme reporte tel quel (meme
+    `triggered_date` d'origine) dans le fichier reecrit plus bas, au lieu
+    d'etre simplement perdu -- sinon, comme indices.yml execute ce calcul
+    deux fois par jour avant le timer quotidien du bot, le 2e run du jour
+    effacait silencieusement le signal emis par le 1er avant que le bot
+    n'ait eu l'occasion de le lire, et plus aucune entree Weinstein+RS
+    n'etait jamais vue en production. Le report est sans risque pour
+    collect_weinstein_rs_signals (ibkr_bot/signals.py), qui ne retient un
+    signal pour une entree que si `triggered_date == today` exactement --
+    un signal reporte avec une date plus ancienne cette semaine ne
+    declenche donc jamais une 2e entree."""
+    today = today or datetime.today().strftime("%Y-%m-%d")
+    today_ts = pd.Timestamp(today)
+    current_iso_week = today_ts.isocalendar()[:2]
+
+    try:
+        with open(path, encoding="utf-8") as fh:
+            _previous_payload = json.load(fh)
+    except Exception:
+        _previous_payload = {}
+    if not isinstance(_previous_payload, dict):
+        _previous_payload = {}
+    already_fired_this_week: set[str] = set()
+    carried_forward_signals: list[dict] = []
+    for _prev_signal in _previous_payload.get("signals", []):
+        _prev_ticker = _prev_signal.get("ticker")
+        _prev_date = _prev_signal.get("triggered_date")
+        if not _prev_ticker or not _prev_date:
+            continue
+        try:
+            _prev_iso_week = pd.Timestamp(_prev_date).isocalendar()[:2]
+        except Exception:
+            continue
+        if _prev_iso_week == current_iso_week:
+            already_fired_this_week.add(_prev_ticker)
+            carried_forward_signals.append(_prev_signal)
+
+    scoped_index_by_ticker = {
+        c["ticker"]: c["index"] for c in companies if c.get("index") in target_markets
+    }
+
+    entries_by_ticker: dict[str, list[dict]] = {}
+    for entry in price_history:
+        ticker = entry.get("ticker")
+        if ticker in scoped_index_by_ticker:
+            entries_by_ticker.setdefault(ticker, []).append(entry)
+
+    weekly_closes_by_ticker: dict[str, pd.Series] = {}
+    for ticker, entries in entries_by_ticker.items():
+        df = pd.DataFrame(entries)
+        df["date"] = pd.to_datetime(df["date"])
+        series = df.set_index("date")["price"].sort_index()
+        weekly = series.resample("W").last().dropna()
+        if len(weekly) >= WEINSTEIN_MIN_WEEKS:
+            weekly_closes_by_ticker[ticker] = weekly
+
+    returns_by_ticker: dict[str, float] = {}
+    for ticker, weekly in weekly_closes_by_ticker.items():
+        ret = _thirteen_week_return(weekly)
+        if ret is not None:
+            returns_by_ticker[ticker] = ret
+    percentiles = _relative_strength_percentiles(returns_by_ticker)
+
+    current_price_by_ticker = {
+        c["ticker"]: c.get("current_price") for c in companies if c.get("ticker")
+    }
+
+    signals = []
+    for ticker, weekly in weekly_closes_by_ticker.items():
+        if (today_ts - weekly.index[-1]).days > WEINSTEIN_RS_STALE_PRICE_DAYS:
+            continue
+        if ticker in already_fired_this_week:
+            continue
+        if not _weinstein_phase_transition(weekly):
+            continue
+        percentile = percentiles.get(ticker)
+        if percentile is None or percentile < RS_TOP_PERCENTILE:
+            continue
+        current_price = current_price_by_ticker.get(ticker)
+        if _is_missing(current_price):
+            continue
+        signals.append({
+            "ticker": ticker,
+            "index": scoped_index_by_ticker[ticker],
+            "entry_price": current_price,
+            "triggered_date": today,
+            "rs_percentile": round(percentile, 4),
+        })
+
+    # (I2-bis) Un ticker suppresse ci-dessus par le garde-fou I2 (deja
+    # declenche cette semaine ISO) ne doit pas pour autant disparaitre du
+    # fichier reecrit plus bas -- sa `triggered_date` d'origine (plus
+    # ancienne cette semaine) le rend inoffensif pour
+    # collect_weinstein_rs_signals (qui ne filtre que
+    # triggered_date == today), donc le reporter tel quel ne cause jamais
+    # de double entree ; ne pas le reporter, en revanche, l'effacait du
+    # fichier au prochain run (indices.yml tourne deux fois par jour avant
+    # le timer du bot) et empechait le bot de jamais voir le signal.
+    signals_by_ticker = {s["ticker"]: s for s in carried_forward_signals}
+    signals_by_ticker.update({s["ticker"]: s for s in signals})
+    payload = {"updated": today, "signals": list(signals_by_ticker.values())}
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(payload, fh, ensure_ascii=False, indent=2, allow_nan=False)
+    except Exception as e:
+        print(f"Erreur ecriture du signal Weinstein+RS : {e}")
+    return payload
+
+
 def estimate_entry_exit_prices(
     fair_value: float | None, ma200: float | None,
     beta: float | None, ecart_pct_ma200: float | None,
@@ -9417,6 +9630,28 @@ def main(target_markets: set[str] | None = None) -> None:
         price_history_entries.extend(c.pop("_price_history_daily", []))
     price_history_entries.extend(index_price_history)
     update_price_history(price_history_entries)
+
+    # Signal Weinstein+RS pour ibkr_bot (spec 2026-12-03) : lu depuis
+    # load_price_history() juste ecrit ci-dessus, PAS depuis
+    # price_history_entries -- voir la section "Deviations" du plan
+    # d'implementation pour pourquoi (price_history_entries est
+    # incomplet pour les marches non rafraichis ce run-ci lors d'un
+    # decoupage en creneaux target_markets).
+    #
+    # Revue finale de branche, constat I4 : seule l'ecriture du fichier
+    # etait protegee par un try/except A L'INTERIEUR de la fonction --
+    # le calcul pandas lui-meme (classify_weinstein_stage, percentiles...)
+    # ne l'etait pas, et une exception non attrapee ici tuerait tout le
+    # reste de main() (alertes, recalibration, ecriture de indices.json
+    # public) -- meme incident deja vecu une fois (voir commentaire plus
+    # haut sur les plantages caches). Ce signal est un a-cote pour
+    # ibkr_bot, jamais essentiel au site public : meme motif que les
+    # try/except autour de build_company_entry/build_etf_entry plus haut.
+    try:
+        compute_weinstein_rs_signal(companies, load_price_history())
+    except Exception as e:
+        print(f"Erreur calcul du signal Weinstein+RS : {e}")
+        traceback.print_exc()
 
     volume_history_entries = []
     for c in companies:

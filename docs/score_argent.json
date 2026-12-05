@@ -2,7 +2,7 @@
   "date": "2026-12-05",
   "commodity": "argent",
   "label": "Argent",
-  "composite_score": -32.8,
+  "composite_score": -31.5,
   "interpretation": "Défavorable — pas d'entrée même sur signal technique",
   "cftc_percentile": 1.9230769230769231,
   "factors": [
@@ -16,7 +16,7 @@
       "name": "Dollar (DXY)",
       "score": -10,
       "weight": 0.2,
-      "raw_value": "104.94 (il y a 2 mois : 102.17)"
+      "raw_value": "104.90 (il y a 2 mois : 102.17)"
     },
     {
       "name": "Positionnement CFTC",
@@ -26,21 +26,21 @@
     },
     {
       "name": "Ratio or/argent",
-      "score": -2.331491712707182,
+      "score": -1.8011049723756911,
       "weight": 0.25,
-      "raw_value": "82.0 — 38e percentile (3 ans)"
+      "raw_value": "82.8 — 41e percentile (3 ans)"
     },
     {
       "name": "Dynamique récente",
       "score": -10.0,
       "weight": 0.1,
-      "raw_value": "-30.0% vs MM200"
+      "raw_value": "-30.7% vs MM200"
     }
   ],
   "technical": {
-    "note": "Cours en-dessous de la MM200 (-30.0%) — tendance baissière",
-    "spot": 46.12300109863281,
-    "ma200": 65.93202980041504,
+    "note": "Cours en-dessous de la MM200 (-30.7%) — tendance baissière",
+    "spot": 45.68299865722656,
+    "ma200": 65.92982978820801,
     "unite": "$ / oz"
   },
   "calendar": [
@@ -89,8 +89,8 @@
   "news": [
     {
       "title": "Cours de l’argent aujourd’hui : le métal recule, selon les données de FXStreet - www.tmgm.com",
-      "date": "2026-11-12",
-      "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNaXZOc2RoNzhHLUVGMTM3RlA2SW1QclFXS3M4UjdnSXBCek1WRGlJRWt5UDBQRFRQa29yWF9sTkVYaXRaT3pZV3JtdlJLSWJaeUVGSUp5SUx1ZE9JU3VpSjcwUVRBUUdWcjhJTjlyMnU3SFB6M254eGtyRHpNRTRXWi1nel90UUt6VmhYdGkwWFY2cUJWZnFTMFBnNWc1TXc0UTQ5MUNSRC1vUTE2OWJ5TDBWbjhXQ2xpQzg1Tkp2dlFTQQ?oc=5",
+      "date": "2026-12-04",
+      "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQSnNMXzZ1TDBCSkhVRUhPXzl5YjZjQU9Gd2ZOOHo3aEcwd0lhS2Nkb0VYYmJFT0tOZzlqcmZxR19GaF8tX1MxeDI0ZUlmN3VVTTQwQ1VoQXEwTlpoUEt2ajRzak0wUEF0ZlRxZTVHMndldUo0dnUxNWlKbUZtWFgxMHB2NUp4SE9jWE1TZjJpTlhDdl82VkhZTUMwdk9tNEVnUXM3Y3paR2xpaEZ6MTJYR0x5am9HUHZRWWdsNlBjaUZlUQ?oc=5",
       "source": "www.tmgm.com",
       "summary": "",
       "sentiment": 0,
@@ -115,27 +115,27 @@
       "importance": "mineure"
     },
     {
-      "title": "Marché de l'argent en 2027 : perspectives de reprise après les « turbulences » - Vietnam.vn",
-      "date": "2026-12-04",
-      "link": "https://news.google.com/rss/articles/CBMihgFBVV95cUxNWTlqQVh5dU5NUXRxb1BRWGF4ejB5LVQ2dWt4eklVUTJiZ29pR3ZkSHBfaFRQR2xkRG12N0dXV3R0ZGtqWExSekV2aWliQk1wMXV4cEJHbTBybXQ2MWNRdXRxODJ3c3lkVHo0dUtaTmZKU25RTmFCeTc2VUV6NVNtVkhLVkhQUQ?oc=5",
-      "source": "Vietnam.vn",
+      "title": "L’argent métal pourrait atteindre 75$ l’once l’an prochain selon BofA - Investing.com France",
+      "date": "2026-11-16",
+      "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxNTUNneFcyb3NIRUZJdGpUdWVVYlA2dVZjanU1ZDl4UmJxWm5sUC1uOWRKNDBkWVE1V0E2SFZMZFpVT2kxSzBtQWRLNzZDVGVHMEUzMkpURXY2c2dxa0hzaXRBVmljTzFpR3o3STltQ0IwLTN0VXg5ZEhTeUFxQTROaHQ3WXJaVkxtOFVwcUFENXlZYVVvdnhPOXNrQ1hwY2VJb25FbnFHeEI2YWZoMTRfc0FabjFuS1dzWVd2RA?oc=5",
+      "source": "Investing.com France",
       "summary": "",
       "sentiment": 0,
       "importance": "mineure"
     },
     {
-      "title": "Cours de l'argent : le métal gagne 2,5 % avec le repli du dollar 📈 - XTB.com",
-      "date": "2026-12-01",
-      "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPeWh1aVJjTE9kRDBqeVR6bm93YVFod3dORUFKT0kwZDUtUUpLX3BPaG9wdHhMT051alFhTW9qb1hVYmYyR1VnZkhrYnM2OHZhSXBlbmRweWNGeXZVb2VlWklNY1ZwTzN3WWgtVUNfdDd1OHB0Vy14QXJoX3dpS0RUVkFn?oc=5",
-      "source": "XTB.com",
+      "title": "Est-ce le moment d'augmenter son exposition à l'argent ? - Zonebourse",
+      "date": "2026-11-19",
+      "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPdV93X0FZZU5rczE1Tm5xaDZjeHJ0MWI3MVBMM3VhMDVPbEtqTmhzVkxMSS1QZFhuay1zZzdkMlFQd1paYURzVXlWS2ZYY09uWWZoaUptRy1BdFpwb1h6TmF0d05uUGRZb1c0OFdrdlZzQTRJNkxHQ1FwYkhLQ1E3SnlFa0xsTzE5dWxzdWVqbGtseTVTZHJ2RzZNR0VtUm1Cdjd1NF95YVdPZC03SnJfS1FVMUVMOUE?oc=5",
+      "source": "Zonebourse",
       "summary": "",
       "sentiment": 0,
       "importance": "mineure"
     }
   ],
-  "analysis_html": "<h3>Contexte récent</h3><p>L'argent traverse une phase de correction marquée : son cours se situe environ 31,2 % sous sa moyenne mobile à 200 jours, ce qui traduit un net retournement après une période de niveaux élevés. Ce repli s'inscrit dans un environnement macroéconomique moins favorable aux métaux précieux, avec un dollar et des taux réels américains en hausse sur les deux derniers mois.</p><h3>Facteurs déterminants</h3><ul><li><strong>Dollar (DXY), score -10,0, poids 20 %</strong> : c'est le facteur le plus pénalisant en contribution pondérée. Le DXY est passé de 102,17 à 104,86 en deux mois, soit environ +2,6 %. Un dollar plus fort renchérit l'argent pour les acheteurs hors zone dollar et pèse mécaniquement sur son prix.</li><li><strong>Dynamique récente, score -10,0, poids 10 %</strong> : l'écart de -31,2 % par rapport à la MM200 place ce facteur à son niveau le plus négatif. Son poids est modeste, mais il confirme une tendance baissière prononcée.</li><li><strong>Taux réels US 10 ans, score -2,8, poids 30 %</strong> : c'est le facteur le plus lourdement pondéré. Les taux réels sont passés de 2,77 % à 2,91 % en environ 45 jours. Cette hausse augmente le coût d'opportunité de la détention d'un actif sans rendement. Le mouvement reste toutefois limité (+14 points de base), d'où un score modérément négatif.</li><li><strong>Ratio or/argent, score -2,0, poids 25 %</strong> : à 82,5, le ratio se situe au 40e percentile sur trois ans. Il est donc proche de sa zone médiane et n'indique ni sous-évaluation ni surévaluation marquée de l'argent par rapport à l'or. Sa contribution est légèrement négative.</li><li><strong>Positionnement CFTC, score +9,6, poids 15 %</strong> : c'est le seul contrepoids significatif. La position nette spéculative (15 839 contrats) se situe au 2e percentile sur trois ans, un niveau historiquement très bas. Cette lecture « à contre-courant » suggère qu'une grande partie du désengagement spéculatif a déjà eu lieu. Le potentiel de ventes supplémentaires apparaît donc limité, et des rachats de positions sont possibles si le contexte évolue.</li></ul><p>En pondérant les scores, le dollar et la dynamique de prix constituent les principaux freins. Le positionnement CFTC compense partiellement ces pressions. Les taux réels et le ratio or/argent jouent un rôle négatif mais secondaire dans la configuration actuelle.</p><h3>Actualités à retenir</h3><p>Aucune actualité classée notable ou majeure ne figure dans les données fournies : les cinq informations récentes sont toutes jugées mineures. Elles n'apportent donc pas d'élément susceptible de modifier substantiellement la lecture du score. Quelques éléments de cohérence peuvent néanmoins être relevés :</p><ul><li>Le titre de XTB (« le métal gagne 2,5 % avec le repli du dollar ») illustre la forte sensibilité de l'argent au dollar, cohérente avec le poids de ce facteur dans le score. Il signale aussi des rebonds ponctuels possibles lorsque le dollar recule.</li><li>Les titres de TMGM/FXStreet (recul du métal) et de RFI (« correction à la baisse », niveaux qui restent élevés) concordent avec la dynamique négative mesurée par l'écart à la MM200. Ils rappellent aussi que la correction intervient après une forte hausse antérieure.</li><li>Les articles de LiteFinance et de Vietnam.vn portent sur des perspectives de moyen et long terme (2026-2030, reprise en 2027). Ils relèvent de la prévision et n'éclairent pas directement l'évolution récente du score.</li></ul><h3>Synthèse</h3><p>Le score composite reflète un environnement globalement défavorable à l'argent. Il est dominé par la vigueur du dollar et une dynamique de prix fortement baissière, avec un apport négatif plus modéré des taux réels et du ratio or/argent. Le positionnement spéculatif, historiquement très bas, constitue le principal facteur de soutien, car il limite l'ampleur probable de nouvelles liquidations. En l'absence d'actualité notable ou majeure, l'évolution du score paraît surtout dépendre de la trajectoire du dollar et des taux réels américains, auxquels l'argent se montre particulièrement sensible.</p>",
+  "analysis_html": "<h3>Contexte récent</h3><p>L'argent traverse une phase de correction marquée : le cours évolue environ <strong>30,7 % sous sa moyenne mobile à 200 jours</strong>, ce qui traduit une baisse rapide et prononcée. Cette correction s'inscrit dans un environnement macro défavorable, avec une remontée des taux réels américains et un net raffermissement du dollar sur les deux derniers mois.</p><h3>Facteurs déterminants</h3><p>Pondérés par leurs poids, les facteurs donnent au score composite une orientation globalement négative, que le positionnement spéculatif ne compense qu'en partie.</p><ul><li><strong>Dollar (DXY), le principal frein</strong> : avec un score de -10,0 et un poids de 20 %, c'est le facteur qui contribue le plus négativement (environ -2,0 point pondéré). Le DXY est passé de 102,17 à 104,90 en deux mois. Un dollar plus fort renchérit le métal pour les acheteurs hors zone dollar et pèse traditionnellement sur les métaux précieux.</li><li><strong>Positionnement CFTC, le principal soutien</strong> : avec un score de +9,6 et un poids de 15 %, il apporte la contribution positive la plus importante (environ +1,4 point pondéré). La position nette spéculative (14 527 contrats) se situe au <strong>2e percentile sur 3 ans</strong>, un niveau extrêmement bas. Le score l'interprète comme un signal contrarien : une grande partie du désengagement spéculatif semble déjà réalisée, ce qui limite le potentiel de ventes supplémentaires de cette catégorie d'opérateurs.</li><li><strong>Taux réels US 10 ans</strong> : avec un score de -3,8 et un poids de 30 %, ils contribuent négativement (environ -1,1 point pondéré). Leur hausse de 2,76 % à 2,95 % en environ 45 jours augmente le coût d'opportunité de la détention d'un actif sans rendement. Le score reste toutefois modéré, ce qui suggère une pression réelle mais pas extrême.</li><li><strong>Dynamique récente</strong> : avec un score de -10,0 et un poids de 10 %, elle contribue négativement (environ -1,0 point pondéré). L'écart de -30,7 % sous la MM200 reflète une tendance baissière franche.</li><li><strong>Ratio or/argent</strong> : avec un score de -1,8 et un poids de 25 %, il a un impact limité (environ -0,45 point pondéré). À 82,8, il se situe au 41e percentile sur 3 ans, une zone proche de la médiane. Il ne signale ni une sous-évaluation marquée de l'argent par rapport à l'or, ni une surévaluation.</li></ul><h3>Actualités à retenir</h3><p>Aucune actualité n'est classée notable ou majeure : les cinq éléments recensés sont <strong>mineurs</strong> et n'expliquent pas à eux seuls l'évolution du score. Quelques points de contexte méritent néanmoins d'être relevés :</p><ul><li>Plusieurs titres évoquent un <strong>recul du métal</strong> ou une <strong>correction</strong>, ce qui est cohérent avec le score de dynamique très négatif.</li><li>L'article de RFI souligne que le marché se maintiendrait à des niveaux élevés malgré la correction. Cette lecture de long terme ne contredit pas forcément la forte décote par rapport à la MM200, qui mesure surtout la violence du repli récent.</li><li>La projection de BofA (75 $ l'once l'an prochain) et les articles de prévision ou d'exposition (LiteFinance, Zonebourse) relèvent de perspectives et d'opinions. Les titres seuls ne permettent pas d'en connaître les hypothèses, et ces contenus n'entrent pas dans le calcul des facteurs fondamentaux du score.</li></ul><h3>Synthèse</h3><p>Le score composite reflète un environnement <strong>globalement défavorable</strong> à l'argent, porté principalement par le <strong>dollar fort</strong>, la <strong>hausse des taux réels</strong> et une <strong>dynamique de prix nettement baissière</strong>. Le principal contrepoids est un <strong>positionnement spéculatif à un plancher historique sur 3 ans</strong>, que le modèle interprète comme un signal contrarien positif. Le ratio or/argent, proche de sa médiane, reste neutre. L'actualité récente, uniquement mineure, accompagne ce tableau sans le modifier : la trajectoire du score dépendra surtout de l'évolution du dollar et des taux réels américains.</p>",
   "news_classifications": {
-    "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNaXZOc2RoNzhHLUVGMTM3RlA2SW1QclFXS3M4UjdnSXBCek1WRGlJRWt5UDBQRFRQa29yWF9sTkVYaXRaT3pZV3JtdlJLSWJaeUVGSUp5SUx1ZE9JU3VpSjcwUVRBUUdWcjhJTjlyMnU3SFB6M254eGtyRHpNRTRXWi1nel90UUt6VmhYdGkwWFY2cUJWZnFTMFBnNWc1TXc0UTQ5MUNSRC1vUTE2OWJ5TDBWbjhXQ2xpQzg1Tkp2dlFTQQ?oc=5": {
+    "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQSnNMXzZ1TDBCSkhVRUhPXzl5YjZjQU9Gd2ZOOHo3aEcwd0lhS2Nkb0VYYmJFT0tOZzlqcmZxR19GaF8tX1MxeDI0ZUlmN3VVTTQwQ1VoQXEwTlpoUEt2ajRzak0wUEF0ZlRxZTVHMndldUo0dnUxNWlKbUZtWFgxMHB2NUp4SE9jWE1TZjJpTlhDdl82VkhZTUMwdk9tNEVnUXM3Y3paR2xpaEZ6MTJYR0x5am9HUHZRWWdsNlBjaUZlUQ?oc=5": {
       "summary": "",
       "sentiment": 0,
       "importance": "mineure"
@@ -150,12 +150,12 @@
       "sentiment": 0,
       "importance": "mineure"
     },
-    "https://news.google.com/rss/articles/CBMihgFBVV95cUxNWTlqQVh5dU5NUXRxb1BRWGF4ejB5LVQ2dWt4eklVUTJiZ29pR3ZkSHBfaFRQR2xkRG12N0dXV3R0ZGtqWExSekV2aWliQk1wMXV4cEJHbTBybXQ2MWNRdXRxODJ3c3lkVHo0dUtaTmZKU25RTmFCeTc2VUV6NVNtVkhLVkhQUQ?oc=5": {
+    "https://news.google.com/rss/articles/CBMivAFBVV95cUxNTUNneFcyb3NIRUZJdGpUdWVVYlA2dVZjanU1ZDl4UmJxWm5sUC1uOWRKNDBkWVE1V0E2SFZMZFpVT2kxSzBtQWRLNzZDVGVHMEUzMkpURXY2c2dxa0hzaXRBVmljTzFpR3o3STltQ0IwLTN0VXg5ZEhTeUFxQTROaHQ3WXJaVkxtOFVwcUFENXlZYVVvdnhPOXNrQ1hwY2VJb25FbnFHeEI2YWZoMTRfc0FabjFuS1dzWVd2RA?oc=5": {
       "summary": "",
       "sentiment": 0,
       "importance": "mineure"
     },
-    "https://news.google.com/rss/articles/CBMiggFBVV95cUxPeWh1aVJjTE9kRDBqeVR6bm93YVFod3dORUFKT0kwZDUtUUpLX3BPaG9wdHhMT051alFhTW9qb1hVYmYyR1VnZkhrYnM2OHZhSXBlbmRweWNGeXZVb2VlWklNY1ZwTzN3WWgtVUNfdDd1OHB0Vy14QXJoX3dpS0RUVkFn?oc=5": {
+    "https://news.google.com/rss/articles/CBMitwFBVV95cUxPdV93X0FZZU5rczE1Tm5xaDZjeHJ0MWI3MVBMM3VhMDVPbEtqTmhzVkxMSS1QZFhuay1zZzdkMlFQd1paYURzVXlWS2ZYY09uWWZoaUptRy1BdFpwb1h6TmF0d05uUGRZb1c0OFdrdlZzQTRJNkxHQ1FwYkhLQ1E3SnlFa0xsTzE5dWxzdWVqbGtseTVTZHJ2RzZNR0VtUm1Cdjd1NF95YVdPZC03SnJfS1FVMUVMOUE?oc=5": {
       "summary": "",
       "sentiment": 0,
       "importance": "mineure"

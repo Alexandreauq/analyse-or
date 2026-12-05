@@ -3260,6 +3260,28 @@
       "shadow_resolved": false,
       "shadow_price": null,
       "shadow_return_pct": null
+    },
+    {
+      "id": "IMB.L-2026-12-05",
+      "ticker": "IMB.L",
+      "name": "Imperial Brands",
+      "index": "FTSE",
+      "status": "open",
+      "entry_date": "2026-12-05",
+      "entry_price": 35.7,
+      "target_exit_price": 44.64332949675591,
+      "index_price_at_entry": 10976.2998046875,
+      "methodology_version": "8734100eb98384398046092f90687fc444aed63a",
+      "close_date": null,
+      "close_price": null,
+      "close_reason": null,
+      "return_pct": null,
+      "index_price_at_close": null,
+      "index_return_pct": null,
+      "shadow_close_date": "2027-06-05",
+      "shadow_resolved": false,
+      "shadow_price": null,
+      "shadow_return_pct": null
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-04",
+  "date": "2026-12-05",
   "commodity": "petrole",
   "label": "Pétrole (WTI)",
   "composite_score": -11.8,
@@ -22,7 +22,7 @@
       "name": "Spread WTI-Brent",
       "score": 10,
       "weight": 0.19999999999999998,
-      "raw_value": "+8.37 $/baril (il y a ~2 mois : +11.91 $/baril)"
+      "raw_value": "+8.56 $/baril (il y a ~2 mois : +11.91 $/baril)"
     },
     {
       "name": "Dynamique récente",
@@ -44,11 +44,6 @@
     "unite": "$ / baril"
   },
   "calendar": [
-    {
-      "date": "04/12/2026",
-      "label": "Emploi US (NFP + chômage)",
-      "kind": "Donnée"
-    },
     {
       "date": "08/12–09/12/2026",
       "label": "Réunion FOMC",
@@ -82,6 +77,11 @@
     {
       "date": "23/12/2026",
       "label": "PIB (GDP)",
+      "kind": "Donnée"
+    },
+    {
+      "date": "?",
+      "label": "Emploi US (NFP + chômage) (indisponible : Aucune date de publication future trouvée pour Emploi US (NFP + chômage).)",
       "kind": "Donnée"
     }
   ],

@@ -1,16 +1,16 @@
 {
-  "date": "2026-12-04",
+  "date": "2026-12-05",
   "commodity": "argent",
   "label": "Argent",
-  "composite_score": -32.0,
+  "composite_score": -32.8,
   "interpretation": "Défavorable — pas d'entrée même sur signal technique",
   "cftc_percentile": 1.9230769230769231,
   "factors": [
     {
       "name": "Taux réels US 10 ans",
-      "score": -3.600000000000003,
+      "score": -3.800000000000008,
       "weight": 0.3,
-      "raw_value": "2.95% (il y a ~45j : 2.77%)"
+      "raw_value": "2.95% (il y a ~45j : 2.76%)"
     },
     {
       "name": "Dollar (DXY)",
@@ -26,29 +26,24 @@
     },
     {
       "name": "Ratio or/argent",
-      "score": -2.2430939226519344,
+      "score": -2.331491712707182,
       "weight": 0.25,
-      "raw_value": "82.2 — 39e percentile (3 ans)"
+      "raw_value": "82.0 — 38e percentile (3 ans)"
     },
     {
       "name": "Dynamique récente",
       "score": -10.0,
       "weight": 0.1,
-      "raw_value": "-29.5% vs MM200"
+      "raw_value": "-30.0% vs MM200"
     }
   ],
   "technical": {
-    "note": "Cours en-dessous de la MM200 (-29.5%) — tendance baissière",
-    "spot": 46.5,
-    "ma200": 65.93391479492188,
+    "note": "Cours en-dessous de la MM200 (-30.0%) — tendance baissière",
+    "spot": 46.12300109863281,
+    "ma200": 65.93202980041504,
     "unite": "$ / oz"
   },
   "calendar": [
-    {
-      "date": "04/12/2026",
-      "label": "Emploi US (NFP + chômage)",
-      "kind": "Donnée"
-    },
     {
       "date": "08/12–09/12/2026",
       "label": "Réunion FOMC",
@@ -82,6 +77,11 @@
     {
       "date": "23/12/2026",
       "label": "PIB (GDP)",
+      "kind": "Donnée"
+    },
+    {
+      "date": "?",
+      "label": "Emploi US (NFP + chômage) (indisponible : Aucune date de publication future trouvée pour Emploi US (NFP + chômage).)",
       "kind": "Donnée"
     }
   ],

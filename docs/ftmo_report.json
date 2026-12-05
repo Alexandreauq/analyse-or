@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T07:11:09Z",
+  "generated_at": "2026-12-05T07:10:51Z",
   "healthy": false,
-  "summary_fr": "Le bot a évalué 433 cycles aujourd'hui et 9 074 cycles sur les 7 derniers jours, sans ouvrir aucune position sur cette période. Le dispositif de sécurité (kill switch) est actuellement activé : le bot continue d'analyser le marché, mais il est volontairement en pause et n'ouvrira pas de nouvelle position tant qu'il n'est pas relevé. Aucune erreur technique n'est signalée."
+  "summary_fr": "Sur les 7 derniers jours, le bot a évalué 9 073 situations de marché (dont 431 aujourd'hui) et n'a ouvert aucune position. Le système continue de surveiller le marché en continu, mais son interrupteur de sécurité est actuellement activé : le bot est volontairement en pause et n'ouvrira pas de nouvelle position tant qu'il n'est pas réarmé. Il s'agit d'une mesure de protection du compte, pas d'une panne technique."
 }

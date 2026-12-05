@@ -292,6 +292,15 @@ def exit_reason(position: dict, company: dict | None, today: str,
     3.6) : ticker_retire_indice -> stop_loss -> fin_de_phase_achat ->
     delai_max.
 
+    `fin_de_phase_achat` exige `stage` concret (pas None) : classify_weinstein_stage
+    (indices_score.py) retombe sur stage_label="Neutre" ET stage=None aussi bien
+    sur un historique insuffisant que sur une exception attrapee -- indiscernable
+    d'une vraie sortie de phase Achat sur stage_label seul. Une classification
+    reussie donne toujours un stage concret (1/2/3/4), meme en zone ambigue
+    "Neutre" (stage=1 ou 3). Sans ce garde, un calcul rate ce run declencherait
+    une vraie vente, violant la meme regle "jamais de vente sur donnee absente"
+    que les gardes current_price/prix_execution_reference ci-dessous.
+
     Une position dont le ticker a disparu des donnees du jour, ou dont
     le prix courant manque, est laissee INTACTE et reevaluee demain :
     jamais de vente declenchee par une donnee absente -- SAUF si
@@ -322,7 +331,7 @@ def exit_reason(position: dict, company: dict | None, today: str,
 
     if current_price <= prix_reference * (1 + STOP_LOSS_PCT / 100):
         return "stop_loss"
-    if company.get("stage_label") != "Achat":
+    if company.get("stage") is not None and company.get("stage_label") != "Achat":
         return "fin_de_phase_achat"
     today_date = datetime.strptime(today, "%Y-%m-%d").date()
     if today_date >= datetime.strptime(position["date_limite"], "%Y-%m-%d").date():

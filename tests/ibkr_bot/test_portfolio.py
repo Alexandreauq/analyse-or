@@ -854,7 +854,7 @@ def test_exit_reason_fin_de_phase_achat_target_price_field_no_longer_used():
     Weinstein+RS)."""
     position = _bot_position("A.PA", target_exit_price=130.0)
     assert portfolio.exit_reason(
-        position, {"current_price": 130.0, "stage_label": "Neutre"}, "2026-09-14") == "fin_de_phase_achat"
+        position, {"current_price": 130.0, "stage_label": "Neutre", "stage": 1}, "2026-09-14") == "fin_de_phase_achat"
 
 
 def test_exit_reason_delai_max_on_and_after_the_deadline():
@@ -883,7 +883,7 @@ def test_exit_reason_fin_de_phase_achat_wins_over_delai_max_legacy_fixture():
     position = _bot_position("A.PA", prix_execution_reference=100.0,
                              date_limite="2026-09-01")
     assert portfolio.exit_reason(
-        position, {"current_price": 131.0, "stage_label": "Neutre"}, "2026-09-14") == "fin_de_phase_achat"
+        position, {"current_price": 131.0, "stage_label": "Neutre", "stage": 1}, "2026-09-14") == "fin_de_phase_achat"
 
 
 def test_exit_reason_uses_the_real_fill_price_not_the_paper_entry_price():
@@ -913,14 +913,14 @@ def test_exit_reason_on_a_london_position_compares_in_pounds():
         position, {"current_price": 2.60, "stage_label": "Achat"}, "2026-09-14") is None
     assert portfolio.exit_reason(position, {"current_price": 1.90}, "2026-09-14") == "stop_loss"
     assert portfolio.exit_reason(
-        position, {"current_price": 3.70, "stage_label": "Neutre"}, "2026-09-14") == "fin_de_phase_achat"
+        position, {"current_price": 3.70, "stage_label": "Neutre", "stage": 1}, "2026-09-14") == "fin_de_phase_achat"
 
 
 def test_exit_reason_fin_de_phase_achat_when_stage_label_leaves_achat():
     position = _bot_position("A.PA", prix_execution_reference=100.0,
                              date_limite="2030-01-01")
     assert portfolio.exit_reason(
-        position, {"current_price": 101.0, "stage_label": "Neutre"}, "2026-12-03") == "fin_de_phase_achat"
+        position, {"current_price": 101.0, "stage_label": "Neutre", "stage": 1}, "2026-12-03") == "fin_de_phase_achat"
 
 
 def test_exit_reason_none_when_still_in_achat_phase_and_no_other_motif_triggers():
@@ -941,7 +941,43 @@ def test_exit_reason_fin_de_phase_achat_wins_over_delai_max():
     position = _bot_position("A.PA", prix_execution_reference=100.0,
                              date_limite="2026-12-01")
     assert portfolio.exit_reason(
-        position, {"current_price": 101.0, "stage_label": "Declin"}, "2026-12-03") == "fin_de_phase_achat"
+        position, {"current_price": 101.0, "stage_label": "Declin", "stage": 4}, "2026-12-03") == "fin_de_phase_achat"
+
+
+def test_exit_reason_none_when_stage_is_none_despite_stage_label_neutre():
+    """classify_weinstein_stage (et son fallback sur exception, voir
+    indices_score.py) retombe toujours sur stage_label="Neutre" ET
+    stage=None quand la classification a echoue ce run (historique
+    insuffisant, hoquet yfinance) -- indiscernable d'une vraie sortie de
+    phase Achat sur stage_label seul. `stage` reste a None uniquement
+    dans ce cas d'echec ; une classification reussie donne toujours un
+    stage concret (1/2/3/4), meme en zone ambigue "Neutre" (stage=1 ou
+    3). Sans ce garde-fou, un calcul rate declencherait une vraie vente
+    -- exactement ce que la regle "jamais de vente sur donnee absente"
+    (spec 3.6) est censee interdire."""
+    position = _bot_position("A.PA", prix_execution_reference=100.0,
+                             date_limite="2030-01-01")
+    assert portfolio.exit_reason(
+        position, {"current_price": 101.0, "stage_label": "Neutre", "stage": None}, "2026-12-03") is None
+
+
+def test_exit_reason_none_when_stage_key_missing_despite_stage_label_neutre():
+    """Meme garde-fou quand la cle `stage` est carrement absente du
+    dict company (pas seulement a None explicitement)."""
+    position = _bot_position("A.PA", prix_execution_reference=100.0,
+                             date_limite="2030-01-01")
+    assert portfolio.exit_reason(
+        position, {"current_price": 101.0, "stage_label": "Neutre"}, "2026-12-03") is None
+
+
+def test_exit_reason_fin_de_phase_achat_still_fires_on_a_genuine_non_achat_stage():
+    """Non-regression du garde-fou ci-dessus : une classification
+    REUSSIE en dehors de la phase Achat (stage concret, pas None) doit
+    toujours declencher la sortie."""
+    position = _bot_position("A.PA", prix_execution_reference=100.0,
+                             date_limite="2030-01-01")
+    assert portfolio.exit_reason(
+        position, {"current_price": 101.0, "stage_label": "Neutre", "stage": 1}, "2026-12-03") == "fin_de_phase_achat"
 
 
 # --- aucune decision sur donnee absente ------------------------------
@@ -1002,7 +1038,7 @@ def test_positions_to_close_returns_only_eligible_positions():
     ]
     companies = {
         "A.PA": {"current_price": 79.0},
-        "B.PA": {"current_price": 131.0, "stage_label": "Neutre"},
+        "B.PA": {"current_price": 131.0, "stage_label": "Neutre", "stage": 1},
         "C.PA": {"current_price": 110.0, "stage_label": "Achat"},
     }
 
